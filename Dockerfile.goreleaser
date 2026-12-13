@@ -3,7 +3,7 @@
 # alpine. Dockerfile (from source) is what make docker uses; keep the two final stages in sync.
 # alpine comes from Google's mirror of Docker Hub, which does not turn a shared release runner
 # away for having pulled too much (see release.yaml).
-FROM mirror.gcr.io/library/alpine:3.24
+FROM mirror.gcr.io/library/alpine:3.25
 RUN apk add --no-cache ca-certificates tzdata \
     && adduser -D -H -u 65532 truenas
 ARG TARGETPLATFORM
