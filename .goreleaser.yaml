@@ -83,7 +83,7 @@ dockers_v2:
       org.opencontainers.image.source: 'https://github.com/katbyte/truenas-mcp'
       org.opencontainers.image.version: '{{ .Version }}'
       org.opencontainers.image.revision: '{{ .FullCommit }}'
-      org.opencontainers.image.licenses: 'GPL-3.0-only'
+      org.opencontainers.image.licenses: 'AGPL-3.0-only'
 
 checksum:
   name_template: 'checksums.txt'

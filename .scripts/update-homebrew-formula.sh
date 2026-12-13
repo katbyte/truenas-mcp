@@ -28,7 +28,7 @@ class TruenasMcp < Formula
   homepage "https://github.com/katbyte/truenas-mcp"
   url "https://github.com/katbyte/truenas-mcp/archive/refs/tags/${TAG}.tar.gz"
   sha256 "${SHA256}"
-  license "GPL-3.0-only"
+  license "AGPL-3.0-only"
   head "https://github.com/katbyte/truenas-mcp.git", branch: "main"
 
   depends_on "go" => :build
