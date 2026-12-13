@@ -92,7 +92,8 @@
         "Type": {
           "Type": "List",
           "NestedItem": {
-            "Type": "Any"
+            "Type": "Reference",
+            "ReferenceName": "DiskGetUsedResultItem"
           }
         }
       },
@@ -581,6 +582,233 @@
           }
         }
       ]
+    },
+    {
+      "Name": "DiskGetUsedResultItem",
+      "SchemaName": "DiskGetUsedResultItem",
+      "Fields": [
+        {
+          "Name": "Blocks",
+          "JsonName": "blocks",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Bus",
+          "JsonName": "bus",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Descr",
+          "JsonName": "descr",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Devname",
+          "JsonName": "devname",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Dif",
+          "JsonName": "dif",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Driver",
+          "JsonName": "driver",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "DuplicateSerial",
+          "JsonName": "duplicate_serial",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Enclosure",
+          "JsonName": "enclosure",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "ExportedZpool",
+          "JsonName": "exported_zpool",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Hctl",
+          "JsonName": "hctl",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Ident",
+          "JsonName": "ident",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Identifier",
+          "JsonName": "identifier",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ImportedZpool",
+          "JsonName": "imported_zpool",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Lunid",
+          "JsonName": "lunid",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Mediasize",
+          "JsonName": "mediasize",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Model",
+          "JsonName": "model",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Number",
+          "JsonName": "number",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Partitions",
+          "JsonName": "partitions",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Parts",
+          "JsonName": "parts",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Rotationrate",
+          "JsonName": "rotationrate",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Sectorsize",
+          "JsonName": "sectorsize",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Serial",
+          "JsonName": "serial",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SerialLunid",
+          "JsonName": "serial_lunid",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Size",
+          "JsonName": "size",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Stripesize",
+          "JsonName": "stripesize",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Subsystem",
+          "JsonName": "subsystem",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Vendor",
+          "JsonName": "vendor",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        }
+      ],
+      "Learned": true
     },
     {
       "Name": "DiskQueryOptions",

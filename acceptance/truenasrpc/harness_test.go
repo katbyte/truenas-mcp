@@ -18,9 +18,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/katbyte/pandorest/shapes"
 	"github.com/katbyte/truenas-mcp/acceptance/described"
 	"github.com/katbyte/truenas-mcp/acceptance/layout"
 	"github.com/katbyte/truenas-mcp/acceptance/setup"
+	"github.com/katbyte/truenas-mcp/sdk/pandorest/answers"
 	"github.com/katbyte/truenas-mcp/sdk/truenasrpc"
 )
 
@@ -334,4 +336,18 @@ func within(t *testing.T, limit time.Duration) context.Context {
 	t.Cleanup(cancel)
 
 	return ctx
+}
+
+// heard keeps what the reads answered, from which the import types the answers the description leaves untyped, once the test is done.
+func heard(t *testing.T) *shapes.Notes {
+	t.Helper()
+
+	notes, file := &shapes.Notes{Rules: answers.Rules}, answers.File("../..", release(t))
+	t.Cleanup(func() {
+		if err := notes.Save(file); err != nil {
+			t.Error(err)
+		}
+	})
+
+	return notes
 }

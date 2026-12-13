@@ -6,8 +6,13 @@
 |---|---|
 | `truenas-methods-25.10.7.json` | TrueNAS 25.10.7: 769 methods in 114 groups |
 | `truenas-secrets-25.10.7.json` | where the secrets are in those methods: 1,040 places in 135 of them |
+| `truenas-answers-25.10.7.json` | what a NAS was heard to answer: field names and kinds only |
 
-Neither holds anything of the NAS it was taken from: no names, addresses or settings, only the API's shape.
+None holds anything of the NAS it was taken from: no names, addresses or settings, only the API's shape.
+
+## What the NAS answers
+
+Some answers the description leaves untyped. The live reads tests note what each one held, and the import types it from that, by the rules in `sdk/pandorest/answers`. For a new release, run `make testacc`, then `make generate` again. An answer whose shape depends on what is asked, such as a disk's temperatures, stays untyped.
 
 ## Where the secrets are
 

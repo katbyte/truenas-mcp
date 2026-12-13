@@ -4,7 +4,7 @@ package truenas
 
 // VmBootloaderOvmfChoicesResponse is the result of VmBootloaderOvmfChoices.
 type VmBootloaderOvmfChoicesResponse struct {
-	Answer map[string]any
+	Answer map[string]string
 }
 
 // Answered reports whether the server answered and the answer was decoded:

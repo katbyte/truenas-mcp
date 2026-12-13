@@ -4,7 +4,7 @@ package truenas
 
 // PoolDatasetDetailsResponse is the result of PoolDatasetDetails.
 type PoolDatasetDetailsResponse struct {
-	Answer []map[string]any
+	Answer []PoolDatasetDetailsResultItem
 }
 
 // Answered reports whether the server answered and the answer was decoded:

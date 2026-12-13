@@ -4,7 +4,7 @@ package truenas
 
 // SharingSmbPresetsResponse is the result of SharingSmbPresets.
 type SharingSmbPresetsResponse struct {
-	Answer map[string]map[string]any
+	Answer map[string]SharingSmbPresetsResultValue
 }
 
 // Answered reports whether the server answered and the answer was decoded:

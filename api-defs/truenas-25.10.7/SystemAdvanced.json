@@ -35,7 +35,11 @@
       "Response": {
         "ContentType": "application/json",
         "Type": {
-          "Type": "RawObject"
+          "Type": "Dictionary",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "SystemAdvancedGetGpuPciChoicesResultValue"
+          }
         }
       },
       "ExpectedStatusCodes": null,
@@ -514,6 +518,34 @@
           }
         }
       ]
+    },
+    {
+      "Name": "SystemAdvancedGetGpuPciChoicesResultValue",
+      "SchemaName": "SystemAdvancedGetGpuPciChoicesResultValue",
+      "Fields": [
+        {
+          "Name": "CriticalReason",
+          "JsonName": "critical_reason",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "PciSlot",
+          "JsonName": "pci_slot",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "UsesSystemCriticalDevices",
+          "JsonName": "uses_system_critical_devices",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ],
+      "Learned": true
     },
     {
       "Name": "SystemAdvancedUpdateAnswer",

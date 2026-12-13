@@ -4,7 +4,7 @@ package truenas
 
 // VmCpuModelChoicesResponse is the result of VmCpuModelChoices.
 type VmCpuModelChoicesResponse struct {
-	Answer map[string]any
+	Answer map[string]string
 }
 
 // Answered reports whether the server answered and the answer was decoded:

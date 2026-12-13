@@ -263,10 +263,8 @@
         "Type": {
           "Type": "List",
           "NestedItem": {
-            "Type": "Dictionary",
-            "NestedItem": {
-              "Type": "Any"
-            }
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItem"
           }
         }
       },
@@ -1344,6 +1342,2531 @@
           }
         }
       ]
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItem",
+      "SchemaName": "PoolDatasetDetailsResultItem",
+      "Fields": [
+        {
+          "Name": "Apps",
+          "JsonName": "apps",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Atime",
+          "JsonName": "atime",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemAtime"
+          }
+        },
+        {
+          "Name": "Available",
+          "JsonName": "available",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemAvailable"
+          }
+        },
+        {
+          "Name": "Casesensitivity",
+          "JsonName": "casesensitivity",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemCasesensitivity"
+          }
+        },
+        {
+          "Name": "Children",
+          "JsonName": "children",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "PoolDatasetDetailsResultItemChildrenItem"
+            }
+          }
+        },
+        {
+          "Name": "CloudsyncTasksCount",
+          "JsonName": "cloudsync_tasks_count",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Compression",
+          "JsonName": "compression",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemCompression"
+          }
+        },
+        {
+          "Name": "Compressratio",
+          "JsonName": "compressratio",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemCompressratio"
+          }
+        },
+        {
+          "Name": "Deduplication",
+          "JsonName": "deduplication",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemDeduplication"
+          }
+        },
+        {
+          "Name": "Encrypted",
+          "JsonName": "encrypted",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "EncryptionAlgorithm",
+          "JsonName": "encryption_algorithm",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemEncryptionAlgorithm"
+          }
+        },
+        {
+          "Name": "EncryptionRoot",
+          "JsonName": "encryption_root",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "IscsiShares",
+          "JsonName": "iscsi_shares",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "KeyFormat",
+          "JsonName": "key_format",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemKeyFormat"
+          }
+        },
+        {
+          "Name": "KeyLoaded",
+          "JsonName": "key_loaded",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Keystatus",
+          "JsonName": "keystatus",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemKeystatus"
+          }
+        },
+        {
+          "Name": "Locked",
+          "JsonName": "locked",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Mounted",
+          "JsonName": "mounted",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemMounted"
+          }
+        },
+        {
+          "Name": "Mountpoint",
+          "JsonName": "mountpoint",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "NfsShares",
+          "JsonName": "nfs_shares",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Origin",
+          "JsonName": "origin",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemOrigin"
+          }
+        },
+        {
+          "Name": "Pool",
+          "JsonName": "pool",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Quota",
+          "JsonName": "quota",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemQuota"
+          }
+        },
+        {
+          "Name": "Readonly",
+          "JsonName": "readonly",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemReadonly"
+          }
+        },
+        {
+          "Name": "Refquota",
+          "JsonName": "refquota",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemRefquota"
+          }
+        },
+        {
+          "Name": "Refreservation",
+          "JsonName": "refreservation",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemRefreservation"
+          }
+        },
+        {
+          "Name": "ReplicationTasksCount",
+          "JsonName": "replication_tasks_count",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Reservation",
+          "JsonName": "reservation",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemReservation"
+          }
+        },
+        {
+          "Name": "RsyncTasksCount",
+          "JsonName": "rsync_tasks_count",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "SmbShares",
+          "JsonName": "smb_shares",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "SnapshotCount",
+          "JsonName": "snapshot_count",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "SnapshotTasksCount",
+          "JsonName": "snapshot_tasks_count",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Sync",
+          "JsonName": "sync",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemSync"
+          }
+        },
+        {
+          "Name": "ThickProvisioned",
+          "JsonName": "thick_provisioned",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Used",
+          "JsonName": "used",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemUsed"
+          }
+        },
+        {
+          "Name": "Usedbychildren",
+          "JsonName": "usedbychildren",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemUsedbychildren"
+          }
+        },
+        {
+          "Name": "Usedbydataset",
+          "JsonName": "usedbydataset",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemUsedbydataset"
+          }
+        },
+        {
+          "Name": "Usedbysnapshots",
+          "JsonName": "usedbysnapshots",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemUsedbysnapshots"
+          }
+        },
+        {
+          "Name": "UserProperties",
+          "JsonName": "user_properties",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "VirtInstances",
+          "JsonName": "virt_instances",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Vms",
+          "JsonName": "vms",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemAtime",
+      "SchemaName": "PoolDatasetDetailsResultItemAtime",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemAvailable",
+      "SchemaName": "PoolDatasetDetailsResultItemAvailable",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemCasesensitivity",
+      "SchemaName": "PoolDatasetDetailsResultItemCasesensitivity",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItem",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItem",
+      "Fields": [
+        {
+          "Name": "Apps",
+          "JsonName": "apps",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Atime",
+          "JsonName": "atime",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemAtime"
+          }
+        },
+        {
+          "Name": "Available",
+          "JsonName": "available",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemAvailable"
+          }
+        },
+        {
+          "Name": "Casesensitivity",
+          "JsonName": "casesensitivity",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemCasesensitivity"
+          }
+        },
+        {
+          "Name": "Children",
+          "JsonName": "children",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "CloudsyncTasksCount",
+          "JsonName": "cloudsync_tasks_count",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Compression",
+          "JsonName": "compression",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemCompression"
+          }
+        },
+        {
+          "Name": "Compressratio",
+          "JsonName": "compressratio",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemCompressratio"
+          }
+        },
+        {
+          "Name": "Deduplication",
+          "JsonName": "deduplication",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemDeduplication"
+          }
+        },
+        {
+          "Name": "Encrypted",
+          "JsonName": "encrypted",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "EncryptionAlgorithm",
+          "JsonName": "encryption_algorithm",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemEncryptionAlgorithm"
+          }
+        },
+        {
+          "Name": "EncryptionRoot",
+          "JsonName": "encryption_root",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "IscsiShares",
+          "JsonName": "iscsi_shares",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "KeyFormat",
+          "JsonName": "key_format",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemKeyFormat"
+          }
+        },
+        {
+          "Name": "KeyLoaded",
+          "JsonName": "key_loaded",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Keystatus",
+          "JsonName": "keystatus",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemKeystatus"
+          }
+        },
+        {
+          "Name": "Locked",
+          "JsonName": "locked",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Mounted",
+          "JsonName": "mounted",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemMounted"
+          }
+        },
+        {
+          "Name": "Mountpoint",
+          "JsonName": "mountpoint",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "NfsShares",
+          "JsonName": "nfs_shares",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Origin",
+          "JsonName": "origin",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemOrigin"
+          }
+        },
+        {
+          "Name": "Pool",
+          "JsonName": "pool",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Quota",
+          "JsonName": "quota",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemQuota"
+          }
+        },
+        {
+          "Name": "Readonly",
+          "JsonName": "readonly",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemReadonly"
+          }
+        },
+        {
+          "Name": "Refquota",
+          "JsonName": "refquota",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemRefquota"
+          }
+        },
+        {
+          "Name": "Refreservation",
+          "JsonName": "refreservation",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemRefreservation"
+          }
+        },
+        {
+          "Name": "ReplicationTasksCount",
+          "JsonName": "replication_tasks_count",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Reservation",
+          "JsonName": "reservation",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemReservation"
+          }
+        },
+        {
+          "Name": "RsyncTasksCount",
+          "JsonName": "rsync_tasks_count",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "SmbShares",
+          "JsonName": "smb_shares",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "SnapshotCount",
+          "JsonName": "snapshot_count",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "SnapshotTasksCount",
+          "JsonName": "snapshot_tasks_count",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Sync",
+          "JsonName": "sync",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemSync"
+          }
+        },
+        {
+          "Name": "ThickProvisioned",
+          "JsonName": "thick_provisioned",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Used",
+          "JsonName": "used",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemUsed"
+          }
+        },
+        {
+          "Name": "Usedbychildren",
+          "JsonName": "usedbychildren",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemUsedbychildren"
+          }
+        },
+        {
+          "Name": "Usedbydataset",
+          "JsonName": "usedbydataset",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemUsedbydataset"
+          }
+        },
+        {
+          "Name": "Usedbysnapshots",
+          "JsonName": "usedbysnapshots",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PoolDatasetDetailsResultItemChildrenItemUsedbysnapshots"
+          }
+        },
+        {
+          "Name": "UserProperties",
+          "JsonName": "user_properties",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "VirtInstances",
+          "JsonName": "virt_instances",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Vms",
+          "JsonName": "vms",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemAtime",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemAtime",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemAvailable",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemAvailable",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemCasesensitivity",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemCasesensitivity",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemCompression",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemCompression",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemCompressratio",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemCompressratio",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemDeduplication",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemDeduplication",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemEncryptionAlgorithm",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemEncryptionAlgorithm",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "Any"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemKeyFormat",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemKeyFormat",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "Any"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemKeystatus",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemKeystatus",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemMounted",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemMounted",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemOrigin",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemOrigin",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemQuota",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemQuota",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "Any"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemReadonly",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemReadonly",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemRefquota",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemRefquota",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "Any"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemRefreservation",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemRefreservation",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "Any"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemReservation",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemReservation",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "Any"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemSync",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemSync",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemUsed",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemUsed",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemUsedbychildren",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemUsedbychildren",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemUsedbydataset",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemUsedbydataset",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemChildrenItemUsedbysnapshots",
+      "SchemaName": "PoolDatasetDetailsResultItemChildrenItemUsedbysnapshots",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemCompression",
+      "SchemaName": "PoolDatasetDetailsResultItemCompression",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemCompressratio",
+      "SchemaName": "PoolDatasetDetailsResultItemCompressratio",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemDeduplication",
+      "SchemaName": "PoolDatasetDetailsResultItemDeduplication",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemEncryptionAlgorithm",
+      "SchemaName": "PoolDatasetDetailsResultItemEncryptionAlgorithm",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "Any"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemKeyFormat",
+      "SchemaName": "PoolDatasetDetailsResultItemKeyFormat",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "Any"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemKeystatus",
+      "SchemaName": "PoolDatasetDetailsResultItemKeystatus",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemMounted",
+      "SchemaName": "PoolDatasetDetailsResultItemMounted",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemOrigin",
+      "SchemaName": "PoolDatasetDetailsResultItemOrigin",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemQuota",
+      "SchemaName": "PoolDatasetDetailsResultItemQuota",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "Any"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemReadonly",
+      "SchemaName": "PoolDatasetDetailsResultItemReadonly",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemRefquota",
+      "SchemaName": "PoolDatasetDetailsResultItemRefquota",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "Any"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemRefreservation",
+      "SchemaName": "PoolDatasetDetailsResultItemRefreservation",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "Any"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemReservation",
+      "SchemaName": "PoolDatasetDetailsResultItemReservation",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "Any"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemSync",
+      "SchemaName": "PoolDatasetDetailsResultItemSync",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemUsed",
+      "SchemaName": "PoolDatasetDetailsResultItemUsed",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemUsedbychildren",
+      "SchemaName": "PoolDatasetDetailsResultItemUsedbychildren",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemUsedbydataset",
+      "SchemaName": "PoolDatasetDetailsResultItemUsedbydataset",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
+    },
+    {
+      "Name": "PoolDatasetDetailsResultItemUsedbysnapshots",
+      "SchemaName": "PoolDatasetDetailsResultItemUsedbysnapshots",
+      "Fields": [
+        {
+          "Name": "Parsed",
+          "JsonName": "parsed",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Rawvalue",
+          "JsonName": "rawvalue",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SourceInfo",
+          "JsonName": "source_info",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
     },
     {
       "Name": "PoolDatasetEncryptionAlgorithmChoicesAnswer",

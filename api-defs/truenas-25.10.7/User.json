@@ -463,7 +463,10 @@
       "Response": {
         "ContentType": "application/json",
         "Type": {
-          "Type": "RawObject"
+          "Type": "Dictionary",
+          "NestedItem": {
+            "Type": "String"
+          }
         }
       },
       "ExpectedStatusCodes": null,

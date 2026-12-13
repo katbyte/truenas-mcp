@@ -101,6 +101,7 @@ func secrets(t *testing.T) map[string][]string {
 //nolint:paralleltest // the tests share one NAS, which scrubs a pool one job at a time
 func TestEveryReadIsAnsweredTheWayItsDescriptionSays(t *testing.T) {
 	methods := description(t)
+	notes := heard(t)
 
 	forms, kept := map[string][]string{}, map[string][]string{}
 	for _, by := range []struct {
@@ -128,6 +129,7 @@ func TestEveryReadIsAnsweredTheWayItsDescriptionSays(t *testing.T) {
 					}
 
 					heldTo(t, methods[name], answer, by.administrator)
+					notes.Note(name, answer)
 					for _, form := range described.Forms(answer) {
 						if !slices.Contains(forms[form], name) {
 							forms[form] = append(forms[form], name)
@@ -342,6 +344,7 @@ func TestReadsThatAreToldWhatToReadAnswerTheWayTheirDescriptionSays(t *testing.T
 
 	methods := description(t)
 	conn := reader(t)
+	notes := heard(t)
 
 	var pools []struct {
 		ID int64 `json:"id"`
@@ -425,6 +428,7 @@ func TestReadsThatAreToldWhatToReadAnswerTheWayTheirDescriptionSays(t *testing.T
 			}
 
 			heldTo(t, m, answer, false)
+			notes.Note(name, answer)
 		})
 	}
 }

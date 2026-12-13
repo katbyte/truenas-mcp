@@ -2,11 +2,9 @@
 
 package truenas
 
-import "encoding/json"
-
 // VirtGlobalPoolChoicesResponse is the result of VirtGlobalPoolChoices.
 type VirtGlobalPoolChoicesResponse struct {
-	Answer json.RawMessage
+	Answer map[string]string
 }
 
 // Answered reports whether the server answered and the answer was decoded:

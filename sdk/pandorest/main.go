@@ -17,6 +17,7 @@ import (
 	"github.com/katbyte/pandorest"
 	"github.com/katbyte/pandorest/config"
 	"github.com/katbyte/pandorest/importer/workarounds"
+	"github.com/katbyte/truenas-mcp/sdk/pandorest/answers"
 )
 
 func main() {
@@ -101,4 +102,7 @@ var services = []config.Service{{
 	ReadRole: "READONLY_ADMIN",
 	Reads:    []string{"directoryservices.status", "auth.me", "core.get_jobs", "core.get_methods", "core.get_services", "privilege.roles", "system.version", "system.version_short", "core.ping", "system.boot_id", "system.advanced.login_banner", "truenas.managed_by_truecommand", "user.has_local_administrator_set_up"},
 	NotReads: []string{"api_key.create", "api_key.update", "api_key.delete", "support.new_ticket", "support.attach_ticket"},
+	// an answer the description leaves untyped is typed from what the live suite heard the NAS answer, kept in api-defs/truenas-answers-<release>.json
+	LearnAnswers: true,
+	AnswerRules:  answers.Rules,
 }}

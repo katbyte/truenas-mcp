@@ -2,11 +2,9 @@
 
 package truenas
 
-import "encoding/json"
-
 // UserShellChoicesResponse is the result of UserShellChoices.
 type UserShellChoicesResponse struct {
-	Answer json.RawMessage
+	Answer map[string]string
 }
 
 // Answered reports whether the server answered and the answer was decoded:

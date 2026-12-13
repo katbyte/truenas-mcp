@@ -4,7 +4,7 @@ package truenas
 
 // VmDeviceNicAttachChoicesResponse is the result of VmDeviceNicAttachChoices.
 type VmDeviceNicAttachChoicesResponse struct {
-	Answer map[string]any
+	Answer map[string]string
 }
 
 // Answered reports whether the server answered and the answer was decoded:

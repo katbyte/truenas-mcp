@@ -165,10 +165,8 @@
         "Type": {
           "Type": "Dictionary",
           "NestedItem": {
-            "Type": "Dictionary",
-            "NestedItem": {
-              "Type": "Any"
-            }
+            "Type": "Reference",
+            "ReferenceName": "SharingSmbPresetsResultValue"
           }
         }
       },
@@ -813,6 +811,20 @@
           }
         }
       ]
+    },
+    {
+      "Name": "SharingSmbPresetsResultValue",
+      "SchemaName": "SharingSmbPresetsResultValue",
+      "Fields": [
+        {
+          "Name": "VerboseName",
+          "JsonName": "verbose_name",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Learned": true
     },
     {
       "Name": "SharingSmbQueryOptions",

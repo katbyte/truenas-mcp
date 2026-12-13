@@ -2,11 +2,9 @@
 
 package truenas
 
-import "encoding/json"
-
 // SystemAdvancedGetGpuPciChoicesResponse is the result of SystemAdvancedGetGpuPciChoices.
 type SystemAdvancedGetGpuPciChoicesResponse struct {
-	Answer json.RawMessage
+	Answer map[string]SystemAdvancedGetGpuPciChoicesResultValue
 }
 
 // Answered reports whether the server answered and the answer was decoded:

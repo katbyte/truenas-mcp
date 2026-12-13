@@ -4,7 +4,7 @@ package truenas
 
 // DiskGetUsedResponse is the result of DiskGetUsed.
 type DiskGetUsedResponse struct {
-	Answer []any
+	Answer []DiskGetUsedResultItem
 }
 
 // Answered reports whether the server answered and the answer was decoded:

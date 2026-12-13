@@ -40,7 +40,7 @@
         "Type": {
           "Type": "Dictionary",
           "NestedItem": {
-            "Type": "Any"
+            "Type": "String"
           }
         }
       },
@@ -110,7 +110,7 @@
         "Type": {
           "Type": "Dictionary",
           "NestedItem": {
-            "Type": "Any"
+            "Type": "String"
           }
         }
       },
@@ -592,7 +592,10 @@
         "Type": {
           "Type": "Dictionary",
           "NestedItem": {
-            "Type": "Any"
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
           }
         }
       },

@@ -2,11 +2,9 @@
 
 package truenas
 
-import "encoding/json"
-
 // FcportPortChoicesResponse is the result of FcportPortChoices.
 type FcportPortChoicesResponse struct {
-	Answer json.RawMessage
+	Answer map[string]any
 }
 
 // Answered reports whether the server answered and the answer was decoded:

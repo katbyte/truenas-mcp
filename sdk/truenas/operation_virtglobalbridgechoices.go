@@ -2,11 +2,9 @@
 
 package truenas
 
-import "encoding/json"
-
 // VirtGlobalBridgeChoicesResponse is the result of VirtGlobalBridgeChoices.
 type VirtGlobalBridgeChoicesResponse struct {
-	Answer json.RawMessage
+	Answer map[string]string
 }
 
 // Answered reports whether the server answered and the answer was decoded:

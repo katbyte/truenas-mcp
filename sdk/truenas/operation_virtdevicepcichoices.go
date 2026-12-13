@@ -2,11 +2,9 @@
 
 package truenas
 
-import "encoding/json"
-
 // VirtDevicePciChoicesResponse is the result of VirtDevicePciChoices.
 type VirtDevicePciChoicesResponse struct {
-	Answer json.RawMessage
+	Answer map[string]any
 }
 
 // Answered reports whether the server answered and the answer was decoded:
