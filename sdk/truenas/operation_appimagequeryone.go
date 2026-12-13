@@ -24,7 +24,7 @@ func (r AppImageQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r AppImageQueryOneResponse) Record() (AppImageQueryResultItem, error) {
 	if r.Answer == nil {
-		return AppImageQueryResultItem{}, errors.New("AppImageQueryOne answered no AppImageQueryResultItem")
+		return AppImageQueryResultItem{}, errors.New("no AppImageQueryResultItem answered by AppImageQueryOne")
 	}
 
 	return *r.Answer, nil

@@ -24,7 +24,7 @@ func (r IscsiAuthGetInstanceResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r IscsiAuthGetInstanceResponse) Record() (IscsiAuthQueryResultItem, error) {
 	if r.Answer == nil {
-		return IscsiAuthQueryResultItem{}, errors.New("IscsiAuthGetInstance answered no IscsiAuthQueryResultItem")
+		return IscsiAuthQueryResultItem{}, errors.New("no IscsiAuthQueryResultItem answered by IscsiAuthGetInstance")
 	}
 
 	return *r.Answer, nil

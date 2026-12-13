@@ -24,7 +24,7 @@ func (r AppLatestOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r AppLatestOneResponse) Record() (AppLatestItemQueryResultItem, error) {
 	if r.Answer == nil {
-		return AppLatestItemQueryResultItem{}, errors.New("AppLatestOne answered no AppLatestItemQueryResultItem")
+		return AppLatestItemQueryResultItem{}, errors.New("no AppLatestItemQueryResultItem answered by AppLatestOne")
 	}
 
 	return *r.Answer, nil

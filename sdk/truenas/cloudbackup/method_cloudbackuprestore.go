@@ -23,7 +23,7 @@ import (
 //
 // The server runs it as a job and answers when the job is done, on a connection that asked for that; one that did not is
 // answered the job's number instead.
-func (c Client) Restore(ctx context.Context, id int, snapshotId string, subfolder string, destinationPath string, options truenas.CloudBackupRestoreOptions) (result truenas.CloudBackupRestoreResponse, err error) {
+func (c Client) Restore(ctx context.Context, id int, snapshotId, subfolder, destinationPath string, options truenas.CloudBackupRestoreOptions) (result truenas.CloudBackupRestoreResponse, err error) {
 	params := client.CallParams(4, id, snapshotId, subfolder, destinationPath, options)
 	err = c.Caller.Call(ctx, "cloud_backup.restore", params, nil)
 
@@ -32,6 +32,6 @@ func (c Client) Restore(ctx context.Context, id int, snapshotId string, subfolde
 
 // RestoreCall is the call Restore makes, the method's name and its arguments as sent, for a connection that starts the job and
 // follows it rather than waiting for it.
-func RestoreCall(id int, snapshotId string, subfolder string, destinationPath string, options truenas.CloudBackupRestoreOptions) (call string, params []any) {
+func RestoreCall(id int, snapshotId, subfolder, destinationPath string, options truenas.CloudBackupRestoreOptions) (call string, params []any) {
 	return "cloud_backup.restore", client.CallParams(4, id, snapshotId, subfolder, destinationPath, options)
 }

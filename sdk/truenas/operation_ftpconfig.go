@@ -24,7 +24,7 @@ func (r FtpConfigResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r FtpConfigResponse) Record() (FtpConfigAnswer, error) {
 	if r.Answer == nil {
-		return FtpConfigAnswer{}, errors.New("FtpConfig answered no FtpConfigAnswer")
+		return FtpConfigAnswer{}, errors.New("no FtpConfigAnswer answered by FtpConfig")
 	}
 
 	return *r.Answer, nil

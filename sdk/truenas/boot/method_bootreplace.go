@@ -17,7 +17,7 @@ import (
 //
 // The server runs it as a job and answers when the job is done, on a connection that asked for that; one that did not is
 // answered the job's number instead.
-func (c Client) Replace(ctx context.Context, label string, dev string) (result truenas.BootReplaceResponse, err error) {
+func (c Client) Replace(ctx context.Context, label, dev string) (result truenas.BootReplaceResponse, err error) {
 	params := client.CallParams(2, label, dev)
 	err = c.Caller.Call(ctx, "boot.replace", params, nil)
 
@@ -26,6 +26,6 @@ func (c Client) Replace(ctx context.Context, label string, dev string) (result t
 
 // ReplaceCall is the call Replace makes, the method's name and its arguments as sent, for a connection that starts the job and
 // follows it rather than waiting for it.
-func ReplaceCall(label string, dev string) (call string, params []any) {
+func ReplaceCall(label, dev string) (call string, params []any) {
 	return "boot.replace", client.CallParams(2, label, dev)
 }

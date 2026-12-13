@@ -24,7 +24,7 @@ func (r RsynctaskGetInstanceResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r RsynctaskGetInstanceResponse) Record() (RsyncTaskQueryResultItem, error) {
 	if r.Answer == nil {
-		return RsyncTaskQueryResultItem{}, errors.New("RsynctaskGetInstance answered no RsyncTaskQueryResultItem")
+		return RsyncTaskQueryResultItem{}, errors.New("no RsyncTaskQueryResultItem answered by RsynctaskGetInstance")
 	}
 
 	return *r.Answer, nil

@@ -24,7 +24,7 @@ func (r SnmpUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r SnmpUpdateResponse) Record() (SnmpUpdateAnswer, error) {
 	if r.Answer == nil {
-		return SnmpUpdateAnswer{}, errors.New("SnmpUpdate answered no SnmpUpdateAnswer")
+		return SnmpUpdateAnswer{}, errors.New("no SnmpUpdateAnswer answered by SnmpUpdate")
 	}
 
 	return *r.Answer, nil

@@ -224,16 +224,41 @@ func (im *importer) idBase(c config.ID) (definitions.ObjectType, bool) {
 	return base, true
 }
 
-// places lists every spot an id can sit.
+// places lists every spot an id can sit. A field that holds a choice of plain values (text or a list of it) is a spot for each of
+// them, as the field's own name, so an id kind reaches the choice's members.
 func places(groups map[string]*definitions.Group) []place {
+	unions := map[string]*definitions.Model{}
+	for _, g := range groups {
+		for mi := range g.Models {
+			if m := &g.Models[mi]; slices.ContainsFunc(m.Members, func(member definitions.Member) bool { return member.Value != nil }) {
+				unions[m.Name] = m
+			}
+		}
+	}
+
 	var out []place
+	reached := map[string]bool{}
 	for _, name := range openapi.SortedKeys(groups) {
 		g := groups[name]
 		for mi := range g.Models {
 			m := &g.Models[mi]
 			for fi := range m.Fields {
 				f := &m.Fields[fi]
-				out = append(out, place{where: m.Name, name: f.JSONName, typ: &f.Type, model: m.Name})
+				union := unions[f.Type.ReferenceName]
+				if f.Type.Type != definitions.Reference || union == nil {
+					out = append(out, place{where: m.Name, name: f.JSONName, typ: &f.Type, model: m.Name})
+
+					continue
+				}
+				if reached[union.Name] {
+					continue
+				}
+				reached[union.Name] = true
+				for i := range union.Members {
+					if v := union.Members[i].Value; v != nil && union.Members[i].Is == "" && idShaped(*v) {
+						out = append(out, place{where: m.Name, name: f.JSONName, typ: v, model: m.Name})
+					}
+				}
 			}
 		}
 		for oi := range g.Operations {
@@ -255,6 +280,15 @@ func places(groups map[string]*definitions.Group) []place {
 	}
 
 	return out
+}
+
+// idShaped reports whether a choice's member could be an id: text, a number, or a list of either.
+func idShaped(t definitions.TypeRef) bool {
+	if t.Type == definitions.List && t.NestedItem != nil {
+		t = *t.NestedItem
+	}
+
+	return t.Type == definitions.String || t.Type == definitions.Integer || t.Type == definitions.Integer64
 }
 
 // claims reports whether a kind claims a place, and by what: "In", "name"

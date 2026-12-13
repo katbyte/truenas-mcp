@@ -24,7 +24,7 @@ func (r VirtInstanceQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r VirtInstanceQueryOneResponse) Record() (VirtInstanceQueryResultItem, error) {
 	if r.Answer == nil {
-		return VirtInstanceQueryResultItem{}, errors.New("VirtInstanceQueryOne answered no VirtInstanceQueryResultItem")
+		return VirtInstanceQueryResultItem{}, errors.New("no VirtInstanceQueryResultItem answered by VirtInstanceQueryOne")
 	}
 
 	return *r.Answer, nil

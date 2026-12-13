@@ -24,7 +24,7 @@ func (r VmwareGetInstanceResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r VmwareGetInstanceResponse) Record() (VMWareQueryResultItem, error) {
 	if r.Answer == nil {
-		return VMWareQueryResultItem{}, errors.New("VmwareGetInstance answered no VMWareQueryResultItem")
+		return VMWareQueryResultItem{}, errors.New("no VMWareQueryResultItem answered by VmwareGetInstance")
 	}
 
 	return *r.Answer, nil

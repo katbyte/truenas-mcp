@@ -24,7 +24,7 @@ func (r AppImageDockerhubRateLimitResponse) Answered() bool { return r.Answer !=
 // error when the server answered none.
 func (r AppImageDockerhubRateLimitResponse) Record() (AppImageDockerhubRateLimitAnswer, error) {
 	if r.Answer == nil {
-		return AppImageDockerhubRateLimitAnswer{}, errors.New("AppImageDockerhubRateLimit answered no AppImageDockerhubRateLimitAnswer")
+		return AppImageDockerhubRateLimitAnswer{}, errors.New("no AppImageDockerhubRateLimitAnswer answered by AppImageDockerhubRateLimit")
 	}
 
 	return *r.Answer, nil

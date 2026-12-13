@@ -24,7 +24,7 @@ func (r CronjobQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r CronjobQueryOneResponse) Record() (CronJobQueryResultItem, error) {
 	if r.Answer == nil {
-		return CronJobQueryResultItem{}, errors.New("CronjobQueryOne answered no CronJobQueryResultItem")
+		return CronJobQueryResultItem{}, errors.New("no CronJobQueryResultItem answered by CronjobQueryOne")
 	}
 
 	return *r.Answer, nil

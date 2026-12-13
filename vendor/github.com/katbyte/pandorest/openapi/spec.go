@@ -100,6 +100,8 @@ type Parameter struct {
 	Style       string  `json:"style"`
 	Explode     *bool   `json:"explode"`
 	Schema      *Schema `json:"schema"`
+	// RestOfPath marks a path parameter that takes the rest of the path, slashes and all, which OpenAPI has no word for.
+	RestOfPath bool `json:"x-rest-of-path"`
 	// Added is set for a parameter a workaround added, which no document
 	// can say of its own: the importer keeps an added header named Accept,
 	// where it ignores a document's as OpenAPI says to.
@@ -203,8 +205,12 @@ type Schema struct {
 	Enum        []json.RawMessage  `json:"enum,omitempty"`
 	Properties  map[string]*Schema `json:"properties,omitempty"`
 	// Required names the properties an object must carry.
-	Required             []string        `json:"required,omitempty"`
-	Items                *Schema         `json:"items,omitempty"`
+	Required []string `json:"required,omitempty"`
+	Items    *Schema  `json:"items,omitempty"`
+	// PrefixItems are the items of a list of set length, in order, each of its own type: ["chirpstack", 744].
+	PrefixItems []*Schema `json:"prefixItems,omitempty"`
+	// Name is what an item of PrefixItems is called, as a field of the record the list is read into.
+	Name                 string          `json:"x-name,omitempty"`
 	AdditionalProperties json.RawMessage `json:"additionalProperties,omitempty"`
 	AllOf                []*Schema       `json:"allOf,omitempty"`
 	OneOf                []*Schema       `json:"oneOf,omitempty"`
@@ -212,6 +218,8 @@ type Schema struct {
 	// GoType is a Go type a workaround holds the value as in place of what the schema describes, for a value the server writes
 	// in a form of its own: a secret hidden behind a placeholder, a list written two ways.
 	GoType *GoType `json:"x-go-type,omitempty"`
+	// Learned marks a record typed from what a real server was seen to answer, where the document does not say.
+	Learned bool `json:"x-learned,omitempty"`
 	// Discriminator says, for a choice of records (oneOf, anyOf), which field the records name themselves by and which value
 	// of it names each member schema.
 	Discriminator *Discriminator `json:"discriminator,omitempty"`
@@ -234,10 +242,12 @@ type GoType struct {
 const SchemaRefPrefix = "#/components/schemas/"
 
 // FormatUnixSeconds and FormatUnixMillis are the formats a workaround gives an integer that is a date
-// (seconds or milliseconds since 1970), which no document declares.
+// (seconds or milliseconds since 1970), which no document declares; FormatUnixFloat is the one for a number that is
+// seconds since 1970 with a fraction (1796786040.123456).
 const (
 	FormatUnixSeconds = "unix-seconds"
 	FormatUnixMillis  = "unix-milliseconds"
+	FormatUnixFloat   = "unix-float-seconds"
 )
 
 // JSON schema type names.
@@ -392,29 +402,7 @@ func SortedKeys[V any](m map[string]V) []string {
 // A list adds nothing to the path: its items sit where it does. It covers the component schemas,
 // each operation's parameters, request body and answers, and everything nested in them.
 func (s *Spec) EachSchema(fn func(where, path string, schema *Schema)) {
-	var walk func(where, path string, schema *Schema)
-	walk = func(where, path string, schema *Schema) {
-		if schema == nil {
-			return
-		}
-		fn(where, path, schema)
-		for _, name := range SortedKeys(schema.Properties) {
-			walk(where, PathJoin(path, name), schema.Properties[name])
-		}
-		walk(where, path, schema.Items)
-		for _, list := range [][]*Schema{schema.AllOf, schema.OneOf, schema.AnyOf} {
-			for _, nested := range list {
-				walk(where, path, nested)
-			}
-		}
-		if additional, ok := schema.Additional(); ok {
-			// the value schema is decoded fresh each time, so what fn changed is written back
-			walk(where, path, additional)
-			if raw, err := json.Marshal(additional); err == nil && string(raw) != "{}" {
-				schema.AdditionalProperties = raw
-			}
-		}
-	}
+	walk := func(where, path string, schema *Schema) { eachSchema(where, path, schema, fn) }
 	for _, name := range SortedKeys(s.Components.Schemas) {
 		walk(name, "", s.Components.Schemas[name])
 	}
@@ -438,6 +426,51 @@ func (s *Spec) EachSchema(fn func(where, path string, schema *Schema)) {
 					walk(where, "", op.Responses[status].Content[mediaType].Schema)
 				}
 			}
+		}
+	}
+}
+
+// EachCallSchema calls fn as EachSchema does, for the schemas EachSchema does not reach: what each JSON-RPC method takes and answers,
+// where is "CALL pool.query".
+func (s *Spec) EachCallSchema(fn func(where, path string, schema *Schema)) {
+	for _, path := range SortedKeys(s.Paths) {
+		op := s.Paths[path].Call
+		if op == nil {
+			continue
+		}
+		where := MethodCall + " " + path
+		for _, p := range op.Parameters {
+			eachSchema(where, p.Name, p.Schema, fn)
+		}
+		for _, status := range SortedKeys(op.Responses) {
+			for _, mediaType := range SortedKeys(op.Responses[status].Content) {
+				eachSchema(where, "", op.Responses[status].Content[mediaType].Schema, fn)
+			}
+		}
+	}
+}
+
+// eachSchema calls fn for a schema and everything nested in it, as EachSchema says.
+func eachSchema(where, path string, schema *Schema, fn func(where, path string, schema *Schema)) {
+	if schema == nil {
+		return
+	}
+	fn(where, path, schema)
+
+	for _, name := range SortedKeys(schema.Properties) {
+		eachSchema(where, PathJoin(path, name), schema.Properties[name], fn)
+	}
+	eachSchema(where, path, schema.Items, fn)
+	for _, list := range [][]*Schema{schema.PrefixItems, schema.AllOf, schema.OneOf, schema.AnyOf} {
+		for _, nested := range list {
+			eachSchema(where, path, nested, fn)
+		}
+	}
+	if additional, ok := schema.Additional(); ok {
+		// the value schema is decoded fresh each time, so what fn changed is written back
+		eachSchema(where, path, additional, fn)
+		if raw, err := json.Marshal(additional); err == nil && string(raw) != "{}" {
+			schema.AdditionalProperties = raw
 		}
 	}
 }

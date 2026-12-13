@@ -24,7 +24,7 @@ func (r VirtGlobalConfigResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r VirtGlobalConfigResponse) Record() (VirtGlobalConfigAnswer, error) {
 	if r.Answer == nil {
-		return VirtGlobalConfigAnswer{}, errors.New("VirtGlobalConfig answered no VirtGlobalConfigAnswer")
+		return VirtGlobalConfigAnswer{}, errors.New("no VirtGlobalConfigAnswer answered by VirtGlobalConfig")
 	}
 
 	return *r.Answer, nil

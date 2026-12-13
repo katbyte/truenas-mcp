@@ -24,7 +24,7 @@ func (r NfsConfigResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r NfsConfigResponse) Record() (NfsConfigAnswer, error) {
 	if r.Answer == nil {
-		return NfsConfigAnswer{}, errors.New("NfsConfig answered no NfsConfigAnswer")
+		return NfsConfigAnswer{}, errors.New("no NfsConfigAnswer answered by NfsConfig")
 	}
 
 	return *r.Answer, nil

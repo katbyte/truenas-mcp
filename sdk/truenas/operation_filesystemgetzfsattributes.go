@@ -24,7 +24,7 @@ func (r FilesystemGetZfsAttributesResponse) Answered() bool { return r.Answer !=
 // error when the server answered none.
 func (r FilesystemGetZfsAttributesResponse) Record() (FilesystemGetZfsAttributesAnswer, error) {
 	if r.Answer == nil {
-		return FilesystemGetZfsAttributesAnswer{}, errors.New("FilesystemGetZfsAttributes answered no FilesystemGetZfsAttributesAnswer")
+		return FilesystemGetZfsAttributesAnswer{}, errors.New("no FilesystemGetZfsAttributesAnswer answered by FilesystemGetZfsAttributes")
 	}
 
 	return *r.Answer, nil

@@ -24,7 +24,7 @@ func (r NvmetNamespaceCreateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r NvmetNamespaceCreateResponse) Record() (NVMetNamespaceQueryResultItem, error) {
 	if r.Answer == nil {
-		return NVMetNamespaceQueryResultItem{}, errors.New("NvmetNamespaceCreate answered no NVMetNamespaceQueryResultItem")
+		return NVMetNamespaceQueryResultItem{}, errors.New("no NVMetNamespaceQueryResultItem answered by NvmetNamespaceCreate")
 	}
 
 	return *r.Answer, nil

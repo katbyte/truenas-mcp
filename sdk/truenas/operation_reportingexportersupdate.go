@@ -24,7 +24,7 @@ func (r ReportingExportersUpdateResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r ReportingExportersUpdateResponse) Record() (ReportingExporterQueryResultItem, error) {
 	if r.Answer == nil {
-		return ReportingExporterQueryResultItem{}, errors.New("ReportingExportersUpdate answered no ReportingExporterQueryResultItem")
+		return ReportingExporterQueryResultItem{}, errors.New("no ReportingExporterQueryResultItem answered by ReportingExportersUpdate")
 	}
 
 	return *r.Answer, nil

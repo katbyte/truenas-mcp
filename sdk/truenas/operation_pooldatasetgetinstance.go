@@ -24,7 +24,7 @@ func (r PoolDatasetGetInstanceResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r PoolDatasetGetInstanceResponse) Record() (PoolDatasetQueryResultItem, error) {
 	if r.Answer == nil {
-		return PoolDatasetQueryResultItem{}, errors.New("PoolDatasetGetInstance answered no PoolDatasetQueryResultItem")
+		return PoolDatasetQueryResultItem{}, errors.New("no PoolDatasetQueryResultItem answered by PoolDatasetGetInstance")
 	}
 
 	return *r.Answer, nil

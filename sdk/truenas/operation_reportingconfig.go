@@ -24,7 +24,7 @@ func (r ReportingConfigResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r ReportingConfigResponse) Record() (ReportingConfigAnswer, error) {
 	if r.Answer == nil {
-		return ReportingConfigAnswer{}, errors.New("ReportingConfig answered no ReportingConfigAnswer")
+		return ReportingConfigAnswer{}, errors.New("no ReportingConfigAnswer answered by ReportingConfig")
 	}
 
 	return *r.Answer, nil

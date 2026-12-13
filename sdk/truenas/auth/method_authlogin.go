@@ -16,7 +16,7 @@ import (
 // password: Password for authentication.
 //
 // otpToken: One-time password token for two-factor authentication or `null`.
-func (c Client) Login(ctx context.Context, username string, password string, otpToken string) (result truenas.AuthLoginResponse, err error) {
+func (c Client) Login(ctx context.Context, username, password, otpToken string) (result truenas.AuthLoginResponse, err error) {
 	params := client.CallParams(2, username, password, otpToken)
 	var answer bool
 	if err := c.Caller.Call(ctx, "auth.login", params, &answer); err != nil {

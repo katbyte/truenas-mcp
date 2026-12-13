@@ -24,7 +24,7 @@ func (r AuthTwofactorUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r AuthTwofactorUpdateResponse) Record() (AuthTwofactorUpdateAnswer, error) {
 	if r.Answer == nil {
-		return AuthTwofactorUpdateAnswer{}, errors.New("AuthTwofactorUpdate answered no AuthTwofactorUpdateAnswer")
+		return AuthTwofactorUpdateAnswer{}, errors.New("no AuthTwofactorUpdateAnswer answered by AuthTwofactorUpdate")
 	}
 
 	return *r.Answer, nil

@@ -24,7 +24,7 @@ func (r KmipUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r KmipUpdateResponse) Record() (KmipUpdateAnswer, error) {
 	if r.Answer == nil {
-		return KmipUpdateAnswer{}, errors.New("KmipUpdate answered no KmipUpdateAnswer")
+		return KmipUpdateAnswer{}, errors.New("no KmipUpdateAnswer answered by KmipUpdate")
 	}
 
 	return *r.Answer, nil

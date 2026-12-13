@@ -24,7 +24,7 @@ func (r AcmeDnsAuthenticatorCreateResponse) Answered() bool { return r.Answer !=
 // error when the server answered none.
 func (r AcmeDnsAuthenticatorCreateResponse) Record() (ACMEDNSAuthenticatorQueryResultItem, error) {
 	if r.Answer == nil {
-		return ACMEDNSAuthenticatorQueryResultItem{}, errors.New("AcmeDnsAuthenticatorCreate answered no ACMEDNSAuthenticatorQueryResultItem")
+		return ACMEDNSAuthenticatorQueryResultItem{}, errors.New("no ACMEDNSAuthenticatorQueryResultItem answered by AcmeDnsAuthenticatorCreate")
 	}
 
 	return *r.Answer, nil

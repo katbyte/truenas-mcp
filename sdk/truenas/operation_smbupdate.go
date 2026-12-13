@@ -24,7 +24,7 @@ func (r SmbUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r SmbUpdateResponse) Record() (SmbUpdateAnswer, error) {
 	if r.Answer == nil {
-		return SmbUpdateAnswer{}, errors.New("SmbUpdate answered no SmbUpdateAnswer")
+		return SmbUpdateAnswer{}, errors.New("no SmbUpdateAnswer answered by SmbUpdate")
 	}
 
 	return *r.Answer, nil

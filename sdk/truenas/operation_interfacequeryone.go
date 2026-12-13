@@ -24,7 +24,7 @@ func (r InterfaceQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r InterfaceQueryOneResponse) Record() (InterfaceQueryResultItem, error) {
 	if r.Answer == nil {
-		return InterfaceQueryResultItem{}, errors.New("InterfaceQueryOne answered no InterfaceQueryResultItem")
+		return InterfaceQueryResultItem{}, errors.New("no InterfaceQueryResultItem answered by InterfaceQueryOne")
 	}
 
 	return *r.Answer, nil

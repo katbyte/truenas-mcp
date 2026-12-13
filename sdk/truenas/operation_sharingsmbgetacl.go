@@ -24,7 +24,7 @@ func (r SharingSmbGetaclResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r SharingSmbGetaclResponse) Record() (SharingSmbGetaclAnswer, error) {
 	if r.Answer == nil {
-		return SharingSmbGetaclAnswer{}, errors.New("SharingSmbGetacl answered no SharingSmbGetaclAnswer")
+		return SharingSmbGetaclAnswer{}, errors.New("no SharingSmbGetaclAnswer answered by SharingSmbGetacl")
 	}
 
 	return *r.Answer, nil

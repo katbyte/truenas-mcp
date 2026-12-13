@@ -24,7 +24,7 @@ func (r ApiKeyQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r ApiKeyQueryOneResponse) Record() (ApiKeyQueryResultItem, error) {
 	if r.Answer == nil {
-		return ApiKeyQueryResultItem{}, errors.New("ApiKeyQueryOne answered no ApiKeyQueryResultItem")
+		return ApiKeyQueryResultItem{}, errors.New("no ApiKeyQueryResultItem answered by ApiKeyQueryOne")
 	}
 
 	return *r.Answer, nil

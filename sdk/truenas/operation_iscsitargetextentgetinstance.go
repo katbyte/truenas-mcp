@@ -24,7 +24,7 @@ func (r IscsiTargetextentGetInstanceResponse) Answered() bool { return r.Answer 
 // error when the server answered none.
 func (r IscsiTargetextentGetInstanceResponse) Record() (IscsiTargetToExtentQueryResultItem, error) {
 	if r.Answer == nil {
-		return IscsiTargetToExtentQueryResultItem{}, errors.New("IscsiTargetextentGetInstance answered no IscsiTargetToExtentQueryResultItem")
+		return IscsiTargetToExtentQueryResultItem{}, errors.New("no IscsiTargetToExtentQueryResultItem answered by IscsiTargetextentGetInstance")
 	}
 
 	return *r.Answer, nil

@@ -24,7 +24,7 @@ func (r GroupQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GroupQueryOneResponse) Record() (GroupQueryResultItem, error) {
 	if r.Answer == nil {
-		return GroupQueryResultItem{}, errors.New("GroupQueryOne answered no GroupQueryResultItem")
+		return GroupQueryResultItem{}, errors.New("no GroupQueryResultItem answered by GroupQueryOne")
 	}
 
 	return *r.Answer, nil

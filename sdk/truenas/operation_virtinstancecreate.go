@@ -24,7 +24,7 @@ func (r VirtInstanceCreateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r VirtInstanceCreateResponse) Record() (VirtInstanceCreateAnswer, error) {
 	if r.Answer == nil {
-		return VirtInstanceCreateAnswer{}, errors.New("VirtInstanceCreate answered no VirtInstanceCreateAnswer")
+		return VirtInstanceCreateAnswer{}, errors.New("no VirtInstanceCreateAnswer answered by VirtInstanceCreate")
 	}
 
 	return *r.Answer, nil

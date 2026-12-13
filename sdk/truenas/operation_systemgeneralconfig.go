@@ -24,7 +24,7 @@ func (r SystemGeneralConfigResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r SystemGeneralConfigResponse) Record() (SystemGeneralConfigAnswer, error) {
 	if r.Answer == nil {
-		return SystemGeneralConfigAnswer{}, errors.New("SystemGeneralConfig answered no SystemGeneralConfigAnswer")
+		return SystemGeneralConfigAnswer{}, errors.New("no SystemGeneralConfigAnswer answered by SystemGeneralConfig")
 	}
 
 	return *r.Answer, nil

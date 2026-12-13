@@ -14,7 +14,7 @@ import (
 // id: Identifier of the virtual instance to configure.
 //
 // disk: Name or identifier of the disk device to set as bootable.
-func (c Client) SetBootableDisk(ctx context.Context, id string, disk string) (result truenas.VirtInstanceSetBootableDiskResponse, err error) {
+func (c Client) SetBootableDisk(ctx context.Context, id, disk string) (result truenas.VirtInstanceSetBootableDiskResponse, err error) {
 	params := client.CallParams(2, id, disk)
 	var answer bool
 	if err := c.Caller.Call(ctx, "virt.instance.set_bootable_disk", params, &answer); err != nil {

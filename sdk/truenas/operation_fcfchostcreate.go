@@ -24,7 +24,7 @@ func (r FcFcHostCreateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r FcFcHostCreateResponse) Record() (FCHostQueryResultItem, error) {
 	if r.Answer == nil {
-		return FCHostQueryResultItem{}, errors.New("FcFcHostCreate answered no FCHostQueryResultItem")
+		return FCHostQueryResultItem{}, errors.New("no FCHostQueryResultItem answered by FcFcHostCreate")
 	}
 
 	return *r.Answer, nil

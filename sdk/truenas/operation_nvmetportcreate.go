@@ -24,7 +24,7 @@ func (r NvmetPortCreateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r NvmetPortCreateResponse) Record() (NVMetPortQueryResultItem, error) {
 	if r.Answer == nil {
-		return NVMetPortQueryResultItem{}, errors.New("NvmetPortCreate answered no NVMetPortQueryResultItem")
+		return NVMetPortQueryResultItem{}, errors.New("no NVMetPortQueryResultItem answered by NvmetPortCreate")
 	}
 
 	return *r.Answer, nil

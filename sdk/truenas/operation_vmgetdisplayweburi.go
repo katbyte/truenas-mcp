@@ -24,7 +24,7 @@ func (r VmGetDisplayWebUriResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r VmGetDisplayWebUriResponse) Record() (VmGetDisplayWebUriAnswer, error) {
 	if r.Answer == nil {
-		return VmGetDisplayWebUriAnswer{}, errors.New("VmGetDisplayWebUri answered no VmGetDisplayWebUriAnswer")
+		return VmGetDisplayWebUriAnswer{}, errors.New("no VmGetDisplayWebUriAnswer answered by VmGetDisplayWebUri")
 	}
 
 	return *r.Answer, nil

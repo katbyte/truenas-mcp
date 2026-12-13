@@ -24,7 +24,7 @@ func (r AlertclassesConfigResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r AlertclassesConfigResponse) Record() (AlertclassesConfigAnswer, error) {
 	if r.Answer == nil {
-		return AlertclassesConfigAnswer{}, errors.New("AlertclassesConfig answered no AlertclassesConfigAnswer")
+		return AlertclassesConfigAnswer{}, errors.New("no AlertclassesConfigAnswer answered by AlertclassesConfig")
 	}
 
 	return *r.Answer, nil

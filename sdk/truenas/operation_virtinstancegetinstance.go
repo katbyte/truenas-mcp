@@ -24,7 +24,7 @@ func (r VirtInstanceGetInstanceResponse) Answered() bool { return r.Answer != ni
 // error when the server answered none.
 func (r VirtInstanceGetInstanceResponse) Record() (VirtInstanceGetInstanceAnswer, error) {
 	if r.Answer == nil {
-		return VirtInstanceGetInstanceAnswer{}, errors.New("VirtInstanceGetInstance answered no VirtInstanceGetInstanceAnswer")
+		return VirtInstanceGetInstanceAnswer{}, errors.New("no VirtInstanceGetInstanceAnswer answered by VirtInstanceGetInstance")
 	}
 
 	return *r.Answer, nil

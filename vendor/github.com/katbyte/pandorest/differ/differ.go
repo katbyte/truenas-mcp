@@ -241,6 +241,9 @@ func diffPathParameters(d *details, older, newer []definitions.PathParameter) {
 		if o.Name != n.Name || o.Argument != n.Argument || !o.Type.Equal(n.Type) {
 			d.change(true, "path parameter %d: %s %s -> %s %s", i+1, o.Argument, o.Type, n.Argument, n.Type)
 		}
+		if o.RestOfPath != n.RestOfPath {
+			d.change(true, "path parameter %d: %s takes the rest of the path %t -> %t", i+1, n.Argument, o.RestOfPath, n.RestOfPath)
+		}
 	}
 }
 
@@ -322,6 +325,14 @@ func diffModels(older, newer map[string]*definitions.Model) []Change {
 			if !slices.Equal(o.Union, n.Union) {
 				d.change(true, "union %v -> %v", o.Union, n.Union)
 			}
+			if o.ExtraKeys != n.ExtraKeys {
+				// breaking when taken away, since the Extra field goes with it
+				d.change(o.ExtraKeys, "extra keys %t -> %t", o.ExtraKeys, n.ExtraKeys)
+			}
+			if o.Tuple != n.Tuple {
+				// read from a list one way and a record the other, so what callers hold changes either way
+				d.change(true, "read from a list %t -> %t", o.Tuple, n.Tuple)
+			}
 			if o.WrittenWhole != n.WrittenWhole {
 				d.change(false, "written whole %t -> %t", o.WrittenWhole, n.WrittenWhole)
 			}
@@ -350,6 +361,9 @@ func diffModels(older, newer map[string]*definitions.Model) []Change {
 					// a number or string held by pointer, or no longer: every
 					// reader of the field changes
 					d.change(true, "field %s: keeps null %t -> %t", field, of.KeepsNull, nf.KeepsNull)
+				case of.SendsNull != nf.SendsNull:
+					// held as a client.Nullable, or no longer: every reader and writer of the field changes
+					d.change(true, "field %s: sends null %t -> %t", field, of.SendsNull, nf.SendsNull)
 				case of.Nullable != nf.Nullable:
 					// the generator reads nothing from it: booleans are
 					// pointers and lists omitzero whatever the document says

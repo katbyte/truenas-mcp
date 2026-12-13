@@ -24,7 +24,7 @@ func (r FilesystemAcltemplateQueryOneResponse) Answered() bool { return r.Answer
 // error when the server answered none.
 func (r FilesystemAcltemplateQueryOneResponse) Record() (AclTemplateQueryResultItem, error) {
 	if r.Answer == nil {
-		return AclTemplateQueryResultItem{}, errors.New("FilesystemAcltemplateQueryOne answered no AclTemplateQueryResultItem")
+		return AclTemplateQueryResultItem{}, errors.New("no AclTemplateQueryResultItem answered by FilesystemAcltemplateQueryOne")
 	}
 
 	return *r.Answer, nil

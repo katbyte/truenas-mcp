@@ -24,7 +24,7 @@ func (r RouteSystemRoutesOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r RouteSystemRoutesOneResponse) Record() (RouteSystemRoutesItemQueryResultItem, error) {
 	if r.Answer == nil {
-		return RouteSystemRoutesItemQueryResultItem{}, errors.New("RouteSystemRoutesOne answered no RouteSystemRoutesItemQueryResultItem")
+		return RouteSystemRoutesItemQueryResultItem{}, errors.New("no RouteSystemRoutesItemQueryResultItem answered by RouteSystemRoutesOne")
 	}
 
 	return *r.Answer, nil

@@ -24,7 +24,7 @@ func (r CatalogUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r CatalogUpdateResponse) Record() (CatalogUpdateAnswer, error) {
 	if r.Answer == nil {
-		return CatalogUpdateAnswer{}, errors.New("CatalogUpdate answered no CatalogUpdateAnswer")
+		return CatalogUpdateAnswer{}, errors.New("no CatalogUpdateAnswer answered by CatalogUpdate")
 	}
 
 	return *r.Answer, nil

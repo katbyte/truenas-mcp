@@ -466,14 +466,21 @@ func (g *gen) samplePath(p definitions.PathParameter) (expr, wire string) {
 		return g.typeName("Unix") + "{Time: " + sampleTimeExpr + "}", strconv.FormatInt(sampleTime.Unix(), 10)
 	case definitions.UnixMillis:
 		return g.typeName("UnixMilli") + "{Time: " + sampleTimeExpr + "}", strconv.FormatInt(sampleTime.UnixMilli(), 10)
+	case definitions.UnixFloat:
+		return g.typeName("UnixFloat") + "{Time: " + sampleTimeExpr + "}", strconv.FormatInt(sampleTime.Unix(), 10)
 	case definitions.ID:
 		expr, wire := g.sampleID(p.Type.ReferenceName, p.Argument)
 
 		return expr, url.PathEscape(wire)
 	default:
 	}
-	// a slash in the value proves the argument is escaped
+	// a slash in the value proves the argument is escaped, or for the rest of a path that the slash is kept and the parts escaped
 	value := "p/" + p.Argument
+	if p.RestOfPath {
+		value += " 1"
+
+		return strconv.Quote(value), "p/" + url.PathEscape(p.Argument+" 1")
+	}
 
 	return strconv.Quote(value), url.PathEscape(value)
 }
@@ -503,6 +510,8 @@ func (g *gen) sampleOption(opt definitions.Option) (expr string, wire []string, 
 		return g.typeName("Unix") + "{Time: " + sampleTimeExpr + "}", []string{strconv.FormatInt(sampleTime.Unix(), 10)}, true
 	case definitions.UnixMillis:
 		return g.typeName("UnixMilli") + "{Time: " + sampleTimeExpr + "}", []string{strconv.FormatInt(sampleTime.UnixMilli(), 10)}, true
+	case definitions.UnixFloat:
+		return g.typeName("UnixFloat") + "{Time: " + sampleTimeExpr + "}", []string{strconv.FormatInt(sampleTime.Unix(), 10)}, true
 	case definitions.ID:
 		expr, wire := g.sampleID(opt.Type.ReferenceName, opt.Field)
 
@@ -631,7 +640,7 @@ func (g *gen) sampleJSON(t definitions.TypeRef) string {
 		return strconv.Quote(sampleTime.Format(g.svc.Dates[0]))
 	case definitions.Date:
 		return strconv.Quote(sampleTime.Format(g.svc.Days[0]))
-	case definitions.UnixSeconds:
+	case definitions.UnixSeconds, definitions.UnixFloat:
 		return strconv.FormatInt(sampleTime.Unix(), 10)
 	case definitions.UnixMillis:
 		return strconv.FormatInt(sampleTime.UnixMilli(), 10)
@@ -651,6 +660,14 @@ func (g *gen) sampleJSON(t definitions.TypeRef) string {
 		if c := g.constants[t.ReferenceName]; c != nil && len(c.Values) > 0 {
 			b, _ := json.Marshal(c.Values[0].Value)
 			return string(b)
+		}
+		if m := g.models[t.ReferenceName]; m != nil && m.Tuple {
+			items := make([]string, 0, len(m.Fields))
+			for _, f := range m.Fields {
+				items = append(items, g.sampleJSON(f.Type))
+			}
+
+			return "[" + strings.Join(items, ",") + "]"
 		}
 		return "{}"
 	default:
@@ -767,7 +784,7 @@ func (g *gen) completeTest(o *definitions.Operation, call testCallInfo) string {
 	b.WriteString("\tif n != 2 || len(*starts) != 3 {\n\t\tt.Errorf(\"Each handed out %d results over %d pages, want 2 over 3\", n, len(*starts))\n\t}\n\n")
 	b.WriteString("\t// stopping after the first result asks for no page more\n")
 	fmt.Fprintf(&b, "\tc, starts = pagedServer(t, %q, %q, %q, %q, 0, 2)\n", startName, items, total, g.sampleJSON(p.ItemType))
-	fmt.Fprintf(&b, "\tfor range c.%sEach(%s%s) {\n\t\tbreak\n\t}\n", o.Name, args, options(1))
+	fmt.Fprintf(&b, "\tfor _, err := range c.%sEach(%s%s) {\n\t\tif err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\n\t\tbreak\n\t}\n", o.Name, args, options(1))
 	b.WriteString("\tif len(*starts) != 1 {\n\t\tt.Errorf(\"a stopped Each asked for %d pages, want 1\", len(*starts))\n\t}\n}\n")
 
 	return b.String()
@@ -854,7 +871,7 @@ func (g *gen) emptyBodyJSON(o *definitions.Operation) (string, bool) {
 // zeroJSON is the JSON a required field of a model sends when nothing set
 // it, or false for a kind whose zero this cannot say.
 func (g *gen) zeroJSON(m *definitions.Model, f *definitions.Field) (string, bool) {
-	if g.fieldType(m, f)[0] == '*' || f.Type.Type == definitions.List || f.Type.Type == definitions.Dictionary {
+	if f.SendsNull || g.fieldType(m, f)[0] == '*' || f.Type.Type == definitions.List || f.Type.Type == definitions.Dictionary {
 		return "null", true
 	}
 	switch f.Type.Type {
@@ -864,7 +881,7 @@ func (g *gen) zeroJSON(m *definitions.Model, f *definitions.Field) (string, bool
 		return "0", true
 	case definitions.String:
 		return `""`, true
-	case definitions.DateTime, definitions.Date, definitions.UnixSeconds, definitions.UnixMillis:
+	case definitions.DateTime, definitions.Date, definitions.UnixSeconds, definitions.UnixMillis, definitions.UnixFloat:
 		return "null", true
 	case definitions.ID:
 		if g.idBase(f.Type.ReferenceName) == definitions.String {

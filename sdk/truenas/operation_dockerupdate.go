@@ -24,7 +24,7 @@ func (r DockerUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DockerUpdateResponse) Record() (DockerUpdateAnswer, error) {
 	if r.Answer == nil {
-		return DockerUpdateAnswer{}, errors.New("DockerUpdate answered no DockerUpdateAnswer")
+		return DockerUpdateAnswer{}, errors.New("no DockerUpdateAnswer answered by DockerUpdate")
 	}
 
 	return *r.Answer, nil

@@ -24,7 +24,7 @@ func (r PrivilegeQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PrivilegeQueryOneResponse) Record() (PrivilegeQueryResultItem, error) {
 	if r.Answer == nil {
-		return PrivilegeQueryResultItem{}, errors.New("PrivilegeQueryOne answered no PrivilegeQueryResultItem")
+		return PrivilegeQueryResultItem{}, errors.New("no PrivilegeQueryResultItem answered by PrivilegeQueryOne")
 	}
 
 	return *r.Answer, nil

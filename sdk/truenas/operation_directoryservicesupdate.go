@@ -24,7 +24,7 @@ func (r DirectoryservicesUpdateResponse) Answered() bool { return r.Answer != ni
 // error when the server answered none.
 func (r DirectoryservicesUpdateResponse) Record() (DirectoryservicesUpdateAnswer, error) {
 	if r.Answer == nil {
-		return DirectoryservicesUpdateAnswer{}, errors.New("DirectoryservicesUpdate answered no DirectoryservicesUpdateAnswer")
+		return DirectoryservicesUpdateAnswer{}, errors.New("no DirectoryservicesUpdateAnswer answered by DirectoryservicesUpdate")
 	}
 
 	return *r.Answer, nil

@@ -24,7 +24,7 @@ func (r FcportQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r FcportQueryOneResponse) Record() (FCPortQueryResultItem, error) {
 	if r.Answer == nil {
-		return FCPortQueryResultItem{}, errors.New("FcportQueryOne answered no FCPortQueryResultItem")
+		return FCPortQueryResultItem{}, errors.New("no FCPortQueryResultItem answered by FcportQueryOne")
 	}
 
 	return *r.Answer, nil

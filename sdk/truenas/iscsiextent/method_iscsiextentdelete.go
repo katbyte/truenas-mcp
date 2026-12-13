@@ -16,7 +16,7 @@ import (
 // remove: Whether to remove the underlying file for file-based extents.
 //
 // force: Whether to force deletion even if the extent is in use.
-func (c Client) Delete(ctx context.Context, id int, remove bool, force bool) (result truenas.IscsiExtentDeleteResponse, err error) {
+func (c Client) Delete(ctx context.Context, id int, remove, force bool) (result truenas.IscsiExtentDeleteResponse, err error) {
 	params := client.CallParams(1, id, remove, force)
 	var answer bool
 	if err := c.Caller.Call(ctx, "iscsi.extent.delete", params, &answer); err != nil {

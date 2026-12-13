@@ -158,6 +158,8 @@ type PathParameter struct {
 	// Argument is the Go argument name.
 	Argument string  `json:"Argument"`
 	Type     TypeRef `json:"Type"`
+	// RestOfPath is set for a placeholder that takes the rest of the path: its slashes are sent as slashes and each part between is escaped.
+	RestOfPath bool `json:"RestOfPath,omitempty"`
 }
 
 // Option locations.
@@ -254,12 +256,14 @@ type Model struct {
 	SchemaName  string  `json:"SchemaName,omitempty"`
 	Description string  `json:"Description,omitempty"`
 	Fields      []Field `json:"Fields,omitempty"`
+	// Learned marks a record typed from what a real server was seen to answer, where the document does not say.
+	Learned bool `json:"Learned,omitempty"`
 	// Union lists the variants when the schema is a oneOf/anyOf; such a
 	// model has no fields and is raw JSON for the caller to decode.
 	Union []string `json:"Union,omitempty"`
 	// Members, for a service with TypedUnions, are the records the union is one of, each a model, with the value of
-	// Discriminator that names it where the document says which field the records name themselves by; the generated type
-	// holds the record as it came and hands it over as the member asked for.
+	// Discriminator that names it where the document says which field the records name themselves by; with MixedUnions, plain
+	// values too. The generated type holds the value as it came and hands it over as the member asked for.
 	Discriminator string   `json:"Discriminator,omitempty"`
 	Members       []Member `json:"Members,omitempty"`
 	// WrittenWhole marks a model callers read and write back whole - a
@@ -267,6 +271,12 @@ type Model struct {
 	// rather than left out: the server reads a field left out as null,
 	// which is not the value that was read, and not a value it will save.
 	WrittenWhole bool `json:"WrittenWhole,omitempty"`
+	// ExtraKeys marks a record that takes keys beyond its fields, for a service whose config sets ExtraKeys: the generated type
+	// keeps them in an Extra map, read and written with the rest.
+	ExtraKeys bool `json:"ExtraKeys,omitempty"`
+	// Tuple marks a record read from and written as a list of set length, for a service whose config sets Tuples: its fields
+	// are the list's items in order.
+	Tuple bool `json:"Tuple,omitempty"`
 }
 
 // OwnItem is what a named type's name may say in place of the field's own type, or a list's element, as the package names it
@@ -278,8 +288,12 @@ const OwnItem = "$item"
 // none where the document gives none; several where the document sends several kinds to one record (a mirror, a stripe and
 // three raidz levels are all one vdev record).
 type Member struct {
-	Model string   `json:"Model"`
+	Model string   `json:"Model,omitempty"`
 	Kinds []string `json:"Kinds,omitempty"`
+	// Value, in place of Model, is a member that is a plain value: text, a number, a list. Is, for text, is the one value it can
+	// be ("any" beside a number).
+	Value *TypeRef `json:"Value,omitempty"`
+	Is    string   `json:"Is,omitempty"`
 }
 
 // Field is one property of a model.
@@ -298,6 +312,9 @@ type Field struct {
 	// empty: the fields the service config names in KeepNull. Every other
 	// number and string is held by value.
 	KeepsNull bool `json:"KeepsNull,omitempty"`
+	// SendsNull makes the generated field a client.Nullable, which tells left out, null and a value apart: the fields the document
+	// says may be null, in the records a request sends, of a service whose config sets SendNull.
+	SendsNull bool `json:"SendsNull,omitempty"`
 }
 
 // Constant is a string enum.
@@ -345,6 +362,9 @@ const (
 	// UnixMilli, which read a number and write one back.
 	UnixSeconds ObjectType = "UnixSeconds"
 	UnixMillis  ObjectType = "UnixMillis"
+	// UnixFloat is a number a workaround or the document declares a date in seconds since 1970 with a fraction, held as
+	// the package's UnixFloat.
+	UnixFloat ObjectType = "UnixFloat"
 	// ID is a kind of id the service tells apart (Service.IDs), named in
 	// ReferenceName, held as a named type over its base.
 	ID ObjectType = "ID"
@@ -424,6 +444,50 @@ func (s *Service) Models() map[string]*Model {
 	}
 
 	return out
+}
+
+// SentModels is every model a request body or a call's argument reaches, itself or through a field, a list or a map of it.
+func (s *Service) SentModels() map[string]bool {
+	return Sent(s.Models(), s.Operations())
+}
+
+// Sent is SentModels for models and operations not yet gathered into a service, as the importer holds them.
+func Sent(models map[string]*Model, operations []*Operation) map[string]bool {
+	sent := map[string]bool{}
+	var reach func(t TypeRef)
+	reach = func(t TypeRef) {
+		switch {
+		case t.NestedItem != nil:
+			reach(*t.NestedItem)
+		case t.Type == Reference:
+			m := models[t.ReferenceName]
+			if m == nil || sent[m.Name] {
+				return
+			}
+			sent[m.Name] = true
+			for i := range m.Fields {
+				reach(m.Fields[i].Type)
+			}
+			// a union that is sent sends one of its members
+			for _, member := range m.Members {
+				if member.Value != nil {
+					reach(*member.Value)
+				} else {
+					reach(TypeRef{Type: Reference, ReferenceName: member.Model})
+				}
+			}
+		}
+	}
+	for _, o := range operations {
+		if o.Request != nil {
+			reach(o.Request.Type)
+		}
+		for _, a := range o.Arguments {
+			reach(a.Type)
+		}
+	}
+
+	return sent
 }
 
 // Constants returns every constant of the service by name.

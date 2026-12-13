@@ -40,10 +40,11 @@ import (
 
 // reservedPackages are names a tag's package cannot have: the standard
 // library's top-level packages, which a file importing both could not tell
-// apart, and the layout's own.
+// apart, the ones below the top that generated files import by their last word (net/http as http), and the layout's own.
 var reservedPackages = func() map[string]bool {
 	m := map[string]bool{}
 	for s := range strings.FieldsSeq("archive bufio bytes cmp compress container context crypto database debug embed encoding errors expvar flag fmt go hash html image index io iter log maps math mime net os path plugin reflect regexp runtime slices sort strconv strings sync syscall testing text time unicode unique unsafe " +
+		"http httptest json url " +
 		"client internal main testdata vendor") {
 		m[s] = true
 	}

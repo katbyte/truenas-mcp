@@ -24,7 +24,7 @@ func (r IscsiGlobalUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r IscsiGlobalUpdateResponse) Record() (IscsiGlobalUpdateAnswer, error) {
 	if r.Answer == nil {
-		return IscsiGlobalUpdateAnswer{}, errors.New("IscsiGlobalUpdate answered no IscsiGlobalUpdateAnswer")
+		return IscsiGlobalUpdateAnswer{}, errors.New("no IscsiGlobalUpdateAnswer answered by IscsiGlobalUpdate")
 	}
 
 	return *r.Answer, nil

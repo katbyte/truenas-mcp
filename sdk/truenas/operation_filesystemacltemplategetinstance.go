@@ -24,7 +24,7 @@ func (r FilesystemAcltemplateGetInstanceResponse) Answered() bool { return r.Ans
 // error when the server answered none.
 func (r FilesystemAcltemplateGetInstanceResponse) Record() (FilesystemAcltemplateGetInstanceAnswer, error) {
 	if r.Answer == nil {
-		return FilesystemAcltemplateGetInstanceAnswer{}, errors.New("FilesystemAcltemplateGetInstance answered no FilesystemAcltemplateGetInstanceAnswer")
+		return FilesystemAcltemplateGetInstanceAnswer{}, errors.New("no FilesystemAcltemplateGetInstanceAnswer answered by FilesystemAcltemplateGetInstance")
 	}
 
 	return *r.Answer, nil

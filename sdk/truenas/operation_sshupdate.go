@@ -24,7 +24,7 @@ func (r SshUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r SshUpdateResponse) Record() (SshUpdateAnswer, error) {
 	if r.Answer == nil {
-		return SshUpdateAnswer{}, errors.New("SshUpdate answered no SshUpdateAnswer")
+		return SshUpdateAnswer{}, errors.New("no SshUpdateAnswer answered by SshUpdate")
 	}
 
 	return *r.Answer, nil

@@ -24,7 +24,7 @@ func (r BootEnvironmentQueryOneResponse) Answered() bool { return r.Answer != ni
 // error when the server answered none.
 func (r BootEnvironmentQueryOneResponse) Record() (BootEnvironmentQueryResultItem, error) {
 	if r.Answer == nil {
-		return BootEnvironmentQueryResultItem{}, errors.New("BootEnvironmentQueryOne answered no BootEnvironmentQueryResultItem")
+		return BootEnvironmentQueryResultItem{}, errors.New("no BootEnvironmentQueryResultItem answered by BootEnvironmentQueryOne")
 	}
 
 	return *r.Answer, nil

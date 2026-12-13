@@ -24,7 +24,7 @@ func (r SystemGeneralUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r SystemGeneralUpdateResponse) Record() (SystemGeneralUpdateAnswer, error) {
 	if r.Answer == nil {
-		return SystemGeneralUpdateAnswer{}, errors.New("SystemGeneralUpdate answered no SystemGeneralUpdateAnswer")
+		return SystemGeneralUpdateAnswer{}, errors.New("no SystemGeneralUpdateAnswer answered by SystemGeneralUpdate")
 	}
 
 	return *r.Answer, nil

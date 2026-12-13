@@ -24,7 +24,7 @@ func (r UpdateStatusResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r UpdateStatusResponse) Record() (UpdateStatusAnswer, error) {
 	if r.Answer == nil {
-		return UpdateStatusAnswer{}, errors.New("UpdateStatus answered no UpdateStatusAnswer")
+		return UpdateStatusAnswer{}, errors.New("no UpdateStatusAnswer answered by UpdateStatus")
 	}
 
 	return *r.Answer, nil

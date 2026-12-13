@@ -24,7 +24,7 @@ func (r AppAvailableOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r AppAvailableOneResponse) Record() (AppAvailableItemQueryResultItem, error) {
 	if r.Answer == nil {
-		return AppAvailableItemQueryResultItem{}, errors.New("AppAvailableOne answered no AppAvailableItemQueryResultItem")
+		return AppAvailableItemQueryResultItem{}, errors.New("no AppAvailableItemQueryResultItem answered by AppAvailableOne")
 	}
 
 	return *r.Answer, nil

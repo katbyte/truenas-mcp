@@ -24,7 +24,7 @@ func (r UserRenew2faSecretResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r UserRenew2faSecretResponse) Record() (UserRenew2faSecretAnswer, error) {
 	if r.Answer == nil {
-		return UserRenew2faSecretAnswer{}, errors.New("UserRenew2faSecret answered no UserRenew2faSecretAnswer")
+		return UserRenew2faSecretAnswer{}, errors.New("no UserRenew2faSecretAnswer answered by UserRenew2faSecret")
 	}
 
 	return *r.Answer, nil

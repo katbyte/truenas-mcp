@@ -24,7 +24,7 @@ func (r NvmetGlobalUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r NvmetGlobalUpdateResponse) Record() (NvmetGlobalUpdateAnswer, error) {
 	if r.Answer == nil {
-		return NvmetGlobalUpdateAnswer{}, errors.New("NvmetGlobalUpdate answered no NvmetGlobalUpdateAnswer")
+		return NvmetGlobalUpdateAnswer{}, errors.New("no NvmetGlobalUpdateAnswer answered by NvmetGlobalUpdate")
 	}
 
 	return *r.Answer, nil

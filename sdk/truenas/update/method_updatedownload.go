@@ -17,7 +17,7 @@ import (
 //
 // The server runs it as a job and answers when the job is done, on a connection that asked for that; one that did not is
 // answered the job's number instead.
-func (c Client) Download(ctx context.Context, train string, version string) (result truenas.UpdateDownloadResponse, err error) {
+func (c Client) Download(ctx context.Context, train, version string) (result truenas.UpdateDownloadResponse, err error) {
 	params := client.CallParams(0, train, version)
 	var answer bool
 	if err := c.Caller.Call(ctx, "update.download", params, &answer); err != nil {
@@ -30,6 +30,6 @@ func (c Client) Download(ctx context.Context, train string, version string) (res
 
 // DownloadCall is the call Download makes, the method's name and its arguments as sent, for a connection that starts the job and
 // follows it rather than waiting for it.
-func DownloadCall(train string, version string) (call string, params []any) {
+func DownloadCall(train, version string) (call string, params []any) {
 	return "update.download", client.CallParams(0, train, version)
 }

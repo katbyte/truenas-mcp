@@ -24,7 +24,7 @@ func (r DockerConfigResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DockerConfigResponse) Record() (DockerConfigAnswer, error) {
 	if r.Answer == nil {
-		return DockerConfigAnswer{}, errors.New("DockerConfig answered no DockerConfigAnswer")
+		return DockerConfigAnswer{}, errors.New("no DockerConfigAnswer answered by DockerConfig")
 	}
 
 	return *r.Answer, nil

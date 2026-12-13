@@ -24,7 +24,7 @@ func (r VmStatusResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r VmStatusResponse) Record() (VmStatusAnswer, error) {
 	if r.Answer == nil {
-		return VmStatusAnswer{}, errors.New("VmStatus answered no VmStatusAnswer")
+		return VmStatusAnswer{}, errors.New("no VmStatusAnswer answered by VmStatus")
 	}
 
 	return *r.Answer, nil

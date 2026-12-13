@@ -24,7 +24,7 @@ func (r VmVirtualizationDetailsResponse) Answered() bool { return r.Answer != ni
 // error when the server answered none.
 func (r VmVirtualizationDetailsResponse) Record() (VmVirtualizationDetailsAnswer, error) {
 	if r.Answer == nil {
-		return VmVirtualizationDetailsAnswer{}, errors.New("VmVirtualizationDetails answered no VmVirtualizationDetailsAnswer")
+		return VmVirtualizationDetailsAnswer{}, errors.New("no VmVirtualizationDetailsAnswer answered by VmVirtualizationDetails")
 	}
 
 	return *r.Answer, nil

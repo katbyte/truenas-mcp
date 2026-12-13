@@ -24,7 +24,7 @@ func (r SystemInfoResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r SystemInfoResponse) Record() (SystemInfoAnswer, error) {
 	if r.Answer == nil {
-		return SystemInfoAnswer{}, errors.New("SystemInfo answered no SystemInfoAnswer")
+		return SystemInfoAnswer{}, errors.New("no SystemInfoAnswer answered by SystemInfo")
 	}
 
 	return *r.Answer, nil

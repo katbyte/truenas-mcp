@@ -24,7 +24,7 @@ func (r DockerNetworkQueryOneResponse) Answered() bool { return r.Answer != nil 
 // error when the server answered none.
 func (r DockerNetworkQueryOneResponse) Record() (DockerNetworkQueryResultItem, error) {
 	if r.Answer == nil {
-		return DockerNetworkQueryResultItem{}, errors.New("DockerNetworkQueryOne answered no DockerNetworkQueryResultItem")
+		return DockerNetworkQueryResultItem{}, errors.New("no DockerNetworkQueryResultItem answered by DockerNetworkQueryOne")
 	}
 
 	return *r.Answer, nil

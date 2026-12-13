@@ -1,0 +1,179 @@
+package importer
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"maps"
+	"os"
+	"slices"
+	"strings"
+
+	"github.com/katbyte/pandorest/config"
+	"github.com/katbyte/pandorest/openapi"
+	"github.com/katbyte/pandorest/shapes"
+)
+
+// seenAnswers are what a real server of the document's version was seen to answer, for a service that sets LearnAnswers, with the records
+// several places answer joined and each field only ever empty given the kind it has elsewhere. Without LearnAnswers there are none, and
+// without the file a warning says so, since a test that copies the document alone would otherwise just see its answers untyped.
+func seenAnswers(cfg config.Service, log func(string)) (shapes.File, error) {
+	if !cfg.LearnAnswers {
+		return nil, nil
+	}
+
+	file := cfg.Path(cfg.AnswersPath(cfg.Version))
+	if _, err := os.Stat(file); errors.Is(err, fs.ErrNotExist) {
+		if log != nil {
+			log(cfg.Name + ": warning: LearnAnswers is set but " + cfg.AnswersPath(cfg.Version) + " is not there, so no answer is learned")
+		}
+
+		return nil, nil
+	}
+	answers, err := shapes.Load(file)
+	if err != nil {
+		return nil, err
+	}
+	if err := answers.Joined(cfg.AnswerRules.Records); err != nil {
+		return nil, fmt.Errorf("%s: %w", file, err)
+	}
+
+	return answers.Borrowed(), nil
+}
+
+// learnAnswers gives each operation of an OpenAPI document whose answer it leaves untyped the answer a real server was seen to give it, by its
+// verb and path ("GET /api/states/{entity_id}"). A record several places answer is written once among the components, under its name.
+func learnAnswers(spec *openapi.Spec, answers shapes.File) {
+	if len(answers) == 0 {
+		return
+	}
+	if spec.Components.Schemas == nil {
+		spec.Components.Schemas = map[string]*openapi.Schema{}
+	}
+
+	for _, path := range openapi.SortedKeys(spec.Paths) {
+		for _, m := range spec.Paths[path].Methods() {
+			seen := answers[m.Method+" "+path]
+			if seen == nil || slices.Contains(seen.Kinds, shapes.NotJSON) {
+				continue
+			}
+			for _, status := range openapi.SortedKeys(m.Operation.Responses) {
+				r := m.Operation.Responses[status]
+				if r == nil || !strings.HasPrefix(status, "2") {
+					continue
+				}
+				for mediaType, media := range r.Content {
+					if media != nil && openapi.JSONMedia(mediaType) && looseSchema(media.Schema) && !vaguer(seen, media.Schema) {
+						media.Schema = answerSchema(seen, spec.Components.Schemas)
+					}
+				}
+			}
+		}
+	}
+}
+
+// answerSchema is a shape seen in answers as an OpenAPI document writes it. A place seen as nothing, or as more than one kind of value, is
+// left untyped.
+func answerSchema(seen *shapes.Shape, components map[string]*openapi.Schema) *openapi.Schema {
+	if seen == nil || seen.Any {
+		return &openapi.Schema{}
+	}
+
+	if seen.Record != "" && seen.Kind() == shapes.Object && len(seen.Fields) > 0 {
+		if _, written := components[seen.Record]; !written {
+			// held before it is written, so a record that holds itself ends
+			components[seen.Record] = &openapi.Schema{}
+			whole := *seen
+			whole.Record, whole.Null = "", false
+			components[seen.Record] = answerSchema(&whole, components)
+		}
+
+		return &openapi.Schema{Ref: openapi.SchemaRefPrefix + seen.Record, Nullable: seen.Null}
+	}
+
+	out := &openapi.Schema{}
+	switch seen.Kind() {
+	case shapes.Array:
+		out.Type = "array"
+		if seen.Items != nil {
+			out.Items = answerSchema(seen.Items, components)
+		}
+
+	case shapes.Object:
+		out.Type = "object"
+		switch {
+		case seen.Keyed != nil:
+			// marshalling a schema cannot fail
+			out.AdditionalProperties, _ = json.Marshal(answerSchema(seen.Keyed, components))
+		case len(seen.Fields) > 0:
+			out.Properties, out.Learned = map[string]*openapi.Schema{}, true
+			for _, name := range slices.Sorted(maps.Keys(seen.Fields)) {
+				out.Properties[name] = answerSchema(seen.Fields[name], components)
+				if !slices.Contains(seen.Optional, name) {
+					out.Required = append(out.Required, name)
+				}
+			}
+		}
+
+	case shapes.Date:
+		out.Type, out.Format = "string", "date-time"
+
+	default:
+		out.Type = seen.Kind()
+	}
+	// a value that was null at least once is that value or null
+	out.Nullable = seen.Null && out.Type != ""
+
+	return out
+}
+
+// vaguer reports whether a shape seen says no more than the document's own loose schema: seen as nothing or as several kinds, or as a list
+// only ever empty where the document says what its items are, so the document's []map[string]any does not become []any.
+func vaguer(seen *shapes.Shape, s *openapi.Schema) bool {
+	switch {
+	case seen.Kind() == "":
+		return true
+	case seen.Kind() != shapes.Array || s == nil || s.Type != "array":
+		return false
+	case seen.Items == nil:
+		return true
+	}
+
+	return s.Items != nil && vaguer(seen.Items, s.Items)
+}
+
+// looseSchema reports whether a schema says nothing of what a value holds: anything, a record of anything, or a list of those.
+func looseSchema(s *openapi.Schema) bool {
+	switch {
+	case s == nil:
+		return true
+	case s.Ref != "" || s.GoType != nil || s.Discriminator != nil || len(s.AnyOf) > 0 || len(s.OneOf) > 0 || len(s.AllOf) > 0 || len(s.Enum) > 0 || len(s.PrefixItems) > 0 || len(s.Properties) > 0:
+		return false
+	case s.Type == "array":
+		return looseSchema(s.Items)
+	case s.Type == "" || s.Type == "object":
+		return s.Items == nil && looseExtra(s.AdditionalProperties)
+	}
+
+	return false
+}
+
+// looseExtra reports whether a record's additionalProperties say nothing of what it holds: none, true, or a loose schema.
+func looseExtra(raw json.RawMessage) bool {
+	raw = bytes.TrimSpace(raw)
+	switch {
+	case len(raw) == 0 || bytes.Equal(raw, []byte("true")):
+		return true
+	case raw[0] != '{':
+		return false
+	}
+
+	var s openapi.Schema
+	if err := json.Unmarshal(raw, &s); err != nil {
+		return false
+	}
+
+	return looseSchema(&s)
+}

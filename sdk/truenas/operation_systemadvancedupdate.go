@@ -24,7 +24,7 @@ func (r SystemAdvancedUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r SystemAdvancedUpdateResponse) Record() (SystemAdvancedUpdateAnswer, error) {
 	if r.Answer == nil {
-		return SystemAdvancedUpdateAnswer{}, errors.New("SystemAdvancedUpdate answered no SystemAdvancedUpdateAnswer")
+		return SystemAdvancedUpdateAnswer{}, errors.New("no SystemAdvancedUpdateAnswer answered by SystemAdvancedUpdate")
 	}
 
 	return *r.Answer, nil

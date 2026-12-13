@@ -24,7 +24,7 @@ func (r InterfaceUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r InterfaceUpdateResponse) Record() (InterfaceUpdateAnswer, error) {
 	if r.Answer == nil {
-		return InterfaceUpdateAnswer{}, errors.New("InterfaceUpdate answered no InterfaceUpdateAnswer")
+		return InterfaceUpdateAnswer{}, errors.New("no InterfaceUpdateAnswer answered by InterfaceUpdate")
 	}
 
 	return *r.Answer, nil

@@ -25,6 +25,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/katbyte/go-kt/mcp/acctest"
 	"github.com/katbyte/truenas-mcp/acceptance/layout"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -179,7 +180,7 @@ func through(t *testing.T, session *mcp.ClientSession, tool string) map[string]a
 	if res.IsError {
 		t.Fatalf("%s through the binary: %v", tool, said(res))
 	}
-	out, isObject := res.StructuredContent.(map[string]any)
+	out, isObject := acctest.Answer(res.StructuredContent)
 	if !isObject {
 		t.Fatalf("%s through the binary answered %v", tool, res.StructuredContent)
 	}

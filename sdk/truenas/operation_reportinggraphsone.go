@@ -24,7 +24,7 @@ func (r ReportingGraphsOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r ReportingGraphsOneResponse) Record() (ReportingGraphsItemQueryResultItem, error) {
 	if r.Answer == nil {
-		return ReportingGraphsItemQueryResultItem{}, errors.New("ReportingGraphsOne answered no ReportingGraphsItemQueryResultItem")
+		return ReportingGraphsItemQueryResultItem{}, errors.New("no ReportingGraphsItemQueryResultItem answered by ReportingGraphsOne")
 	}
 
 	return *r.Answer, nil

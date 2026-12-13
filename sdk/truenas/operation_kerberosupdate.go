@@ -24,7 +24,7 @@ func (r KerberosUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r KerberosUpdateResponse) Record() (KerberosUpdateAnswer, error) {
 	if r.Answer == nil {
-		return KerberosUpdateAnswer{}, errors.New("KerberosUpdate answered no KerberosUpdateAnswer")
+		return KerberosUpdateAnswer{}, errors.New("no KerberosUpdateAnswer answered by KerberosUpdate")
 	}
 
 	return *r.Answer, nil

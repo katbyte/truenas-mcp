@@ -24,7 +24,7 @@ func (r VmDevicePassthroughDeviceResponse) Answered() bool { return r.Answer != 
 // error when the server answered none.
 func (r VmDevicePassthroughDeviceResponse) Record() (VmDevicePassthroughDeviceAnswer, error) {
 	if r.Answer == nil {
-		return VmDevicePassthroughDeviceAnswer{}, errors.New("VmDevicePassthroughDevice answered no VmDevicePassthroughDeviceAnswer")
+		return VmDevicePassthroughDeviceAnswer{}, errors.New("no VmDevicePassthroughDeviceAnswer answered by VmDevicePassthroughDevice")
 	}
 
 	return *r.Answer, nil

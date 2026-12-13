@@ -24,7 +24,7 @@ func (r AppImageGetInstanceResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r AppImageGetInstanceResponse) Record() (AppImageQueryResultItem, error) {
 	if r.Answer == nil {
-		return AppImageQueryResultItem{}, errors.New("AppImageGetInstance answered no AppImageQueryResultItem")
+		return AppImageQueryResultItem{}, errors.New("no AppImageQueryResultItem answered by AppImageGetInstance")
 	}
 
 	return *r.Answer, nil

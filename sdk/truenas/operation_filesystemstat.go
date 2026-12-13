@@ -24,7 +24,7 @@ func (r FilesystemStatResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r FilesystemStatResponse) Record() (FilesystemStatAnswer, error) {
 	if r.Answer == nil {
-		return FilesystemStatAnswer{}, errors.New("FilesystemStat answered no FilesystemStatAnswer")
+		return FilesystemStatAnswer{}, errors.New("no FilesystemStatAnswer answered by FilesystemStat")
 	}
 
 	return *r.Answer, nil

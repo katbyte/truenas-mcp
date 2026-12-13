@@ -24,7 +24,7 @@ func (r SshConfigResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r SshConfigResponse) Record() (SshConfigAnswer, error) {
 	if r.Answer == nil {
-		return SshConfigAnswer{}, errors.New("SshConfig answered no SshConfigAnswer")
+		return SshConfigAnswer{}, errors.New("no SshConfigAnswer answered by SshConfig")
 	}
 
 	return *r.Answer, nil

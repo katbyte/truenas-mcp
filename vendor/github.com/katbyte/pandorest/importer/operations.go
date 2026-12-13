@@ -197,15 +197,18 @@ func (im *importer) operation(method, path string, op *openapi.Operation) defini
 			im.fail(fmt.Sprintf("%s %s: path parameter {%s} is not declared", method, path, match[1]))
 			prm = &openapi.Parameter{Name: match[1], In: openapi.InPath}
 		}
-		o.PathParameters = append(o.PathParameters, definitions.PathParameter{
-			Name:     match[1],
-			Argument: argName(match[1]),
-			Type:     im.pathParamType(prm.Schema),
-		})
+		p := definitions.PathParameter{Name: match[1], Argument: argName(match[1]), Type: im.pathParamType(prm.Schema), RestOfPath: prm.RestOfPath}
+		if p.RestOfPath && p.Type.Type != definitions.String {
+			im.fail(fmt.Sprintf("%s %s: path parameter {%s} is marked x-rest-of-path and is %s, not plain text", method, path, match[1], p.Type))
+		}
+		o.PathParameters = append(o.PathParameters, p)
 	}
 	for _, prm := range op.Parameters {
 		if prm.In == openapi.InPath && !strings.Contains(path, "{"+prm.Name+"}") {
 			im.fail(fmt.Sprintf("%s %s: declares path parameter %q the template does not have", method, path, prm.Name))
+		}
+		if prm.In != openapi.InPath && prm.RestOfPath {
+			im.fail(fmt.Sprintf("%s %s: parameter %q is marked x-rest-of-path and is not in the path", method, path, prm.Name))
 		}
 	}
 

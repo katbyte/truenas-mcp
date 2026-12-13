@@ -24,7 +24,7 @@ func (r IscsiTargetQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r IscsiTargetQueryOneResponse) Record() (IscsiTargetQueryResultItem, error) {
 	if r.Answer == nil {
-		return IscsiTargetQueryResultItem{}, errors.New("IscsiTargetQueryOne answered no IscsiTargetQueryResultItem")
+		return IscsiTargetQueryResultItem{}, errors.New("no IscsiTargetQueryResultItem answered by IscsiTargetQueryOne")
 	}
 
 	return *r.Answer, nil

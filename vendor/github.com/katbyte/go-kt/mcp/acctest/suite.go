@@ -101,7 +101,7 @@ func (s *Suite) callTool(name string, args map[string]any) (map[string]any, erro
 
 		return nil, fmt.Errorf("%s: %s", name, strings.Join(msgs, "; "))
 	}
-	out, ok := res.StructuredContent.(map[string]any)
+	out, ok := Answer(res.StructuredContent)
 	if !ok {
 		return nil, fmt.Errorf("%s: structured content is %T", name, res.StructuredContent)
 	}

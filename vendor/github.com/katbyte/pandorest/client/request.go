@@ -337,6 +337,15 @@ func (r *Response) Unmarshal(model any) error {
 	if len(bytes.TrimSpace(r.body)) == 0 {
 		return nil
 	}
+	if r.client != nil && r.client.misfits != nil {
+		misfits, err := ReadWhatFits(r.body, model)
+		if len(misfits) > 0 && err == nil {
+			r.client.misfits(r.Request.Method+" "+r.Request.URL.Path, misfits)
+		}
+		if err == nil {
+			return nil
+		}
+	}
 	if err := json.Unmarshal(r.body, model); err != nil {
 		return fmt.Errorf("%s %s: the answer is not what this client reads there (%w): %s", r.Request.Method, r.Request.URL.Path, err, r.client.redact(httpc.Preview(r.body)))
 	}
@@ -448,6 +457,17 @@ func IsServerError(err error) bool {
 // WasNotFound reports whether a response is a 404.
 func WasNotFound(resp *http.Response) bool {
 	return resp != nil && resp.StatusCode == http.StatusNotFound
+}
+
+// EscapePath escapes the rest of a path for a request: each part between the slashes is escaped and the slashes are kept, where url.PathEscape
+// would send them as %2F. It is for a path parameter that takes everything after it, as /files/{path} does.
+func EscapePath(rest string) string {
+	parts := strings.Split(rest, "/")
+	for i, part := range parts {
+		parts[i] = url.PathEscape(part)
+	}
+
+	return strings.Join(parts, "/")
 }
 
 // CSV joins a list parameter comma-separated, for the query parameters the

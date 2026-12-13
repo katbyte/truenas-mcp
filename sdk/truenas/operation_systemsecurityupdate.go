@@ -24,7 +24,7 @@ func (r SystemSecurityUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r SystemSecurityUpdateResponse) Record() (SystemSecurityUpdateAnswer, error) {
 	if r.Answer == nil {
-		return SystemSecurityUpdateAnswer{}, errors.New("SystemSecurityUpdate answered no SystemSecurityUpdateAnswer")
+		return SystemSecurityUpdateAnswer{}, errors.New("no SystemSecurityUpdateAnswer answered by SystemSecurityUpdate")
 	}
 
 	return *r.Answer, nil

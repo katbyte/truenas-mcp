@@ -26,7 +26,7 @@ func (r KeychaincredentialRemoteSshSemiautomaticSetupResponse) Answered() bool {
 // error when the server answered none.
 func (r KeychaincredentialRemoteSshSemiautomaticSetupResponse) Record() (SSHCredentialsEntry, error) {
 	if r.Answer == nil {
-		return SSHCredentialsEntry{}, errors.New("KeychaincredentialRemoteSshSemiautomaticSetup answered no SSHCredentialsEntry")
+		return SSHCredentialsEntry{}, errors.New("no SSHCredentialsEntry answered by KeychaincredentialRemoteSshSemiautomaticSetup")
 	}
 
 	return *r.Answer, nil

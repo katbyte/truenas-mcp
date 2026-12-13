@@ -24,7 +24,7 @@ func (r KerberosKeytabQueryOneResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r KerberosKeytabQueryOneResponse) Record() (KerberosKeytabQueryResultItem, error) {
 	if r.Answer == nil {
-		return KerberosKeytabQueryResultItem{}, errors.New("KerberosKeytabQueryOne answered no KerberosKeytabQueryResultItem")
+		return KerberosKeytabQueryResultItem{}, errors.New("no KerberosKeytabQueryResultItem answered by KerberosKeytabQueryOne")
 	}
 
 	return *r.Answer, nil

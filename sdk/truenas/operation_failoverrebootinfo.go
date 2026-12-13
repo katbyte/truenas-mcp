@@ -24,7 +24,7 @@ func (r FailoverRebootInfoResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r FailoverRebootInfoResponse) Record() (FailoverRebootInfoAnswer, error) {
 	if r.Answer == nil {
-		return FailoverRebootInfoAnswer{}, errors.New("FailoverRebootInfo answered no FailoverRebootInfoAnswer")
+		return FailoverRebootInfoAnswer{}, errors.New("no FailoverRebootInfoAnswer answered by FailoverRebootInfo")
 	}
 
 	return *r.Answer, nil

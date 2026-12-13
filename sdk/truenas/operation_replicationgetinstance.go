@@ -24,7 +24,7 @@ func (r ReplicationGetInstanceResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r ReplicationGetInstanceResponse) Record() (ReplicationGetInstanceAnswer, error) {
 	if r.Answer == nil {
-		return ReplicationGetInstanceAnswer{}, errors.New("ReplicationGetInstance answered no ReplicationGetInstanceAnswer")
+		return ReplicationGetInstanceAnswer{}, errors.New("no ReplicationGetInstanceAnswer answered by ReplicationGetInstance")
 	}
 
 	return *r.Answer, nil

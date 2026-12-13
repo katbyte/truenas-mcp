@@ -24,7 +24,7 @@ func (r VmPortWizardResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r VmPortWizardResponse) Record() (VmPortWizardAnswer, error) {
 	if r.Answer == nil {
-		return VmPortWizardAnswer{}, errors.New("VmPortWizard answered no VmPortWizardAnswer")
+		return VmPortWizardAnswer{}, errors.New("no VmPortWizardAnswer answered by VmPortWizard")
 	}
 
 	return *r.Answer, nil

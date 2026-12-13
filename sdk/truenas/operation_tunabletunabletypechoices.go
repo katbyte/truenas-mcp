@@ -24,7 +24,7 @@ func (r TunableTunableTypeChoicesResponse) Answered() bool { return r.Answer != 
 // error when the server answered none.
 func (r TunableTunableTypeChoicesResponse) Record() (TunableTunableTypeChoicesAnswer, error) {
 	if r.Answer == nil {
-		return TunableTunableTypeChoicesAnswer{}, errors.New("TunableTunableTypeChoices answered no TunableTunableTypeChoicesAnswer")
+		return TunableTunableTypeChoicesAnswer{}, errors.New("no TunableTunableTypeChoicesAnswer answered by TunableTunableTypeChoices")
 	}
 
 	return *r.Answer, nil

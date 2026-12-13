@@ -24,7 +24,7 @@ func (r NetworkConfigurationConfigResponse) Answered() bool { return r.Answer !=
 // error when the server answered none.
 func (r NetworkConfigurationConfigResponse) Record() (NetworkConfigurationConfigAnswer, error) {
 	if r.Answer == nil {
-		return NetworkConfigurationConfigAnswer{}, errors.New("NetworkConfigurationConfig answered no NetworkConfigurationConfigAnswer")
+		return NetworkConfigurationConfigAnswer{}, errors.New("no NetworkConfigurationConfigAnswer answered by NetworkConfigurationConfig")
 	}
 
 	return *r.Answer, nil

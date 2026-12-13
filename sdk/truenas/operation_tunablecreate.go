@@ -24,7 +24,7 @@ func (r TunableCreateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r TunableCreateResponse) Record() (TunableQueryResultItem, error) {
 	if r.Answer == nil {
-		return TunableQueryResultItem{}, errors.New("TunableCreate answered no TunableQueryResultItem")
+		return TunableQueryResultItem{}, errors.New("no TunableQueryResultItem answered by TunableCreate")
 	}
 
 	return *r.Answer, nil

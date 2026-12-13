@@ -24,7 +24,7 @@ func (r SystemdatasetUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r SystemdatasetUpdateResponse) Record() (SystemdatasetUpdateAnswer, error) {
 	if r.Answer == nil {
-		return SystemdatasetUpdateAnswer{}, errors.New("SystemdatasetUpdate answered no SystemdatasetUpdateAnswer")
+		return SystemdatasetUpdateAnswer{}, errors.New("no SystemdatasetUpdateAnswer answered by SystemdatasetUpdate")
 	}
 
 	return *r.Answer, nil

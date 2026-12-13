@@ -24,7 +24,7 @@ func (r AppRollbackResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r AppRollbackResponse) Record() (AppQueryResultItem, error) {
 	if r.Answer == nil {
-		return AppQueryResultItem{}, errors.New("AppRollback answered no AppQueryResultItem")
+		return AppQueryResultItem{}, errors.New("no AppQueryResultItem answered by AppRollback")
 	}
 
 	return *r.Answer, nil

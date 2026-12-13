@@ -24,7 +24,7 @@ func (r KeychaincredentialGetInstanceResponse) Answered() bool { return r.Answer
 // error when the server answered none.
 func (r KeychaincredentialGetInstanceResponse) Record() (KeychaincredentialGetInstanceAnswer, error) {
 	if r.Answer == nil {
-		return KeychaincredentialGetInstanceAnswer{}, errors.New("KeychaincredentialGetInstance answered no KeychaincredentialGetInstanceAnswer")
+		return KeychaincredentialGetInstanceAnswer{}, errors.New("no KeychaincredentialGetInstanceAnswer answered by KeychaincredentialGetInstance")
 	}
 
 	return *r.Answer, nil

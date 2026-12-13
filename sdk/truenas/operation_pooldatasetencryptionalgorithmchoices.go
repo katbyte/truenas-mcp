@@ -24,7 +24,7 @@ func (r PoolDatasetEncryptionAlgorithmChoicesResponse) Answered() bool { return 
 // error when the server answered none.
 func (r PoolDatasetEncryptionAlgorithmChoicesResponse) Record() (PoolDatasetEncryptionAlgorithmChoicesAnswer, error) {
 	if r.Answer == nil {
-		return PoolDatasetEncryptionAlgorithmChoicesAnswer{}, errors.New("PoolDatasetEncryptionAlgorithmChoices answered no PoolDatasetEncryptionAlgorithmChoicesAnswer")
+		return PoolDatasetEncryptionAlgorithmChoicesAnswer{}, errors.New("no PoolDatasetEncryptionAlgorithmChoicesAnswer answered by PoolDatasetEncryptionAlgorithmChoices")
 	}
 
 	return *r.Answer, nil

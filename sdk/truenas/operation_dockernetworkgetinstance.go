@@ -24,7 +24,7 @@ func (r DockerNetworkGetInstanceResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r DockerNetworkGetInstanceResponse) Record() (DockerNetworkQueryResultItem, error) {
 	if r.Answer == nil {
-		return DockerNetworkQueryResultItem{}, errors.New("DockerNetworkGetInstance answered no DockerNetworkQueryResultItem")
+		return DockerNetworkQueryResultItem{}, errors.New("no DockerNetworkQueryResultItem answered by DockerNetworkGetInstance")
 	}
 
 	return *r.Answer, nil

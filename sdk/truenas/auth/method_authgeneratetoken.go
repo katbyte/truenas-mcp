@@ -18,7 +18,7 @@ import (
 // matchOrigin: Whether the token must be used from the same origin that created it.
 //
 // singleUse: Whether the token can only be used once.
-func (c Client) GenerateToken(ctx context.Context, ttl int, attrs map[string]any, matchOrigin bool, singleUse bool) (result truenas.AuthGenerateTokenResponse, err error) {
+func (c Client) GenerateToken(ctx context.Context, ttl int, attrs map[string]any, matchOrigin, singleUse bool) (result truenas.AuthGenerateTokenResponse, err error) {
 	params := client.CallParams(0, ttl, attrs, matchOrigin, singleUse)
 	var answer string
 	if err := c.Caller.Call(ctx, "auth.generate_token", params, &answer); err != nil {

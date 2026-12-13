@@ -24,7 +24,7 @@ func (r BootGetStateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r BootGetStateResponse) Record() (BootGetStateAnswer, error) {
 	if r.Answer == nil {
-		return BootGetStateAnswer{}, errors.New("BootGetState answered no BootGetStateAnswer")
+		return BootGetStateAnswer{}, errors.New("no BootGetStateAnswer answered by BootGetState")
 	}
 
 	return *r.Answer, nil

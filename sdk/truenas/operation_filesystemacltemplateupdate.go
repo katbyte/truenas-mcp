@@ -24,7 +24,7 @@ func (r FilesystemAcltemplateUpdateResponse) Answered() bool { return r.Answer !
 // error when the server answered none.
 func (r FilesystemAcltemplateUpdateResponse) Record() (FilesystemAcltemplateUpdateAnswer, error) {
 	if r.Answer == nil {
-		return FilesystemAcltemplateUpdateAnswer{}, errors.New("FilesystemAcltemplateUpdate answered no FilesystemAcltemplateUpdateAnswer")
+		return FilesystemAcltemplateUpdateAnswer{}, errors.New("no FilesystemAcltemplateUpdateAnswer answered by FilesystemAcltemplateUpdate")
 	}
 
 	return *r.Answer, nil

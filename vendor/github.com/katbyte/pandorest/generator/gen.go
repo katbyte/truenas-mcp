@@ -1,6 +1,7 @@
 package generator
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"go/ast"
@@ -84,7 +85,7 @@ func newGen(svc *definitions.Service, opts Options) (*gen, error) {
 		}
 	}
 	g.kinds = kindsUsed(svc)
-	g.sent = sentModels(svc)
+	g.sent = svc.SentModels()
 
 	if opts.Client != "" && (opts.Credential != "" || opts.NewDoc != "") {
 		return nil, fmt.Errorf("%s: its config words the default client.go's New (Credential, NewDoc) and gives a Client of its own as well, which has its own words: drop one or the other", svc.Name)
@@ -284,6 +285,8 @@ func (g *gen) goType(t definitions.TypeRef) string {
 		return g.typeName("Unix")
 	case definitions.UnixMillis:
 		return g.typeName("UnixMilli")
+	case definitions.UnixFloat:
+		return g.typeName("UnixFloat")
 	case definitions.Any:
 		return "any"
 	case definitions.RawObject:
@@ -351,9 +354,20 @@ func (g *gen) heldType(t definitions.TypeRef) string {
 
 // fieldType is how a model holds a field: a struct model by pointer, a
 // number or string whose null is kept (KeepsNull) by pointer, a boolean by
-// pointer where boolPointer says, the rest by value.
+// pointer where boolPointer says, the rest by value. A list whose nulls are kept holds each item by pointer. One that may be sent as null
+// (SendsNull) is a client.Nullable of its type.
 func (g *gen) fieldType(m *definitions.Model, f *definitions.Field) string {
-	if f.KeepsNull || g.boolPointer(m, f) {
+	list := ""
+	if f.KeepsNull && f.Type.Type == definitions.List && f.Type.NestedItem != nil {
+		list = "[]*" + g.goType(*f.Type.NestedItem)
+	}
+
+	switch {
+	case f.SendsNull:
+		return "client.Nullable[" + cmp.Or(list, g.goType(f.Type)) + "]"
+	case list != "":
+		return list
+	case f.KeepsNull || g.boolPointer(m, f):
 		return "*" + g.heldType(f.Type)
 	}
 
@@ -369,7 +383,7 @@ func (g *gen) fieldType(m *definitions.Model, f *definitions.Field) string {
 // booleans by value, false when the server left them out, which is what
 // every caller read them as through a helper.
 func (g *gen) boolPointer(m *definitions.Model, f *definitions.Field) bool {
-	if f.Type.Type != definitions.Boolean {
+	if f.Type.Type != definitions.Boolean || f.SendsNull {
 		return false
 	}
 
@@ -384,8 +398,12 @@ func (g *gen) boolPointer(m *definitions.Model, f *definitions.Field) bool {
 // which is how a body clears a list, as are the dates and a named type, since omitempty never leaves a struct out. The rest are
 // omitempty, except the strings and numbers of a model written back whole (a settings object), which are always sent: read "",
 // write "", rather than a null the server does not save. A field the document requires is always sent whatever it is, so an
-// empty string goes as "" rather than not at all.
+// empty string goes as "" rather than not at all. A field that may be sent as null is left out until it is set, and null when
+// it is required and nothing is set.
 func (g *gen) fieldTag(m *definitions.Model, f *definitions.Field) string {
+	if f.SendsNull && !f.Required {
+		return f.JSONName + ",omitzero"
+	}
 	if f.Required || (f.Type.Type == definitions.Boolean && !g.boolPointer(m, f)) {
 		return f.JSONName
 	}
@@ -394,7 +412,7 @@ func (g *gen) fieldTag(m *definitions.Model, f *definitions.Field) string {
 		return f.JSONName + ",omitzero"
 	}
 	switch f.Type.Type {
-	case definitions.List, definitions.Dictionary, definitions.DateTime, definitions.Date, definitions.UnixSeconds, definitions.UnixMillis, definitions.Named:
+	case definitions.List, definitions.Dictionary, definitions.DateTime, definitions.Date, definitions.UnixSeconds, definitions.UnixMillis, definitions.UnixFloat, definitions.Named:
 		return f.JSONName + ",omitzero"
 	case definitions.String, definitions.Integer, definitions.Integer64, definitions.Float, definitions.Double:
 		// a number or string whose null is kept is a pointer, and its nil is left out
@@ -850,9 +868,9 @@ func kindsUsed(svc *definitions.Service) map[definitions.ObjectType]bool {
 }
 
 // datesFile reports whether the package declares a date type: Time or Day from the service's layouts,
-// Unix or UnixMilli from a field a workaround declared an epoch.
+// Unix, UnixMilli or UnixFloat from a field declared an epoch.
 func (g *gen) datesFile() bool {
-	return len(g.svc.Dates) > 0 || len(g.svc.Days) > 0 || g.kinds[definitions.UnixSeconds] || g.kinds[definitions.UnixMillis]
+	return len(g.svc.Dates) > 0 || len(g.svc.Days) > 0 || g.kinds[definitions.UnixSeconds] || g.kinds[definitions.UnixMillis] || g.kinds[definitions.UnixFloat]
 }
 
 // idBase is the base type of a kind of id, Integer when the service does not
@@ -917,40 +935,4 @@ func (g *gen) idShape(kind string) string {
 	}
 
 	return ""
-}
-
-// sentModels is every model a request body or a call's argument reaches, itself or through a field, a list or a map of it.
-func sentModels(svc *definitions.Service) map[string]bool {
-	models := svc.Models()
-	sent := map[string]bool{}
-	var reach func(t definitions.TypeRef)
-	reach = func(t definitions.TypeRef) {
-		switch {
-		case t.NestedItem != nil:
-			reach(*t.NestedItem)
-		case t.Type == definitions.Reference:
-			m := models[t.ReferenceName]
-			if m == nil || sent[m.Name] {
-				return
-			}
-			sent[m.Name] = true
-			for i := range m.Fields {
-				reach(m.Fields[i].Type)
-			}
-			// a union that is sent sends one of its members
-			for _, member := range m.Members {
-				reach(definitions.TypeRef{Type: definitions.Reference, ReferenceName: member.Model})
-			}
-		}
-	}
-	for _, o := range svc.Operations() {
-		if o.Request != nil {
-			reach(o.Request.Type)
-		}
-		for _, a := range o.Arguments {
-			reach(a.Type)
-		}
-	}
-
-	return sent
 }

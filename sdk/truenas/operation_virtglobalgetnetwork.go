@@ -24,7 +24,7 @@ func (r VirtGlobalGetNetworkResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r VirtGlobalGetNetworkResponse) Record() (VirtGlobalGetNetworkAnswer, error) {
 	if r.Answer == nil {
-		return VirtGlobalGetNetworkAnswer{}, errors.New("VirtGlobalGetNetwork answered no VirtGlobalGetNetworkAnswer")
+		return VirtGlobalGetNetworkAnswer{}, errors.New("no VirtGlobalGetNetworkAnswer answered by VirtGlobalGetNetwork")
 	}
 
 	return *r.Answer, nil

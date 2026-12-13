@@ -24,7 +24,7 @@ func (r UserGetInstanceResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r UserGetInstanceResponse) Record() (UserQueryResultItem, error) {
 	if r.Answer == nil {
-		return UserQueryResultItem{}, errors.New("UserGetInstance answered no UserQueryResultItem")
+		return UserQueryResultItem{}, errors.New("no UserQueryResultItem answered by UserGetInstance")
 	}
 
 	return *r.Answer, nil

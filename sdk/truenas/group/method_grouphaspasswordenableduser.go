@@ -16,7 +16,7 @@ import (
 // excludeUserIds: Array of user IDs to exclude from the check.
 //
 // It changes nothing on the server.
-func (c Client) HasPasswordEnabledUser(ctx context.Context, gids []int, excludeUserIds []int) (result truenas.GroupHasPasswordEnabledUserResponse, err error) {
+func (c Client) HasPasswordEnabledUser(ctx context.Context, gids, excludeUserIds []int) (result truenas.GroupHasPasswordEnabledUserResponse, err error) {
 	params := client.CallParams(1, gids, excludeUserIds)
 	var answer bool
 	if err := c.Caller.Call(ctx, "group.has_password_enabled_user", params, &answer); err != nil {

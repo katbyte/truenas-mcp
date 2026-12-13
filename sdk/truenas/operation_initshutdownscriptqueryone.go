@@ -24,7 +24,7 @@ func (r InitshutdownscriptQueryOneResponse) Answered() bool { return r.Answer !=
 // error when the server answered none.
 func (r InitshutdownscriptQueryOneResponse) Record() (InitShutdownScriptQueryResultItem, error) {
 	if r.Answer == nil {
-		return InitShutdownScriptQueryResultItem{}, errors.New("InitshutdownscriptQueryOne answered no InitShutdownScriptQueryResultItem")
+		return InitShutdownScriptQueryResultItem{}, errors.New("no InitShutdownScriptQueryResultItem answered by InitshutdownscriptQueryOne")
 	}
 
 	return *r.Answer, nil

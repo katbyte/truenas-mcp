@@ -24,7 +24,7 @@ func (r VirtVolumeImportIsoResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r VirtVolumeImportIsoResponse) Record() (VirtVolumeQueryResultItem, error) {
 	if r.Answer == nil {
-		return VirtVolumeQueryResultItem{}, errors.New("VirtVolumeImportIso answered no VirtVolumeQueryResultItem")
+		return VirtVolumeQueryResultItem{}, errors.New("no VirtVolumeQueryResultItem answered by VirtVolumeImportIso")
 	}
 
 	return *r.Answer, nil

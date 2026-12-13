@@ -24,7 +24,7 @@ func (r CoreSetOptionsResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r CoreSetOptionsResponse) Record() (CoreSetOptionsAnswer, error) {
 	if r.Answer == nil {
-		return CoreSetOptionsAnswer{}, errors.New("CoreSetOptions answered no CoreSetOptionsAnswer")
+		return CoreSetOptionsAnswer{}, errors.New("no CoreSetOptionsAnswer answered by CoreSetOptions")
 	}
 
 	return *r.Answer, nil

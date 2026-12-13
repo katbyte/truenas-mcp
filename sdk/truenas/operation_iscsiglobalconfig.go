@@ -24,7 +24,7 @@ func (r IscsiGlobalConfigResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r IscsiGlobalConfigResponse) Record() (IscsiGlobalConfigAnswer, error) {
 	if r.Answer == nil {
-		return IscsiGlobalConfigAnswer{}, errors.New("IscsiGlobalConfig answered no IscsiGlobalConfigAnswer")
+		return IscsiGlobalConfigAnswer{}, errors.New("no IscsiGlobalConfigAnswer answered by IscsiGlobalConfig")
 	}
 
 	return *r.Answer, nil

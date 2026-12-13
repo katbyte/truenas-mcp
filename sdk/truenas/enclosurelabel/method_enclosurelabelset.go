@@ -14,7 +14,7 @@ import (
 // id: Enclosure identifier to set the label for.
 //
 // label: New label to assign to the enclosure.
-func (c Client) Set(ctx context.Context, id string, label string) (result truenas.EnclosureLabelSetResponse, err error) {
+func (c Client) Set(ctx context.Context, id, label string) (result truenas.EnclosureLabelSetResponse, err error) {
 	params := client.CallParams(2, id, label)
 	err = c.Caller.Call(ctx, "enclosure.label.set", params, nil)
 

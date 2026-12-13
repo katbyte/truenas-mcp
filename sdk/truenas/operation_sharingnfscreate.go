@@ -24,7 +24,7 @@ func (r SharingNfsCreateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r SharingNfsCreateResponse) Record() (NfsShareQueryResultItem, error) {
 	if r.Answer == nil {
-		return NfsShareQueryResultItem{}, errors.New("SharingNfsCreate answered no NfsShareQueryResultItem")
+		return NfsShareQueryResultItem{}, errors.New("no NfsShareQueryResultItem answered by SharingNfsCreate")
 	}
 
 	return *r.Answer, nil

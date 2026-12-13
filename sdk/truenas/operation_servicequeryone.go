@@ -24,7 +24,7 @@ func (r ServiceQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r ServiceQueryOneResponse) Record() (ServiceQueryResultItem, error) {
 	if r.Answer == nil {
-		return ServiceQueryResultItem{}, errors.New("ServiceQueryOne answered no ServiceQueryResultItem")
+		return ServiceQueryResultItem{}, errors.New("no ServiceQueryResultItem answered by ServiceQueryOne")
 	}
 
 	return *r.Answer, nil

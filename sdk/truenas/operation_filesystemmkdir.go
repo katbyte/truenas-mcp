@@ -24,7 +24,7 @@ func (r FilesystemMkdirResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r FilesystemMkdirResponse) Record() (FilesystemDirQueryResultItem, error) {
 	if r.Answer == nil {
-		return FilesystemDirQueryResultItem{}, errors.New("FilesystemMkdir answered no FilesystemDirQueryResultItem")
+		return FilesystemDirQueryResultItem{}, errors.New("no FilesystemDirQueryResultItem answered by FilesystemMkdir")
 	}
 
 	return *r.Answer, nil

@@ -16,7 +16,7 @@ import (
 // force: Whether to force deletion even if the target is in use.
 //
 // deleteExtents: Whether to also delete associated extents.
-func (c Client) Delete(ctx context.Context, id int, force bool, deleteExtents bool) (result truenas.IscsiTargetDeleteResponse, err error) {
+func (c Client) Delete(ctx context.Context, id int, force, deleteExtents bool) (result truenas.IscsiTargetDeleteResponse, err error) {
 	params := client.CallParams(1, id, force, deleteExtents)
 	var answer bool
 	if err := c.Caller.Call(ctx, "iscsi.target.delete", params, &answer); err != nil {

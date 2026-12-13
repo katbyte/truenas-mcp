@@ -18,7 +18,7 @@ import (
 // resolveIds: Whether to resolve numeric user/group IDs to names in the response.
 //
 // It changes nothing on the server.
-func (c Client) Getacl(ctx context.Context, path string, simplified bool, resolveIds bool) (result truenas.FilesystemGetaclResponse, err error) {
+func (c Client) Getacl(ctx context.Context, path string, simplified, resolveIds bool) (result truenas.FilesystemGetaclResponse, err error) {
 	params := client.CallParams(1, path, simplified, resolveIds)
 	err = c.Caller.Call(ctx, "filesystem.getacl", params, &result.Answer)
 

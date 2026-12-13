@@ -24,7 +24,7 @@ func (r JbofQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r JbofQueryOneResponse) Record() (JBOFQueryResultItem, error) {
 	if r.Answer == nil {
-		return JBOFQueryResultItem{}, errors.New("JbofQueryOne answered no JBOFQueryResultItem")
+		return JBOFQueryResultItem{}, errors.New("no JBOFQueryResultItem answered by JbofQueryOne")
 	}
 
 	return *r.Answer, nil

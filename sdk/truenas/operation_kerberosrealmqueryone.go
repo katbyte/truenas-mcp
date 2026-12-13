@@ -24,7 +24,7 @@ func (r KerberosRealmQueryOneResponse) Answered() bool { return r.Answer != nil 
 // error when the server answered none.
 func (r KerberosRealmQueryOneResponse) Record() (KerberosRealmQueryResultItem, error) {
 	if r.Answer == nil {
-		return KerberosRealmQueryResultItem{}, errors.New("KerberosRealmQueryOne answered no KerberosRealmQueryResultItem")
+		return KerberosRealmQueryResultItem{}, errors.New("no KerberosRealmQueryResultItem answered by KerberosRealmQueryOne")
 	}
 
 	return *r.Answer, nil

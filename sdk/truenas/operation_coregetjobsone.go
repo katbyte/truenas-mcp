@@ -24,7 +24,7 @@ func (r CoreGetJobsOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r CoreGetJobsOneResponse) Record() (CoreGetJobsItemQueryResultItem, error) {
 	if r.Answer == nil {
-		return CoreGetJobsItemQueryResultItem{}, errors.New("CoreGetJobsOne answered no CoreGetJobsItemQueryResultItem")
+		return CoreGetJobsItemQueryResultItem{}, errors.New("no CoreGetJobsItemQueryResultItem answered by CoreGetJobsOne")
 	}
 
 	return *r.Answer, nil

@@ -16,7 +16,7 @@ import (
 // cols: New terminal width in columns.
 //
 // rows: New terminal height in rows.
-func (c Client) ResizeShell(ctx context.Context, id string, cols int, rows int) (result truenas.CoreResizeShellResponse, err error) {
+func (c Client) ResizeShell(ctx context.Context, id string, cols, rows int) (result truenas.CoreResizeShellResponse, err error) {
 	params := client.CallParams(3, id, cols, rows)
 	err = c.Caller.Call(ctx, "core.resize_shell", params, nil)
 

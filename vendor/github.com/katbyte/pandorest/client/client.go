@@ -245,6 +245,7 @@ type settings struct {
 	cookies http.CookieJar
 	calls   *Calls
 	secrets []string
+	misfits func(where string, places []string)
 }
 
 // WithLog has the client say what it sends and is sent to a logger, each
@@ -299,6 +300,8 @@ type Client struct {
 	// documents a redirect on the way to its answer
 	redirects func(req *http.Request, via []*http.Request) error
 	follow    func(req *http.Request, via []*http.Request) error
+	// misfits hears of the values an answer had of the wrong kind, which were left out rather than failing it; nil fails it
+	misfits func(where string, places []string)
 }
 
 // New returns a client for a server of no particular kind at baseURL (see
@@ -351,7 +354,7 @@ func (s Service) New(baseURL string, authorizer Authorizer, opts ...Option) (*Cl
 		secrets = append(secrets, holder.Secrets()...)
 	}
 
-	return &Client{BaseURL: strings.TrimRight(baseURL, "/"), HTTPClient: retries.Client, Authorizer: authorizer, service: s, calls: cfg.calls, secrets: secrets, retries: retries, redirects: retries.CheckRedirect, follow: follow}, nil
+	return &Client{BaseURL: strings.TrimRight(baseURL, "/"), HTTPClient: retries.Client, Authorizer: authorizer, service: s, calls: cfg.calls, misfits: cfg.misfits, secrets: secrets, retries: retries, redirects: retries.CheckRedirect, follow: follow}, nil
 }
 
 // Call is one request a client sent: its method, the path it went to, and
@@ -391,6 +394,13 @@ func (c *Calls) record(method, path, operation string) {
 // or not the server answers it.
 func WithCalls(calls *Calls) Option {
 	return func(c *settings) { c.calls = calls }
+}
+
+// WithMisfits has an answer with a value of the wrong kind in it (a record where the model has text) read without that value
+// rather than failing, and tells report where ("GET /api/panels") and which places were left out, to log. Without it such an
+// answer is an error, which a sweep wants so the model gets fixed.
+func WithMisfits(report func(where string, places []string)) Option {
+	return func(c *settings) { c.misfits = report }
 }
 
 // WithSecrets names values the client must not repeat: a second token, a

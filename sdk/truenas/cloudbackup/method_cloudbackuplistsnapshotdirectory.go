@@ -18,7 +18,7 @@ import (
 // path: Path within the snapshot to list the contents of.
 //
 // It changes nothing on the server.
-func (c Client) ListSnapshotDirectory(ctx context.Context, id int, snapshotId string, path string) (result truenas.CloudBackupListSnapshotDirectoryResponse, err error) {
+func (c Client) ListSnapshotDirectory(ctx context.Context, id int, snapshotId, path string) (result truenas.CloudBackupListSnapshotDirectoryResponse, err error) {
 	params := client.CallParams(3, id, snapshotId, path)
 	err = c.Caller.Call(ctx, "cloud_backup.list_snapshot_directory", params, &result.Answer)
 

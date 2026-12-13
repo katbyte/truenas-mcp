@@ -24,7 +24,7 @@ func (r AlertserviceGetInstanceResponse) Answered() bool { return r.Answer != ni
 // error when the server answered none.
 func (r AlertserviceGetInstanceResponse) Record() (AlertServiceQueryResultItem, error) {
 	if r.Answer == nil {
-		return AlertServiceQueryResultItem{}, errors.New("AlertserviceGetInstance answered no AlertServiceQueryResultItem")
+		return AlertServiceQueryResultItem{}, errors.New("no AlertServiceQueryResultItem answered by AlertserviceGetInstance")
 	}
 
 	return *r.Answer, nil

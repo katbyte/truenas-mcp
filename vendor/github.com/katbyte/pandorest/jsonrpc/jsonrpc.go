@@ -9,11 +9,13 @@
 // its occurrences share where they have none (the query options of every query are QueryOptions), and otherwise each occurrence
 // by the method and parameter or the record and property it sits in. An enum is a type named for the record and property it
 // sits in. Each method becomes the Call operation of a path named for it, its parameters In "call" in order, its answer the 200
-// response, and its namespace (pool, pool.dataset) the tag it is grouped by.
+// response, and its namespace (pool, pool.dataset) the tag it is grouped by. Options say so for a server that separates the two
+// with something other than a dot, or has methods with no namespace.
 package jsonrpc
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -25,6 +27,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/katbyte/pandorest/openapi"
+	"github.com/katbyte/pandorest/shapes"
 )
 
 // The JSON Schema types the description uses, as it spells them.
@@ -67,6 +70,8 @@ type schema struct {
 	Const                json.RawMessage    `json:"const"`
 	Name                 string             `json:"_name_"`
 	Required             bool               `json:"_required_"`
+	// Learned marks a record typed from what a real server was seen to answer
+	Learned bool `json:"x-learned"`
 	// Discriminator, on a choice of records, names the property the records name themselves by, and maps each value of it
 	// to the record ("#/$defs/Class") it names
 	Discriminator *discriminator `json:"discriminator"`
@@ -78,13 +83,39 @@ type discriminator struct {
 	Mapping      map[string]string `json:"mapping"`
 }
 
+// Options say how a server names its methods, where that is not TrueNAS's way, and which choices and lists to keep typed.
+type Options struct {
+	// Separator stands between a method's group and its own name: "." when empty (pool.dataset.query), "/" for Home Assistant
+	// (config/entity_registry/list).
+	Separator string
+	// Ungrouped is the group a method with no group in its name is put in (Home Assistant's get_states), its name left as the
+	// server says it. Empty, such a method is a group of its own.
+	Ungrouped string
+	// MixedUnions keeps a choice between a plain value and records, or among plain values of different kinds, as the choice it is,
+	// for the importer's MixedUnions; without it such a choice is anything. Tuples keeps a list's prefixItems, each named by its
+	// title, for the importer's Tuples; without it such a list is a list of anything.
+	MixedUnions bool
+	Tuples      bool
+	// IgnoreSpacing folds two records that differ only in how the document spaces them, such as one written at two depths of
+	// indent (Home Assistant's), into one; without it they are two, the second numbered.
+	IgnoreSpacing bool
+	// Answers are what a real server was seen to answer, by method, joined and borrowed as the import has them: a method whose answer the
+	// description leaves untyped answers what was seen. Without them such an answer is anything.
+	Answers shapes.File
+}
+
 // Load reads a description from a file; title and version name the server in the document's info block.
 func Load(file, title, version string) (*openapi.Spec, []string, error) {
+	return LoadWith(file, title, version, Options{})
+}
+
+// LoadWith is Load for a server that names its methods its own way.
+func LoadWith(file, title, version string, opts Options) (*openapi.Spec, []string, error) {
 	data, err := os.ReadFile(file) //nolint:gosec // the path the service config names
 	if err != nil {
 		return nil, nil, err
 	}
-	spec, notes, err := Parse(data, title, version)
+	spec, notes, err := ParseWith(data, title, version, opts)
 	if err != nil {
 		return nil, nil, fmt.Errorf("%s: %w", file, err)
 	}
@@ -95,6 +126,13 @@ func Load(file, title, version string) (*openapi.Spec, []string, error) {
 // Parse reads a description into a document, and says in notes what it could not fold: a name under which two records
 // differ, which get numbered names, and a record named as the package names a method's answer.
 func Parse(data []byte, title, version string) (*openapi.Spec, []string, error) {
+	return ParseWith(data, title, version, Options{})
+}
+
+// ParseWith is Parse for a server that names its methods its own way.
+func ParseWith(data []byte, title, version string, opts Options) (*openapi.Spec, []string, error) {
+	opts.Separator = cmp.Or(opts.Separator, ".")
+
 	var methods map[string]*method
 	if err := json.Unmarshal(data, &methods); err != nil {
 		return nil, nil, fmt.Errorf("the description is not an object of methods: %w", err)
@@ -102,12 +140,15 @@ func Parse(data []byte, title, version string) (*openapi.Spec, []string, error) 
 	if len(methods) == 0 {
 		return nil, nil, errors.New("the description names no methods")
 	}
+	if err := learn(methods, opts.Answers); err != nil {
+		return nil, nil, err
+	}
 
 	spec := &openapi.Spec{OpenAPI: "3.1.0", Paths: map[string]*openapi.PathItem{}}
 	spec.Info.Title = title
 	spec.Info.Version = version
 	spec.Components.Schemas = map[string]*openapi.Schema{}
-	l := &loader{spec: spec, reserved: map[string]bool{}, placed: map[string]string{}, classes: map[string]map[string]int{}, owners: map[string][]string{}, enumOwners: map[string][]string{}}
+	l := &loader{spec: spec, opts: opts, reserved: map[string]bool{}, placed: map[string]string{}, classes: map[string]map[string]int{}, owners: map[string][]string{}, enumOwners: map[string][]string{}}
 	names := openapi.SortedKeys(methods)
 	for _, name := range names {
 		if err := l.check(name, methods[name]); err != nil {
@@ -137,6 +178,7 @@ func Parse(data []byte, title, version string) (*openapi.Spec, []string, error) 
 // loader folds the description's records into the document's components.
 type loader struct {
 	spec *openapi.Spec
+	opts Options
 	// reserved is each name the generated package declares for a method (<Method>Response, <Method>Answer), which no record
 	// may take
 	reserved map[string]bool
@@ -155,10 +197,10 @@ type loader struct {
 	notes  []string
 }
 
-// check refuses a method the loader cannot take: a name with a space or slash in it, more than one answer, or a parameter
-// with no name or a name used twice.
-func (*loader) check(name string, m *method) error {
-	if strings.Contains(name, " ") || strings.Contains(name, "/") {
+// check refuses a method the loader cannot take: a name with a space in it, or a slash where a slash is not what separates
+// its group from its name, more than one answer, or a parameter with no name or a name used twice.
+func (l *loader) check(name string, m *method) error {
+	if strings.Contains(name, " ") || (strings.Contains(name, "/") && l.opts.Separator != "/") {
 		return fmt.Errorf("%s: a method's name has no space or slash", name)
 	}
 	if len(m.Returns) > 1 {
@@ -276,7 +318,7 @@ func (l *loader) surveyRecord(s *schema, name string) {
 		return
 	case isStringEnum(s):
 		if name != "" {
-			l.enumOwners[shape(s)] = append(l.enumOwners[shape(s)], name)
+			l.enumOwners[l.shape(s)] = append(l.enumOwners[l.shape(s)], name)
 		}
 	case len(s.AnyOf) > 0 || len(s.OneOf) > 0 || len(s.AllOf) > 0:
 		for _, v := range slices.Concat(s.AnyOf, s.OneOf, s.AllOf) {
@@ -291,7 +333,7 @@ func (l *loader) surveyRecord(s *schema, name string) {
 		}
 		l.surveyRecord(itemSchema(s), "")
 	case s.Type == typeObject && len(s.Properties) > 0:
-		key := shape(s)
+		key := l.shape(s)
 		own := name
 		if classLike(s.Title) {
 			if l.classes[key] == nil {
@@ -454,8 +496,9 @@ func words(name string) []string {
 
 // method adds one method as the Call operation of a path named for it.
 func (l *loader) method(name string, m *method) {
-	namespace := name
-	if before, _, ok := strings.CutLast(name, "."); ok {
+	// a method with no group in its name is a group of its own, unless the options name one for them all
+	namespace := cmp.Or(l.opts.Ungrouped, name)
+	if before, _, ok := strings.CutLast(name, l.opts.Separator); ok {
 		namespace = before
 	}
 	op := &openapi.Operation{
@@ -498,7 +541,7 @@ func (l *loader) record(s *schema, name string) *openapi.Schema {
 	if inner == nil || inner.Type != typeObject || len(inner.Properties) == 0 {
 		return l.convert(s)
 	}
-	key := shape(inner)
+	key := l.shape(inner)
 	chosen := l.chosen[key]
 	if chosen == "" && classLike(inner.Title) {
 		// a class among several of one shape keeps its own name
@@ -572,7 +615,7 @@ func (l *loader) note(text string) {
 // enum adds a choice among strings to the components under a name, the one chosen for the choice where it was met under
 // several, numbered when another choice has it, and answers a reference to it.
 func (l *loader) enum(name string, s *schema) *openapi.Schema {
-	if chosen := l.chosenEnum[shape(s)+"\x00"+words(name)[0]]; chosen != "" {
+	if chosen := l.chosenEnum[l.shape(s)+"\x00"+words(name)[0]]; chosen != "" {
 		name = chosen
 	}
 	values := s.Enum
@@ -582,13 +625,13 @@ func (l *loader) enum(name string, s *schema) *openapi.Schema {
 	body := &openapi.Schema{Type: openapi.TypeString, Description: strings.TrimSpace(s.Description)}
 	body.Enum, body.Nullable = stringEnum(values)
 
-	return l.place(name, shape(s), func(string) *openapi.Schema { return body })
+	return l.place(name, l.shape(s), func(string) *openapi.Schema { return body })
 }
 
 // plain turns one schema into the document's without folding it, whatever its title; owner is the name a choice among strings
 // or a record inside it is named from, or "" where it has none and stays a string or is left as it is.
 func (l *loader) plain(s *schema, owner string) *openapi.Schema {
-	out := &openapi.Schema{Description: strings.TrimSpace(s.Description), Format: s.Format}
+	out := &openapi.Schema{Description: strings.TrimSpace(s.Description), Format: s.Format, Learned: s.Learned}
 	switch {
 	case len(s.AnyOf) > 0:
 		l.anyOf(out, s.AnyOf, s.Discriminator)
@@ -615,7 +658,12 @@ func (l *loader) plain(s *schema, owner string) *openapi.Schema {
 		out.Type = s.Type
 	case typeArray:
 		out.Type = openapi.TypeArray
-		out.Items = l.items(s)
+		if l.opts.Tuples && len(s.PrefixItems) > 0 {
+			out.PrefixItems = l.prefixItems(s)
+		}
+		if out.PrefixItems == nil {
+			out.Items = l.items(s)
+		}
 	case typeObject:
 		out.Type = openapi.TypeObject
 		for _, name := range openapi.SortedKeys(s.Properties) {
@@ -743,9 +791,54 @@ func (l *loader) anyOf(out *openapi.Schema, choices []*schema, disc *discriminat
 		out.Items = &openapi.Schema{}
 	case len(kinds) == 1 && kinds[typeObject]:
 		l.members(out, rest, disc)
+	case l.opts.MixedUnions && mixable(rest):
+		for _, v := range rest {
+			out.AnyOf = append(out.AnyOf, l.convert(v))
+		}
 	default:
 		// a boolean or an integer or a string: anything
 	}
+}
+
+// mixable reports whether a choice can be told apart by how its value is written: each choice text, a number, true or false, a
+// list, a map or a record, and no two of one kind but records.
+func mixable(choices []*schema) bool {
+	seen := map[string]bool{}
+	for _, v := range choices {
+		kind := v.Type
+		switch {
+		case kind == typeObject && len(v.Properties) > 0:
+			continue
+		case kind == "integer":
+			kind = "number"
+		case kind == "" || kind == typeNull:
+			return false
+		}
+		if seen[kind] {
+			return false
+		}
+		seen[kind] = true
+	}
+
+	return true
+}
+
+// prefixItems are a list's items of set length, each converted and named by its title; none where they cannot be read.
+func (l *loader) prefixItems(s *schema) []*openapi.Schema {
+	var items []*schema
+	if err := json.Unmarshal(s.PrefixItems, &items); err != nil {
+		return nil
+	}
+	out := make([]*openapi.Schema, 0, len(items))
+	for _, item := range items {
+		converted := l.convert(item)
+		if item != nil {
+			converted.Name = strings.TrimSpace(item.Title)
+		}
+		out = append(out, converted)
+	}
+
+	return out
 }
 
 // items is a list's item schema: pydantic writes items as a list of one schema, JSON Schema as one; a tuple (prefixItems) is a
@@ -861,9 +954,30 @@ func stringEnum(values []json.RawMessage) (strs []json.RawMessage, nullable bool
 	return strs, nullable
 }
 
-// shape is a schema's structure as text, the same for two records of one shape whatever they are titled or described: the
-// type, format, values, properties, items and choices, down to the last.
-func shape(s *schema) string {
+// shape is a schema's structure as text, by the reader's rule on spacing: the spaces inside a value as written count for nothing
+// with IgnoreSpacing, and count without it, so the same record indented to two depths is two.
+func (l *loader) shape(s *schema) string {
+	if l.opts.IgnoreSpacing {
+		return shapeOf(s, compacted)
+	}
+
+	return shapeOf(s, bytes.TrimSpace)
+}
+
+// compacted is a piece of the document as written with the spaces between its parts taken out, so that the same piece indented to two
+// depths is the same text.
+func compacted(raw []byte) []byte {
+	var out bytes.Buffer
+	if err := json.Compact(&out, raw); err != nil {
+		return bytes.TrimSpace(raw)
+	}
+
+	return out.Bytes()
+}
+
+// shapeOf is a schema's structure as text, the same for two records of one shape whatever they are titled or described: the
+// type, format, values, properties, items and choices, down to the last, each value as written read through written.
+func shapeOf(s *schema, written func([]byte) []byte) string {
 	var b strings.Builder
 	var walk func(s *schema)
 	walk = func(s *schema) {
@@ -878,10 +992,10 @@ func shape(s *schema) string {
 		if len(s.Enum) > 0 || len(s.Const) > 0 {
 			b.WriteString("e[")
 			for _, v := range s.Enum {
-				b.Write(bytes.TrimSpace(v))
+				b.Write(written(v))
 				b.WriteByte(',')
 			}
-			b.Write(bytes.TrimSpace(s.Const))
+			b.Write(written(s.Const))
 			b.WriteByte(']')
 		}
 		if len(s.Properties) > 0 {
@@ -901,7 +1015,7 @@ func shape(s *schema) string {
 			if item := itemSchema(s); item != nil {
 				walk(item)
 			} else {
-				b.Write(bytes.TrimSpace(s.Items))
+				b.Write(written(s.Items))
 			}
 			b.WriteByte(']')
 		}
@@ -909,7 +1023,7 @@ func shape(s *schema) string {
 			b.WriteString("t")
 		}
 		// additionalProperties false says nothing of the type either; a schema there, or true, does
-		if raw := bytes.TrimSpace(s.AdditionalProperties); len(raw) > 0 && !bytes.Equal(raw, []byte("false")) {
+		if raw := written(s.AdditionalProperties); len(raw) > 0 && !bytes.Equal(raw, []byte("false")) {
 			b.WriteString("a[")
 			b.Write(raw)
 			b.WriteByte(']')

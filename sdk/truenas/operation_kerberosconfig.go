@@ -24,7 +24,7 @@ func (r KerberosConfigResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r KerberosConfigResponse) Record() (KerberosConfigAnswer, error) {
 	if r.Answer == nil {
-		return KerberosConfigAnswer{}, errors.New("KerberosConfig answered no KerberosConfigAnswer")
+		return KerberosConfigAnswer{}, errors.New("no KerberosConfigAnswer answered by KerberosConfig")
 	}
 
 	return *r.Answer, nil

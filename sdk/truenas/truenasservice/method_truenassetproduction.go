@@ -17,7 +17,7 @@ import (
 //
 // The server runs it as a job and answers when the job is done, on a connection that asked for that; one that did not is
 // answered the job's number instead.
-func (c Client) SetProduction(ctx context.Context, production bool, attachDebug bool) (result truenas.TruenasSetProductionResponse, err error) {
+func (c Client) SetProduction(ctx context.Context, production, attachDebug bool) (result truenas.TruenasSetProductionResponse, err error) {
 	params := client.CallParams(1, production, attachDebug)
 	err = c.Caller.Call(ctx, "truenas.set_production", params, &result.Answer)
 
@@ -26,6 +26,6 @@ func (c Client) SetProduction(ctx context.Context, production bool, attachDebug 
 
 // SetProductionCall is the call SetProduction makes, the method's name and its arguments as sent, for a connection that starts the job and
 // follows it rather than waiting for it.
-func SetProductionCall(production bool, attachDebug bool) (call string, params []any) {
+func SetProductionCall(production, attachDebug bool) (call string, params []any) {
 	return "truenas.set_production", client.CallParams(1, production, attachDebug)
 }

@@ -24,7 +24,7 @@ func (r AuthSessionsOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r AuthSessionsOneResponse) Record() (AuthSessionsQueryResultItem, error) {
 	if r.Answer == nil {
-		return AuthSessionsQueryResultItem{}, errors.New("AuthSessionsOne answered no AuthSessionsQueryResultItem")
+		return AuthSessionsQueryResultItem{}, errors.New("no AuthSessionsQueryResultItem answered by AuthSessionsOne")
 	}
 
 	return *r.Answer, nil

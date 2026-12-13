@@ -24,7 +24,7 @@ func (r SystemdatasetConfigResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r SystemdatasetConfigResponse) Record() (SystemdatasetConfigAnswer, error) {
 	if r.Answer == nil {
-		return SystemdatasetConfigAnswer{}, errors.New("SystemdatasetConfig answered no SystemdatasetConfigAnswer")
+		return SystemdatasetConfigAnswer{}, errors.New("no SystemdatasetConfigAnswer answered by SystemdatasetConfig")
 	}
 
 	return *r.Answer, nil

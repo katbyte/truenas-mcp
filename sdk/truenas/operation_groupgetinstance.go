@@ -24,7 +24,7 @@ func (r GroupGetInstanceResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GroupGetInstanceResponse) Record() (GroupGetInstanceAnswer, error) {
 	if r.Answer == nil {
-		return GroupGetInstanceAnswer{}, errors.New("GroupGetInstance answered no GroupGetInstanceAnswer")
+		return GroupGetInstanceAnswer{}, errors.New("no GroupGetInstanceAnswer answered by GroupGetInstance")
 	}
 
 	return *r.Answer, nil

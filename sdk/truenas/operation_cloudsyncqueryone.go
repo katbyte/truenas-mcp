@@ -24,7 +24,7 @@ func (r CloudsyncQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r CloudsyncQueryOneResponse) Record() (CloudSyncQueryResultItem, error) {
 	if r.Answer == nil {
-		return CloudSyncQueryResultItem{}, errors.New("CloudsyncQueryOne answered no CloudSyncQueryResultItem")
+		return CloudSyncQueryResultItem{}, errors.New("no CloudSyncQueryResultItem answered by CloudsyncQueryOne")
 	}
 
 	return *r.Answer, nil

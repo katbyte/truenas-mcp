@@ -24,7 +24,7 @@ func (r InterfaceXmitHashPolicyChoicesResponse) Answered() bool { return r.Answe
 // error when the server answered none.
 func (r InterfaceXmitHashPolicyChoicesResponse) Record() (InterfaceXmitHashPolicyChoicesAnswer, error) {
 	if r.Answer == nil {
-		return InterfaceXmitHashPolicyChoicesAnswer{}, errors.New("InterfaceXmitHashPolicyChoices answered no InterfaceXmitHashPolicyChoicesAnswer")
+		return InterfaceXmitHashPolicyChoicesAnswer{}, errors.New("no InterfaceXmitHashPolicyChoicesAnswer answered by InterfaceXmitHashPolicyChoices")
 	}
 
 	return *r.Answer, nil

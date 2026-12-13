@@ -24,7 +24,7 @@ func (r TruecommandUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r TruecommandUpdateResponse) Record() (TruecommandUpdateAnswer, error) {
 	if r.Answer == nil {
-		return TruecommandUpdateAnswer{}, errors.New("TruecommandUpdate answered no TruecommandUpdateAnswer")
+		return TruecommandUpdateAnswer{}, errors.New("no TruecommandUpdateAnswer answered by TruecommandUpdate")
 	}
 
 	return *r.Answer, nil

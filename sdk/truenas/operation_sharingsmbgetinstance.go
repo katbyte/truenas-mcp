@@ -24,7 +24,7 @@ func (r SharingSmbGetInstanceResponse) Answered() bool { return r.Answer != nil 
 // error when the server answered none.
 func (r SharingSmbGetInstanceResponse) Record() (SmbShareQueryResultItem, error) {
 	if r.Answer == nil {
-		return SmbShareQueryResultItem{}, errors.New("SharingSmbGetInstance answered no SmbShareQueryResultItem")
+		return SmbShareQueryResultItem{}, errors.New("no SmbShareQueryResultItem answered by SharingSmbGetInstance")
 	}
 
 	return *r.Answer, nil

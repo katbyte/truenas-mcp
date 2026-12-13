@@ -24,7 +24,7 @@ func (r NfsGetNfs3ClientsOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r NfsGetNfs3ClientsOneResponse) Record() (NFSGetNfs3ClientsQueryResultItem, error) {
 	if r.Answer == nil {
-		return NFSGetNfs3ClientsQueryResultItem{}, errors.New("NfsGetNfs3ClientsOne answered no NFSGetNfs3ClientsQueryResultItem")
+		return NFSGetNfs3ClientsQueryResultItem{}, errors.New("no NFSGetNfs3ClientsQueryResultItem answered by NfsGetNfs3ClientsOne")
 	}
 
 	return *r.Answer, nil

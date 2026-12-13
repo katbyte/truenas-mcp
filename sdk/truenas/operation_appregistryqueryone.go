@@ -24,7 +24,7 @@ func (r AppRegistryQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r AppRegistryQueryOneResponse) Record() (AppRegistryQueryResultItem, error) {
 	if r.Answer == nil {
-		return AppRegistryQueryResultItem{}, errors.New("AppRegistryQueryOne answered no AppRegistryQueryResultItem")
+		return AppRegistryQueryResultItem{}, errors.New("no AppRegistryQueryResultItem answered by AppRegistryQueryOne")
 	}
 
 	return *r.Answer, nil

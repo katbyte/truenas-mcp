@@ -24,7 +24,7 @@ func (r VmwareUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r VmwareUpdateResponse) Record() (VMWareQueryResultItem, error) {
 	if r.Answer == nil {
-		return VMWareQueryResultItem{}, errors.New("VmwareUpdate answered no VMWareQueryResultItem")
+		return VMWareQueryResultItem{}, errors.New("no VMWareQueryResultItem answered by VmwareUpdate")
 	}
 
 	return *r.Answer, nil

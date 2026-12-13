@@ -24,7 +24,7 @@ func (r InterfaceWebsocketInterfaceResponse) Answered() bool { return r.Answer !
 // error when the server answered none.
 func (r InterfaceWebsocketInterfaceResponse) Record() (InterfaceEntry, error) {
 	if r.Answer == nil {
-		return InterfaceEntry{}, errors.New("InterfaceWebsocketInterface answered no InterfaceEntry")
+		return InterfaceEntry{}, errors.New("no InterfaceEntry answered by InterfaceWebsocketInterface")
 	}
 
 	return *r.Answer, nil

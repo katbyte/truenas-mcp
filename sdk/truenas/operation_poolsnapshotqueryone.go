@@ -24,7 +24,7 @@ func (r PoolSnapshotQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PoolSnapshotQueryOneResponse) Record() (PoolSnapshotQueryResultItem, error) {
 	if r.Answer == nil {
-		return PoolSnapshotQueryResultItem{}, errors.New("PoolSnapshotQueryOne answered no PoolSnapshotQueryResultItem")
+		return PoolSnapshotQueryResultItem{}, errors.New("no PoolSnapshotQueryResultItem answered by PoolSnapshotQueryOne")
 	}
 
 	return *r.Answer, nil

@@ -24,7 +24,7 @@ func (r SystemNtpserverGetInstanceResponse) Answered() bool { return r.Answer !=
 // error when the server answered none.
 func (r SystemNtpserverGetInstanceResponse) Record() (NTPServerQueryResultItem, error) {
 	if r.Answer == nil {
-		return NTPServerQueryResultItem{}, errors.New("SystemNtpserverGetInstance answered no NTPServerQueryResultItem")
+		return NTPServerQueryResultItem{}, errors.New("no NTPServerQueryResultItem answered by SystemNtpserverGetInstance")
 	}
 
 	return *r.Answer, nil

@@ -24,7 +24,7 @@ func (r UserGetUserObjResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r UserGetUserObjResponse) Record() (UserGetUserObjAnswer, error) {
 	if r.Answer == nil {
-		return UserGetUserObjAnswer{}, errors.New("UserGetUserObj answered no UserGetUserObjAnswer")
+		return UserGetUserObjAnswer{}, errors.New("no UserGetUserObjAnswer answered by UserGetUserObj")
 	}
 
 	return *r.Answer, nil

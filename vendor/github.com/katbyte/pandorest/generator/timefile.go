@@ -41,6 +41,10 @@ func (g *gen) timeFile() string {
 		g.declare("UnixMilli", "time.go")
 		b.WriteString(epochType("UnixMilli", "milliseconds", g.svc.Title))
 	}
+	if g.kinds[definitions.UnixFloat] {
+		g.declare("UnixFloat", "time.go")
+		b.WriteString(epochFloatType(g.svc.Title))
+	}
 
 	return g.fileHeader(b.String())
 }
@@ -155,4 +159,33 @@ func (t *%[1]s) UnmarshalJSON(data []byte) error {
 func (t %[1]s) String() string { return strconv.FormatInt(%[5]s, 10) }
 
 `, name, title, unit, from, to)
+}
+
+// epochFloatType renders a date type over seconds since 1970 with a fraction: read from a number or a string of one, written
+// as a number with the digits it came with, null and 0 zero.
+func epochFloatType(title string) string {
+	return fmt.Sprintf(`// UnixFloat is a date and time %[1]s writes as seconds since 1970 with a fraction (1796786040.123456): read from a number,
+// or a string of one, written as a number, and left out of a body or a query when zero, which is what null and 0 read as.
+type UnixFloat struct{ time.Time }
+
+// MarshalJSON writes the date as seconds since 1970 with its fraction, or null when zero.
+func (t UnixFloat) MarshalJSON() ([]byte, error) {
+	if t.IsZero() {
+		return []byte("null"), nil
+	}
+
+	return []byte(client.FormatUnixFloat(t.Time)), nil
+}
+
+// UnmarshalJSON reads a number of seconds since 1970; null and 0 are zero.
+func (t *UnixFloat) UnmarshalJSON(data []byte) (err error) {
+	t.Time, err = client.ParseUnixFloat(data)
+
+	return err
+}
+
+// String is the date as seconds since 1970 with its fraction, which is how a query carries it.
+func (t UnixFloat) String() string { return client.FormatUnixFloat(t.Time) }
+
+`, title)
 }

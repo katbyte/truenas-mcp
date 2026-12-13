@@ -1,9 +1,26 @@
 package acctest
 
 import (
+	"encoding/json"
 	"slices"
 	"testing"
 )
+
+// Answer is a tool's structured answer as a map, with each number a float64 as tests compare them, and false when the answer is not an object.
+// The SDK hands back each number as a json.Number, which no reader here or plain comparison takes.
+func Answer(answer any) (map[string]any, bool) {
+	raw, err := json.Marshal(answer)
+	if err != nil {
+		return nil, false
+	}
+
+	var out map[string]any
+	if json.Unmarshal(raw, &out) != nil || out == nil {
+		return nil, false
+	}
+
+	return out, true
+}
 
 // Readers for a decoded answer: each names the field it reads, so a wrong shape fails the test saying which.
 

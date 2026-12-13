@@ -24,7 +24,7 @@ func (r NvmetGlobalConfigResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r NvmetGlobalConfigResponse) Record() (NvmetGlobalConfigAnswer, error) {
 	if r.Answer == nil {
-		return NvmetGlobalConfigAnswer{}, errors.New("NvmetGlobalConfig answered no NvmetGlobalConfigAnswer")
+		return NvmetGlobalConfigAnswer{}, errors.New("no NvmetGlobalConfigAnswer answered by NvmetGlobalConfig")
 	}
 
 	return *r.Answer, nil

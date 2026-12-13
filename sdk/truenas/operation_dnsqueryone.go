@@ -24,7 +24,7 @@ func (r DnsQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DnsQueryOneResponse) Record() (DNSQueryItemQueryResultItem, error) {
 	if r.Answer == nil {
-		return DNSQueryItemQueryResultItem{}, errors.New("DnsQueryOne answered no DNSQueryItemQueryResultItem")
+		return DNSQueryItemQueryResultItem{}, errors.New("no DNSQueryItemQueryResultItem answered by DnsQueryOne")
 	}
 
 	return *r.Answer, nil

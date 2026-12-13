@@ -24,7 +24,7 @@ func (r NvmetHostQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r NvmetHostQueryOneResponse) Record() (NVMetHostQueryResultItem, error) {
 	if r.Answer == nil {
-		return NVMetHostQueryResultItem{}, errors.New("NvmetHostQueryOne answered no NVMetHostQueryResultItem")
+		return NVMetHostQueryResultItem{}, errors.New("no NVMetHostQueryResultItem answered by NvmetHostQueryOne")
 	}
 
 	return *r.Answer, nil

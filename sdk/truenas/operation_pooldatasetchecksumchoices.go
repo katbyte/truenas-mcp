@@ -24,7 +24,7 @@ func (r PoolDatasetChecksumChoicesResponse) Answered() bool { return r.Answer !=
 // error when the server answered none.
 func (r PoolDatasetChecksumChoicesResponse) Record() (PoolDatasetChecksumChoicesAnswer, error) {
 	if r.Answer == nil {
-		return PoolDatasetChecksumChoicesAnswer{}, errors.New("PoolDatasetChecksumChoices answered no PoolDatasetChecksumChoicesAnswer")
+		return PoolDatasetChecksumChoicesAnswer{}, errors.New("no PoolDatasetChecksumChoicesAnswer answered by PoolDatasetChecksumChoices")
 	}
 
 	return *r.Answer, nil

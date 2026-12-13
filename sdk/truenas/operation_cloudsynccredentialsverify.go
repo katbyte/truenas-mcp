@@ -24,7 +24,7 @@ func (r CloudsyncCredentialsVerifyResponse) Answered() bool { return r.Answer !=
 // error when the server answered none.
 func (r CloudsyncCredentialsVerifyResponse) Record() (CloudsyncCredentialsVerifyAnswer, error) {
 	if r.Answer == nil {
-		return CloudsyncCredentialsVerifyAnswer{}, errors.New("CloudsyncCredentialsVerify answered no CloudsyncCredentialsVerifyAnswer")
+		return CloudsyncCredentialsVerifyAnswer{}, errors.New("no CloudsyncCredentialsVerifyAnswer answered by CloudsyncCredentialsVerify")
 	}
 
 	return *r.Answer, nil

@@ -24,7 +24,7 @@ func (r UserCreateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r UserCreateResponse) Record() (UserCreateAnswer, error) {
 	if r.Answer == nil {
-		return UserCreateAnswer{}, errors.New("UserCreate answered no UserCreateAnswer")
+		return UserCreateAnswer{}, errors.New("no UserCreateAnswer answered by UserCreate")
 	}
 
 	return *r.Answer, nil

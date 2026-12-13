@@ -1,3 +1,33 @@
+## v0.15.0 (2026-12-12)
+
+- **The licence is now AGPL-3.0.** Anyone who runs a changed copy for others over a network must share their changes.
+- **Folding records that differ only in spacing now needs `IgnoreSpacing`.** Set it to keep what v0.14.1 wrote; without it, `Device2` and the like come back.
+- **A value that is text or a record gets its own type.** `MixedUnions` turns it on; fields that were `any` change type.
+- **A pair like `["tts", 744]` reads into a record.** `Tuples` turns it on.
+- **One value of the wrong kind no longer loses the whole answer.** `client.WithMisfits` reads the rest and says where.
+- **A record can keep keys beyond its named fields.** `ExtraKeys` turns it on, for a record like a device trigger whose `type` each integration adds.
+- **The sweep can survey a real server.** `Survey` calls every read once and reports what the model misses, failing nothing.
+- **The Python reader keeps a function's parameters and return type, and a class's keyword arguments.**
+- **Answers a document leaves untyped can be learned from a real server.** `LearnAnswers` turns it on; the sweep's `Notes` record what it hears.
+- **A generated paging test checks the error when it stops early.** golangci-lint 2.16 reports it as dropped.
+- **Built and tested with Go 1.27.5 and the newest modules.**
+
+## v0.14.1 (2026-12-11)
+
+- **An indented JSON-RPC document folds a record written twice into one.** It used to come out as `Device` and `Device2`.
+- **`OneRecord` no longer leaves an empty record behind.** A record it merges away is dropped, and its uses point at the one kept.
+
+## v0.14.0 (2026-12-11)
+
+- **A field can be sent as null.** `SendNull` turns it on, for a server that clears a value only that way.
+- **A JSON-RPC server's method names are kept as it writes them.** `MethodSeparator` takes a slash, and `Ungrouped` names the group for methods with none.
+- **A path parameter can keep its slashes.** Mark it `"x-rest-of-path": true`.
+- **A list can hold a null, and a sent number a 0.** Name the field in `KeepNull`.
+- **Dates written as seconds with a fraction are read.** The unit is `fractional seconds`.
+- **Package `python` reads a server's Python source.** For a server with no document of its API.
+- **A group named `http`, `json`, `url` or `httptest` is refused.** It made a client that did not compile.
+- **A sweep case that expects a refusal needs no arguments.**
+
 ## v0.13.3 (2026-10-20)
 
 - **A bare `make` formats and builds.** It used to stop at the first rule, which builds a lint tool.

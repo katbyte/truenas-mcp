@@ -24,7 +24,7 @@ func (r VmwareMatchDatastoresWithDatasetsResponse) Answered() bool { return r.An
 // error when the server answered none.
 func (r VmwareMatchDatastoresWithDatasetsResponse) Record() (VmwareMatchDatastoresWithDatasetsAnswer, error) {
 	if r.Answer == nil {
-		return VmwareMatchDatastoresWithDatasetsAnswer{}, errors.New("VmwareMatchDatastoresWithDatasets answered no VmwareMatchDatastoresWithDatasetsAnswer")
+		return VmwareMatchDatastoresWithDatasetsAnswer{}, errors.New("no VmwareMatchDatastoresWithDatasetsAnswer answered by VmwareMatchDatastoresWithDatasets")
 	}
 
 	return *r.Answer, nil

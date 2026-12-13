@@ -24,7 +24,7 @@ func (r KeychaincredentialQueryOneResponse) Answered() bool { return r.Answer !=
 // error when the server answered none.
 func (r KeychaincredentialQueryOneResponse) Record() (KeychainCredentialQueryResultItem, error) {
 	if r.Answer == nil {
-		return KeychainCredentialQueryResultItem{}, errors.New("KeychaincredentialQueryOne answered no KeychainCredentialQueryResultItem")
+		return KeychainCredentialQueryResultItem{}, errors.New("no KeychainCredentialQueryResultItem answered by KeychaincredentialQueryOne")
 	}
 
 	return *r.Answer, nil

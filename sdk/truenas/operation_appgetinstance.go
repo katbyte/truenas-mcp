@@ -24,7 +24,7 @@ func (r AppGetInstanceResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r AppGetInstanceResponse) Record() (AppQueryResultItem, error) {
 	if r.Answer == nil {
-		return AppQueryResultItem{}, errors.New("AppGetInstance answered no AppQueryResultItem")
+		return AppQueryResultItem{}, errors.New("no AppQueryResultItem answered by AppGetInstance")
 	}
 
 	return *r.Answer, nil

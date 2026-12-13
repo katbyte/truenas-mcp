@@ -12,7 +12,7 @@ import (
 // Similar calls app.similar. Retrieve applications which are similar to `app_name`.
 //
 // It changes nothing on the server.
-func (c Client) Similar(ctx context.Context, appName string, train string) (result truenas.AppSimilarResponse, err error) {
+func (c Client) Similar(ctx context.Context, appName, train string) (result truenas.AppSimilarResponse, err error) {
 	params := client.CallParams(2, appName, train)
 	err = c.Caller.Call(ctx, "app.similar", params, &result.Answer)
 

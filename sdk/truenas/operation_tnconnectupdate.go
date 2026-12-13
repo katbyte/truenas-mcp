@@ -24,7 +24,7 @@ func (r TnConnectUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r TnConnectUpdateResponse) Record() (TnConnectUpdateAnswer, error) {
 	if r.Answer == nil {
-		return TnConnectUpdateAnswer{}, errors.New("TnConnectUpdate answered no TnConnectUpdateAnswer")
+		return TnConnectUpdateAnswer{}, errors.New("no TnConnectUpdateAnswer answered by TnConnectUpdate")
 	}
 
 	return *r.Answer, nil

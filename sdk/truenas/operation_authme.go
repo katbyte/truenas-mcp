@@ -24,7 +24,7 @@ func (r AuthMeResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r AuthMeResponse) Record() (AuthUserInfo, error) {
 	if r.Answer == nil {
-		return AuthUserInfo{}, errors.New("AuthMe answered no AuthUserInfo")
+		return AuthUserInfo{}, errors.New("no AuthUserInfo answered by AuthMe")
 	}
 
 	return *r.Answer, nil

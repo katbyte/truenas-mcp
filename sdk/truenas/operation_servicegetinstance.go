@@ -24,7 +24,7 @@ func (r ServiceGetInstanceResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r ServiceGetInstanceResponse) Record() (ServiceQueryResultItem, error) {
 	if r.Answer == nil {
-		return ServiceQueryResultItem{}, errors.New("ServiceGetInstance answered no ServiceQueryResultItem")
+		return ServiceQueryResultItem{}, errors.New("no ServiceQueryResultItem answered by ServiceGetInstance")
 	}
 
 	return *r.Answer, nil

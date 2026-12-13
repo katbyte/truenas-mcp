@@ -24,7 +24,7 @@ func (r NvmetGlobalSessionsOneResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r NvmetGlobalSessionsOneResponse) Record() (NVMetGlobalSessionsItemQueryResultItem, error) {
 	if r.Answer == nil {
-		return NVMetGlobalSessionsItemQueryResultItem{}, errors.New("NvmetGlobalSessionsOne answered no NVMetGlobalSessionsItemQueryResultItem")
+		return NVMetGlobalSessionsItemQueryResultItem{}, errors.New("no NVMetGlobalSessionsItemQueryResultItem answered by NvmetGlobalSessionsOne")
 	}
 
 	return *r.Answer, nil

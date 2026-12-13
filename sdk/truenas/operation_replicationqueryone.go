@@ -24,7 +24,7 @@ func (r ReplicationQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r ReplicationQueryOneResponse) Record() (ReplicationQueryResultItem, error) {
 	if r.Answer == nil {
-		return ReplicationQueryResultItem{}, errors.New("ReplicationQueryOne answered no ReplicationQueryResultItem")
+		return ReplicationQueryResultItem{}, errors.New("no ReplicationQueryResultItem answered by ReplicationQueryOne")
 	}
 
 	return *r.Answer, nil

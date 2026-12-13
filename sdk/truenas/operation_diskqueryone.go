@@ -24,7 +24,7 @@ func (r DiskQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DiskQueryOneResponse) Record() (DiskQueryResultItem, error) {
 	if r.Answer == nil {
-		return DiskQueryResultItem{}, errors.New("DiskQueryOne answered no DiskQueryResultItem")
+		return DiskQueryResultItem{}, errors.New("no DiskQueryResultItem answered by DiskQueryOne")
 	}
 
 	return *r.Answer, nil

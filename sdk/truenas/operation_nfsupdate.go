@@ -24,7 +24,7 @@ func (r NfsUpdateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r NfsUpdateResponse) Record() (NfsUpdateAnswer, error) {
 	if r.Answer == nil {
-		return NfsUpdateAnswer{}, errors.New("NfsUpdate answered no NfsUpdateAnswer")
+		return NfsUpdateAnswer{}, errors.New("no NfsUpdateAnswer answered by NfsUpdate")
 	}
 
 	return *r.Answer, nil

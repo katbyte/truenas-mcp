@@ -24,7 +24,7 @@ func (r CloudBackupGetInstanceResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r CloudBackupGetInstanceResponse) Record() (CloudBackupQueryResultItem, error) {
 	if r.Answer == nil {
-		return CloudBackupQueryResultItem{}, errors.New("CloudBackupGetInstance answered no CloudBackupQueryResultItem")
+		return CloudBackupQueryResultItem{}, errors.New("no CloudBackupQueryResultItem answered by CloudBackupGetInstance")
 	}
 
 	return *r.Answer, nil

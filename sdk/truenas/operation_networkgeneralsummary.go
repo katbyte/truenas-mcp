@@ -24,7 +24,7 @@ func (r NetworkGeneralSummaryResponse) Answered() bool { return r.Answer != nil 
 // error when the server answered none.
 func (r NetworkGeneralSummaryResponse) Record() (NetworkGeneralSummaryAnswer, error) {
 	if r.Answer == nil {
-		return NetworkGeneralSummaryAnswer{}, errors.New("NetworkGeneralSummary answered no NetworkGeneralSummaryAnswer")
+		return NetworkGeneralSummaryAnswer{}, errors.New("no NetworkGeneralSummaryAnswer answered by NetworkGeneralSummary")
 	}
 
 	return *r.Answer, nil

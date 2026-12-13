@@ -24,7 +24,7 @@ func (r CloudsyncCredentialsGetInstanceResponse) Answered() bool { return r.Answ
 // error when the server answered none.
 func (r CloudsyncCredentialsGetInstanceResponse) Record() (CloudCredentialQueryResultItem, error) {
 	if r.Answer == nil {
-		return CloudCredentialQueryResultItem{}, errors.New("CloudsyncCredentialsGetInstance answered no CloudCredentialQueryResultItem")
+		return CloudCredentialQueryResultItem{}, errors.New("no CloudCredentialQueryResultItem answered by CloudsyncCredentialsGetInstance")
 	}
 
 	return *r.Answer, nil

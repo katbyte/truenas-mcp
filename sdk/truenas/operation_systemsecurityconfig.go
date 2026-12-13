@@ -24,7 +24,7 @@ func (r SystemSecurityConfigResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r SystemSecurityConfigResponse) Record() (SystemSecurityConfigAnswer, error) {
 	if r.Answer == nil {
-		return SystemSecurityConfigAnswer{}, errors.New("SystemSecurityConfig answered no SystemSecurityConfigAnswer")
+		return SystemSecurityConfigAnswer{}, errors.New("no SystemSecurityConfigAnswer answered by SystemSecurityConfig")
 	}
 
 	return *r.Answer, nil

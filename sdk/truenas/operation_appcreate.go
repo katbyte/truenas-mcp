@@ -24,7 +24,7 @@ func (r AppCreateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r AppCreateResponse) Record() (AppQueryResultItem, error) {
 	if r.Answer == nil {
-		return AppQueryResultItem{}, errors.New("AppCreate answered no AppQueryResultItem")
+		return AppQueryResultItem{}, errors.New("no AppQueryResultItem answered by AppCreate")
 	}
 
 	return *r.Answer, nil

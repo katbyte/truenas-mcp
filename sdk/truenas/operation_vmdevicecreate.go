@@ -24,7 +24,7 @@ func (r VmDeviceCreateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r VmDeviceCreateResponse) Record() (VmDeviceCreateAnswer, error) {
 	if r.Answer == nil {
-		return VmDeviceCreateAnswer{}, errors.New("VmDeviceCreate answered no VmDeviceCreateAnswer")
+		return VmDeviceCreateAnswer{}, errors.New("no VmDeviceCreateAnswer answered by VmDeviceCreate")
 	}
 
 	return *r.Answer, nil

@@ -24,7 +24,7 @@ func (r ReplicationConfigUpdateResponse) Answered() bool { return r.Answer != ni
 // error when the server answered none.
 func (r ReplicationConfigUpdateResponse) Record() (ReplicationConfigUpdateAnswer, error) {
 	if r.Answer == nil {
-		return ReplicationConfigUpdateAnswer{}, errors.New("ReplicationConfigUpdate answered no ReplicationConfigUpdateAnswer")
+		return ReplicationConfigUpdateAnswer{}, errors.New("no ReplicationConfigUpdateAnswer answered by ReplicationConfigUpdate")
 	}
 
 	return *r.Answer, nil

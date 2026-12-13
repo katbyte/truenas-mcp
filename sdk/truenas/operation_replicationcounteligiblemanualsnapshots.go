@@ -24,7 +24,7 @@ func (r ReplicationCountEligibleManualSnapshotsResponse) Answered() bool { retur
 // error when the server answered none.
 func (r ReplicationCountEligibleManualSnapshotsResponse) Record() (ReplicationCountEligibleManualSnapshotsAnswer, error) {
 	if r.Answer == nil {
-		return ReplicationCountEligibleManualSnapshotsAnswer{}, errors.New("ReplicationCountEligibleManualSnapshots answered no ReplicationCountEligibleManualSnapshotsAnswer")
+		return ReplicationCountEligibleManualSnapshotsAnswer{}, errors.New("no ReplicationCountEligibleManualSnapshotsAnswer answered by ReplicationCountEligibleManualSnapshots")
 	}
 
 	return *r.Answer, nil

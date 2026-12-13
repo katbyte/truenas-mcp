@@ -24,7 +24,7 @@ func (r IscsiInitiatorCreateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r IscsiInitiatorCreateResponse) Record() (IscsiInitiatorQueryResultItem, error) {
 	if r.Answer == nil {
-		return IscsiInitiatorQueryResultItem{}, errors.New("IscsiInitiatorCreate answered no IscsiInitiatorQueryResultItem")
+		return IscsiInitiatorQueryResultItem{}, errors.New("no IscsiInitiatorQueryResultItem answered by IscsiInitiatorCreate")
 	}
 
 	return *r.Answer, nil

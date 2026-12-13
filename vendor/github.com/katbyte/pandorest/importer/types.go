@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/katbyte/pandorest/definitions"
@@ -80,7 +81,7 @@ func (im *importer) typeRef(s *openapi.Schema, owner, field string) definitions.
 		}
 		return reference(typeName(ref))
 	}
-	if s.IsUnion() && im.cfg.TypedUnions && im.memberRefs(s) {
+	if s.IsUnion() && im.typedUnion(s) {
 		// a choice of records declared inline is a union model named for the place it sits in, as an inline object is
 		name := owner + field
 		im.claimName(name, "inline union "+name)
@@ -100,13 +101,26 @@ func (im *importer) typeRef(s *openapi.Schema, owner, field string) definitions.
 	case openapi.TypeInteger:
 		return integerType(s)
 	case openapi.TypeNumber:
-		if s.Format == "float" {
+		switch s.Format {
+		case openapi.FormatUnixFloat:
+			return definitions.TypeRef{Type: definitions.UnixFloat}
+		case "float":
 			return definitions.TypeRef{Type: definitions.Float}
 		}
 		return definitions.TypeRef{Type: definitions.Double}
 	case openapi.TypeBoolean:
 		return definitions.TypeRef{Type: definitions.Boolean}
 	case openapi.TypeArray:
+		if len(s.PrefixItems) > 0 && im.cfg.Tuples {
+			// a list of set length is a record named for the place it sits in, as an inline object is
+			name := owner + field
+			im.claimName(name, "inline list "+name)
+			if im.models[name] == nil {
+				im.tupleModel(name, s)
+			}
+
+			return reference(name)
+		}
 		item := im.typeRef(s.Items, owner, field)
 		return definitions.TypeRef{Type: definitions.List, NestedItem: &item}
 	case openapi.TypeObject, "":
@@ -213,7 +227,7 @@ func (im *importer) addInlineModel(name string, s *openapi.Schema) {
 
 // objectModel builds the fields of an object schema.
 func (im *importer) objectModel(name, schemaName string, s *openapi.Schema) definitions.Model {
-	m := definitions.Model{Name: name, SchemaName: schemaName, Description: cleanText(s.Description)}
+	m := definitions.Model{Name: name, SchemaName: schemaName, Description: cleanText(s.Description), Learned: s.Learned}
 	seen := map[string]string{}
 	// a property with a leading underscore goes last, so that beside its
 	// plain twin (TMDB's "_id" and "id") the plain one keeps the plain name
@@ -247,6 +261,9 @@ func (im *importer) objectModel(name, schemaName string, s *openapi.Schema) defi
 			Nullable:    ps.Nullable,
 			Required:    im.cfg.SendRequired && slices.Contains(s.Required, prop),
 		})
+	}
+	if _, others := s.Additional(); others && im.cfg.ExtraKeys && len(m.Fields) > 0 {
+		m.ExtraKeys = true
 	}
 
 	return m
@@ -302,7 +319,7 @@ func (im *importer) unionModel(name, schemaName string, s *openapi.Schema) *defi
 			m.Union = append(m.Union, "<inline "+strings.TrimSpace(v.Type+" "+v.Format)+">")
 		}
 	}
-	if !im.cfg.TypedUnions || !im.memberRefs(s) {
+	if !im.typedUnion(s) {
 		return m
 	}
 
@@ -316,10 +333,98 @@ func (im *importer) unionModel(name, schemaName string, s *openapi.Schema) *defi
 		}
 	}
 	for _, v := range slices.Concat(s.OneOf, s.AnyOf) {
+		if ref := v.RefName(); ref == "" || im.kindOf(ref) != kindObject {
+			// a plain value, for a service with MixedUnions; a list of records declared inline is named for the union
+			value := im.typeRef(v, name, "Item")
+			member := definitions.Member{Value: &value}
+			if values := v.EnumValues(); value.Type == definitions.String && len(values) == 1 {
+				member.Is = values[0]
+			}
+			m.Members = append(m.Members, member)
+
+			continue
+		}
 		m.Members = append(m.Members, definitions.Member{Model: typeName(v.RefName()), Kinds: byRef[v.RefName()]})
 	}
 
 	return m
+}
+
+// typedUnion reports whether a union is a type of its own: every member a record of the document, for a service with
+// TypedUnions, or a mix of records and plain values each of its own kind, for one with MixedUnions.
+func (im *importer) typedUnion(s *openapi.Schema) bool {
+	return im.cfg.TypedUnions && im.memberRefs(s) || im.cfg.MixedUnions && im.mixedMembers(s)
+}
+
+// mixedMembers reports whether a union is records and plain values, one or more of them plain, that can be told apart by how
+// the value is written: no two plain ones of one kind (text, a number, true or false, a list, a map).
+func (im *importer) mixedMembers(s *openapi.Schema) bool {
+	seen := map[string]bool{}
+	for _, v := range slices.Concat(s.OneOf, s.AnyOf) {
+		kind := im.valueKind(v)
+		switch {
+		case kind == "":
+			return false
+		case kind == "record":
+			continue
+		case seen[kind]:
+			return false
+		}
+		seen[kind] = true
+	}
+
+	return len(seen) > 0
+}
+
+// valueKind is how a union's member is written: "record" for a record of the document, "text", "number", "boolean", "list" or
+// "map" for a plain value, and "" for one that cannot be a member (a record declared inline, a union, anything).
+func (im *importer) valueKind(v *openapi.Schema) string {
+	if ref := v.RefName(); ref != "" {
+		switch im.kindOf(ref) {
+		case kindObject:
+			return "record"
+		case kindEnum:
+			return "text"
+		case kindAlias:
+			return im.valueKind(im.spec.Components.Schemas[ref])
+		default:
+			return ""
+		}
+	}
+	switch {
+	case v.IsUnion() || len(v.AllOf) > 0 || v.GoType != nil:
+		return ""
+	case v.Type == openapi.TypeString:
+		return "text"
+	case v.Type == openapi.TypeInteger || v.Type == openapi.TypeNumber:
+		return "number"
+	case v.Type == openapi.TypeBoolean:
+		return "boolean"
+	case v.Type == openapi.TypeArray:
+		return "list"
+	case v.Type == openapi.TypeObject && len(v.Properties) == 0:
+		if _, ok := v.Additional(); ok || v.AdditionalProperties == nil {
+			return "map"
+		}
+	}
+
+	return ""
+}
+
+// tupleModel records a list of set length as a record, one field per item in order, named by the item's name where the
+// document gives one and Item1, Item2 otherwise.
+func (im *importer) tupleModel(name string, s *openapi.Schema) {
+	m := &definitions.Model{Name: name, Description: cleanText(s.Description), Tuple: true}
+	im.models[name] = m // reserve first: an item may hold the list itself
+	seen := map[string]bool{}
+	for i, item := range s.PrefixItems {
+		fname := fmt.Sprintf("Item%d", i+1)
+		if named := fieldName(item.Name); item.Name != "" && !seen[named] {
+			fname = named
+		}
+		seen[fname] = true
+		m.Fields = append(m.Fields, definitions.Field{Name: fname, JSONName: strconv.Itoa(i), Description: cleanText(item.Description), Type: im.typeRef(item, name, fname), Nullable: item.Nullable, Required: true})
+	}
 }
 
 // memberRefs reports whether every variant of a union is a record of the document, which a typed union needs: one that is a

@@ -24,7 +24,7 @@ func (r NvmetHostSubsysUpdateResponse) Answered() bool { return r.Answer != nil 
 // error when the server answered none.
 func (r NvmetHostSubsysUpdateResponse) Record() (NVMetHostSubsysQueryResultItem, error) {
 	if r.Answer == nil {
-		return NVMetHostSubsysQueryResultItem{}, errors.New("NvmetHostSubsysUpdate answered no NVMetHostSubsysQueryResultItem")
+		return NVMetHostSubsysQueryResultItem{}, errors.New("no NVMetHostSubsysQueryResultItem answered by NvmetHostSubsysUpdate")
 	}
 
 	return *r.Answer, nil

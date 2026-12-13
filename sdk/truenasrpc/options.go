@@ -202,11 +202,11 @@ func (s *settings) trust() (*tls.Config, error) {
 	switch {
 	case len(s.keys) > 0:
 		// the usual check is replaced, not dropped: holdsKey is asked on every connection, new or resumed
-		cfg.InsecureSkipVerify = true
+		cfg.InsecureSkipVerify = true //nolint:gosec // G402: holdsKey checks the certificate instead
 		cfg.VerifyConnection = holdsKey(s.keys)
 	case s.unchecked:
 		// only when WithoutCertificateCheck asks, for a NAS whose certificate nothing vouches for
-		cfg.InsecureSkipVerify = true
+		cfg.InsecureSkipVerify = true //nolint:gosec // G402: only when the caller asks, as said above
 	}
 
 	return cfg, nil

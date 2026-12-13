@@ -24,7 +24,7 @@ func (r VmBootloaderOptionsResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r VmBootloaderOptionsResponse) Record() (VmBootloaderOptionsAnswer, error) {
 	if r.Answer == nil {
-		return VmBootloaderOptionsAnswer{}, errors.New("VmBootloaderOptions answered no VmBootloaderOptionsAnswer")
+		return VmBootloaderOptionsAnswer{}, errors.New("no VmBootloaderOptionsAnswer answered by VmBootloaderOptions")
 	}
 
 	return *r.Answer, nil

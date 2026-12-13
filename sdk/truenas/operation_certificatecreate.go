@@ -24,7 +24,7 @@ func (r CertificateCreateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r CertificateCreateResponse) Record() (CertificateQueryResultItem, error) {
 	if r.Answer == nil {
-		return CertificateQueryResultItem{}, errors.New("CertificateCreate answered no CertificateQueryResultItem")
+		return CertificateQueryResultItem{}, errors.New("no CertificateQueryResultItem answered by CertificateCreate")
 	}
 
 	return *r.Answer, nil

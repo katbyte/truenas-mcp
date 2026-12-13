@@ -24,7 +24,7 @@ func (r VmGetVmemoryInUseResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r VmGetVmemoryInUseResponse) Record() (VmGetVmemoryInUseAnswer, error) {
 	if r.Answer == nil {
-		return VmGetVmemoryInUseAnswer{}, errors.New("VmGetVmemoryInUse answered no VmGetVmemoryInUseAnswer")
+		return VmGetVmemoryInUseAnswer{}, errors.New("no VmGetVmemoryInUseAnswer answered by VmGetVmemoryInUse")
 	}
 
 	return *r.Answer, nil

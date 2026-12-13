@@ -24,7 +24,7 @@ func (r AppIxVolumeQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r AppIxVolumeQueryOneResponse) Record() (AppsIxVolumeQueryResultItem, error) {
 	if r.Answer == nil {
-		return AppsIxVolumeQueryResultItem{}, errors.New("AppIxVolumeQueryOne answered no AppsIxVolumeQueryResultItem")
+		return AppsIxVolumeQueryResultItem{}, errors.New("no AppsIxVolumeQueryResultItem answered by AppIxVolumeQueryOne")
 	}
 
 	return *r.Answer, nil

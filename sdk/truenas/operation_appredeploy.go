@@ -24,7 +24,7 @@ func (r AppRedeployResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r AppRedeployResponse) Record() (AppQueryResultItem, error) {
 	if r.Answer == nil {
-		return AppQueryResultItem{}, errors.New("AppRedeploy answered no AppQueryResultItem")
+		return AppQueryResultItem{}, errors.New("no AppQueryResultItem answered by AppRedeploy")
 	}
 
 	return *r.Answer, nil

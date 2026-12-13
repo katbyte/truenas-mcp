@@ -24,7 +24,7 @@ func (r AppUpgradeSummaryResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r AppUpgradeSummaryResponse) Record() (AppUpgradeSummaryAnswer, error) {
 	if r.Answer == nil {
-		return AppUpgradeSummaryAnswer{}, errors.New("AppUpgradeSummary answered no AppUpgradeSummaryAnswer")
+		return AppUpgradeSummaryAnswer{}, errors.New("no AppUpgradeSummaryAnswer answered by AppUpgradeSummary")
 	}
 
 	return *r.Answer, nil

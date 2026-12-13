@@ -24,7 +24,7 @@ func (r IpmiSelElistOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r IpmiSelElistOneResponse) Record() (IpmiSelElistQueryResultItem, error) {
 	if r.Answer == nil {
-		return IpmiSelElistQueryResultItem{}, errors.New("IpmiSelElistOne answered no IpmiSelElistQueryResultItem")
+		return IpmiSelElistQueryResultItem{}, errors.New("no IpmiSelElistQueryResultItem answered by IpmiSelElistOne")
 	}
 
 	return *r.Answer, nil

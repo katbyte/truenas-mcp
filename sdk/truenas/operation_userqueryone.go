@@ -24,7 +24,7 @@ func (r UserQueryOneResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r UserQueryOneResponse) Record() (UserQueryResultItem, error) {
 	if r.Answer == nil {
-		return UserQueryResultItem{}, errors.New("UserQueryOne answered no UserQueryResultItem")
+		return UserQueryResultItem{}, errors.New("no UserQueryResultItem answered by UserQueryOne")
 	}
 
 	return *r.Answer, nil

@@ -94,8 +94,9 @@ linters:
         linters:
           - gosec
       # media types, schema types and formats are the importer's and the generator's vocabulary, spelled
-      # as the documents spell them; a constant for "application/json" would only add indirection
-      - path: '(importer|generator)/.*\.go'
+      # as the documents spell them; a constant for "application/json" would only add indirection. Python's
+      # keywords are the same to the reader of Python
+      - path: '(importer|generator|python)/.*\.go'
         linters:
           - goconst
       # the idiomatic `if err := f(); err != nil` scoping shadows err on purpose; still flag other variables

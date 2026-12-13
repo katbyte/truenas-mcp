@@ -24,7 +24,7 @@ func (r AppConvertToCustomResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r AppConvertToCustomResponse) Record() (AppQueryResultItem, error) {
 	if r.Answer == nil {
-		return AppQueryResultItem{}, errors.New("AppConvertToCustom answered no AppQueryResultItem")
+		return AppQueryResultItem{}, errors.New("no AppQueryResultItem answered by AppConvertToCustom")
 	}
 
 	return *r.Answer, nil

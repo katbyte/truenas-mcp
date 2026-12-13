@@ -361,7 +361,7 @@ func (g *gen) appendOption(o *definitions.Operation, opt definitions.Option) str
 		cond, value = field+` != ""`, "string("+field+")"
 	case definitions.DateTime, definitions.Date:
 		cond, value = "!"+field+".IsZero()", field+g.dateAs(o, opt.Name)
-	case definitions.UnixSeconds, definitions.UnixMillis:
+	case definitions.UnixSeconds, definitions.UnixMillis, definitions.UnixFloat:
 		cond, value = "!"+field+".IsZero()", field+".String()"
 	case definitions.ID:
 		cond, value = g.idCondition(t.ReferenceName, field), g.idText(t.ReferenceName, field)
@@ -406,12 +406,16 @@ func (g *gen) pathExpression(o *definitions.Operation) string {
 			parts = append(parts, "url.PathEscape(string("+p.Argument+"))")
 		case definitions.DateTime, definitions.Date:
 			parts = append(parts, "url.PathEscape("+p.Argument+g.dateAs(o, p.Name)+")")
-		case definitions.UnixSeconds, definitions.UnixMillis:
+		case definitions.UnixSeconds, definitions.UnixMillis, definitions.UnixFloat:
 			parts = append(parts, p.Argument+".String()")
 		case definitions.ID:
 			parts = append(parts, "url.PathEscape("+g.idText(p.Type.ReferenceName, p.Argument)+")")
 		default:
-			parts = append(parts, "url.PathEscape("+p.Argument+")")
+			escape := "url.PathEscape("
+			if p.RestOfPath {
+				escape = "client.EscapePath("
+			}
+			parts = append(parts, escape+p.Argument+")")
 		}
 		rest = rest[closeIdx+1:]
 	}
@@ -617,27 +621,34 @@ func (g *gen) writeWaitForCommand(b *strings.Builder, o *definitions.Operation) 
 // asText is the expression reading a model's field as a string: the field itself when it is one, converted when it is an enum or
 // another type of string.
 func (g *gen) asText(model, field string) string {
-	expr := "result.Answer." + field
-	if g.heldAs(model, field) == "string" {
+	expr, held := g.valueOf("result.Answer", model, field)
+	if held == "string" {
 		return expr
 	}
 
 	return "string(" + expr + ")"
 }
 
-// heldAs is the Go type a model holds a field by, or "" when the model has no such field.
-func (g *gen) heldAs(model, field string) string {
+// valueOf is the expression reading a model's field off a record, and the Go type it reads as: the field itself, or the value
+// inside one that may be null; the type is "" when the model has no such field.
+func (g *gen) valueOf(record, model, field string) (expr, held string) {
+	expr = record + "." + field
 	m := g.models[model]
 	if m == nil {
-		return ""
+		return expr, ""
 	}
 	for i := range m.Fields {
-		if m.Fields[i].Name == field {
-			return g.fieldType(m, &m.Fields[i])
+		f := &m.Fields[i]
+		switch {
+		case f.Name != field:
+		case f.SendsNull:
+			return expr + ".Value()", g.goType(f.Type)
+		default:
+			return expr, g.fieldType(m, f)
 		}
 	}
 
-	return ""
+	return expr, ""
 }
 
 // writeAndWait writes a command's AndWait: queued by its own method, then waited for.
@@ -657,8 +668,9 @@ func (g *gen) writeAndWait(b *strings.Builder, o *definitions.Operation) {
 	fmt.Fprintf(b, "\tqueued, err := c.%s(ctx, input)\n\tif err != nil {\n\t\treturn result, err\n\t}\n", o.Name)
 	fmt.Fprintf(b, "\tif queued.Answer == nil {\n\t\treturn result, errors.New(\"no command to wait for answered by %s\")\n\t}\n\n", o.Name)
 	// the id as the poll takes it, converted only when the answer holds it as something else
-	id, idType := "queued.Answer."+g.fieldFor(o.Response.Type.ReferenceName, "id"), g.goType(get.PathParameters[0].Type)
-	if g.heldAs(o.Response.Type.ReferenceName, g.fieldFor(o.Response.Type.ReferenceName, "id")) != idType {
+	idType := g.goType(get.PathParameters[0].Type)
+	id, held := g.valueOf("queued.Answer", o.Response.Type.ReferenceName, g.fieldFor(o.Response.Type.ReferenceName, "id"))
+	if held != idType {
 		id = idType + "(" + id + ")"
 	}
 	fmt.Fprintf(b, "\treturn c.WaitForCommand(ctx, %s, wait)\n}\n", id)

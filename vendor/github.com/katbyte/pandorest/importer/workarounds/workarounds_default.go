@@ -525,12 +525,16 @@ func UndeclaredDaysExcept(about About, except map[string][]string, names ...stri
 // every integer property with one of the names is declared one, for the
 // generated Unix or UnixMilli, which reads a number and writes one back. A
 // document never declares an epoch, so this is the only way a field becomes
-// one. It fails as UndeclaredDates does.
+// one. The unit "fractional seconds" is for seconds with a fraction (1796786040.123456), which a document declares a number,
+// not an integer: every number property with one of the names is the generated UnixFloat. It fails as UndeclaredDates does.
 func UndeclaredUnixDates(about About, unit string, names ...string) Workaround {
+	if unit == "fractional seconds" {
+		return declare(about, openapi.TypeNumber, openapi.FormatUnixFloat, nil, names)
+	}
 	format, ok := map[string]string{"seconds": openapi.FormatUnixSeconds, "milliseconds": openapi.FormatUnixMillis}[unit]
 	if !ok {
 		return defaultWorkaround{about, func(*openapi.Spec, func(string)) error {
-			return fmt.Errorf("unit %q is not seconds or milliseconds", unit)
+			return fmt.Errorf("unit %q is not seconds, milliseconds or fractional seconds", unit)
 		}}
 	}
 
@@ -858,7 +862,7 @@ func EnumValues(about About, values map[string][]string) Workaround {
 // name is a model to make, and its places are where the record is declared, as a workaround's In names them: an operation and a path
 // inside its answer or its body ("GET /api/notifications config", "POST /api/notifications config", the request and the answer both
 // where an operation has the path on each). Every place becomes a reference to one component schema of the name, so the operations
-// share one model. It fails for a name the document has a schema of already, a place that matches nothing, fewer than two places,
+// share one model. A place that is a whole component schema is dropped, and what referred to it refers to the one. It fails for a name the document has a schema of already, a place that matches nothing, fewer than two places,
 // and a place whose record differs from the first's, naming the property, which is the check a conversion never made.
 func OneRecord(about About, records map[string][]string) Workaround {
 	return defaultWorkaround{about, func(spec *openapi.Spec, note func(string)) error {
@@ -877,6 +881,7 @@ func OneRecord(about About, records map[string][]string) Workaround {
 			firstAt := ""
 			matched := make([]int, len(places))
 			var differs error
+			var whole []string // the component schemas that were each a place themselves, and so would be left as a pointer to the one
 			spec.EachSchema(func(where, path string, s *openapi.Schema) {
 				if differs != nil || s.Ref != "" || s.Type != openapi.TypeObject {
 					return
@@ -895,6 +900,9 @@ func OneRecord(about About, records map[string][]string) Workaround {
 
 						return
 					}
+					if spec.Components.Schemas[where] == s {
+						whole = append(whole, where)
+					}
 					*s = openapi.Schema{Ref: openapi.SchemaRefPrefix + name}
 				}
 			})
@@ -910,6 +918,20 @@ func OneRecord(about About, records map[string][]string) Workaround {
 				spec.Components.Schemas = map[string]*openapi.Schema{}
 			}
 			spec.Components.Schemas[name] = first
+
+			// a component that was a place is now only a name for the one record: it goes, and what referred to it refers to the one
+			for _, old := range whole {
+				delete(spec.Components.Schemas, old)
+			}
+			if len(whole) > 0 {
+				repoint := func(_, _ string, s *openapi.Schema) {
+					if slices.Contains(whole, s.RefName()) {
+						s.Ref = openapi.SchemaRefPrefix + name
+					}
+				}
+				spec.EachSchema(repoint)
+				spec.EachCallSchema(repoint)
+			}
 			note(fmt.Sprintf("%s declared once for %s", name, placesWord(len(places))))
 		}
 

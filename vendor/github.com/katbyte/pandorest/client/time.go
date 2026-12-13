@@ -4,18 +4,22 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 )
 
+// jsonNull is null as JSON writes it.
+const jsonNull = "null"
+
 // ParseTime reads a JSON date as a server writes it, trying each layout in turn: null and "" are the
 // zero time, which is how a server says it has no date, and a date no layout reads is an error naming
 // it, so a layout a server adds is found rather than read as nothing. A generated package's Time and
 // Day decode with it, each with the layouts its service's config gives.
 func ParseTime(data []byte, layouts []string) (time.Time, error) {
-	if string(data) == "null" {
+	if string(data) == jsonNull {
 		return time.Time{}, nil
 	}
 	if trimmed := bytes.TrimSpace(data); len(trimmed) > 0 && trimmed[0] == '{' && slices.Contains(layouts, DateObjectMillis) {
@@ -86,7 +90,7 @@ func (e *UnreadDateError) Error() string {
 // digits as some servers write it; null and 0 are zero, which is how a server says it has no date.
 func ParseUnix(data []byte) (int64, error) {
 	text := strings.Trim(strings.TrimSpace(string(data)), `"`)
-	if text == "null" || text == "" {
+	if text == jsonNull || text == "" {
 		return 0, nil
 	}
 	n, err := strconv.ParseInt(text, 10, 64)
@@ -95,4 +99,58 @@ func ParseUnix(data []byte) (int64, error) {
 	}
 
 	return n, nil
+}
+
+// ParseUnixFloat reads a JSON date written as seconds since 1970 with a fraction (1796786040.123456): a number, or a string of
+// one; null and 0 are zero. The digits are read as written, down to the nanosecond, so none is lost to a float.
+func ParseUnixFloat(data []byte) (time.Time, error) {
+	text := strings.Trim(strings.TrimSpace(string(data)), `"`)
+	if text == jsonNull || text == "" {
+		return time.Time{}, nil
+	}
+
+	whole, fraction, _ := strings.Cut(text, ".")
+	sec, err := strconv.ParseInt(whole, 10, 64)
+	var nsec int64
+	if err == nil && fraction != "" {
+		if strings.Trim(fraction, "0123456789") != "" {
+			err = strconv.ErrSyntax
+		} else {
+			nsec, err = strconv.ParseInt((fraction + "000000000")[:9], 10, 64)
+		}
+	}
+	if err != nil {
+		// a number written another way, with an exponent say
+		f, ferr := strconv.ParseFloat(text, 64)
+		if ferr != nil {
+			return time.Time{}, fmt.Errorf("a date that is not a number of seconds: %s", data)
+		}
+		floor := math.Floor(f)
+		sec, nsec = int64(floor), int64((f-floor)*1e9)
+	} else if strings.HasPrefix(whole, "-") {
+		nsec = -nsec
+	}
+	if sec == 0 && nsec == 0 {
+		return time.Time{}, nil
+	}
+
+	return time.Unix(sec, nsec).UTC(), nil
+}
+
+// FormatUnixFloat writes a date as seconds since 1970 with its fraction, and without one when it falls on a second.
+func FormatUnixFloat(t time.Time) string {
+	sec, nsec := t.Unix(), int64(t.Nanosecond())
+	if nsec == 0 {
+		return strconv.FormatInt(sec, 10)
+	}
+	// before 1970 the fraction counts back from the second, as the number is written
+	sign := ""
+	if sec < 0 {
+		sec, nsec = sec+1, 1e9-nsec
+		if sec == 0 {
+			sign = "-"
+		}
+	}
+
+	return sign + strconv.FormatInt(sec, 10) + "." + strings.TrimRight(fmt.Sprintf("%09d", nsec), "0")
 }

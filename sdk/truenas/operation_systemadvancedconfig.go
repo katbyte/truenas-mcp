@@ -24,7 +24,7 @@ func (r SystemAdvancedConfigResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r SystemAdvancedConfigResponse) Record() (SystemAdvancedConfigAnswer, error) {
 	if r.Answer == nil {
-		return SystemAdvancedConfigAnswer{}, errors.New("SystemAdvancedConfig answered no SystemAdvancedConfigAnswer")
+		return SystemAdvancedConfigAnswer{}, errors.New("no SystemAdvancedConfigAnswer answered by SystemAdvancedConfig")
 	}
 
 	return *r.Answer, nil

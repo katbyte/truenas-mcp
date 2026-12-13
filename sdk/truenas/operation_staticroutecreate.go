@@ -24,7 +24,7 @@ func (r StaticrouteCreateResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r StaticrouteCreateResponse) Record() (StaticRouteQueryResultItem, error) {
 	if r.Answer == nil {
-		return StaticRouteQueryResultItem{}, errors.New("StaticrouteCreate answered no StaticRouteQueryResultItem")
+		return StaticRouteQueryResultItem{}, errors.New("no StaticRouteQueryResultItem answered by StaticrouteCreate")
 	}
 
 	return *r.Answer, nil
