@@ -36,6 +36,8 @@ var (
 	// planting is the administrator's own connection for making what a test needs, apart from the tools' one; there is one for the run, as the NAS
 	// takes only twenty logins a minute
 	planting *truenasrpc.Conn
+	// reading is the one connection of the user who may only read, for the same reason
+	reading *truenasrpc.Conn
 )
 
 // runSuite checks the NAS is the throwaway one, sets it up, runs the tests and holds the run to having called every tool and shown no key, returning
@@ -100,7 +102,7 @@ func start(ctx context.Context) error {
 	setupCtx, cancel := context.WithTimeout(ctx, 25*time.Minute)
 	defer cancel()
 
-	root, err := connection(truenasrpc.Password(nas.username, nas.password))
+	root, err := connection(setupCtx, truenasrpc.Password(nas.username, nas.password))
 	if err != nil {
 		return err
 	}
@@ -112,13 +114,21 @@ func start(ctx context.Context) error {
 		return fmt.Errorf("setting the NAS up: %w", err)
 	}
 
-	admin, err := connection(truenasrpc.APIKey(nas.username, nas.made.Key))
+	admin, err := connection(setupCtx, truenasrpc.APIKey(nas.username, nas.made.Key))
 	if err != nil {
 		return err
 	}
-	if planting, err = connection(truenasrpc.APIKey(nas.username, nas.made.Key)); err != nil {
+	if planting, err = connection(setupCtx, truenasrpc.APIKey(nas.username, nas.made.Key)); err != nil {
 		return err
 	}
+	if reading, err = connection(setupCtx, truenasrpc.APIKey(layout.ReadOnlyUser, nas.made.ReadOnlyKey)); err != nil {
+		return err
+	}
+
+	// the binary logs in by itself, seven times in the tests of it, and cannot be made to wait. A NAS counts logins by the minute, so a minute is
+	// let pass after the run's own, and the binary starts with all of the next one
+	time.Sleep(61 * time.Second)
+
 	connected, err := served(ctx, admin, tools.Options{Toolsets: []string{registry.All}, EnableWrite: true, EnableDelete: true})
 	if err != nil {
 		return err
@@ -131,15 +141,31 @@ func start(ctx context.Context) error {
 	return nil
 }
 
-// connection is a connection to the test NAS, closed when the run ends.
-func connection(cred truenasrpc.Credential) (*truenasrpc.Conn, error) {
+// connection is a connection to the test NAS, logged in, and closed when the run ends. A NAS takes twenty logins a minute from one address and a 27
+// counts a key's login as two, so a login refused as one too many is tried again until the NAS takes it: the limit has a test of its own in the
+// SDK's suite.
+func connection(ctx context.Context, cred truenasrpc.Credential) (*truenasrpc.Conn, error) {
 	conn, err := truenasrpc.New(nas.server, cred, truenasrpc.WithCertificateFile(nas.certificate))
 	if err != nil {
 		return nil, err
 	}
 	conns = append(conns, conn)
 
-	return conn, nil
+	for {
+		err := conn.Connect(ctx)
+		switch {
+		case err == nil:
+			return conn, nil
+		case !truenasrpc.IsTooManyCalls(err):
+			return nil, err
+		}
+
+		select {
+		case <-ctx.Done():
+			return nil, fmt.Errorf("the NAS took no more logins for as long as it was asked: %w", err)
+		case <-time.After(10 * time.Second):
+		}
+	}
 }
 
 // served is a client session to an MCP server registering the tools the options ask for on a connection.
@@ -160,12 +186,8 @@ func asReader(t *testing.T, opts tools.Options) *acctest.Suite {
 	if !suite.Ready {
 		t.Skip(suite.NotReady)
 	}
-	conn, err := connection(truenasrpc.APIKey(layout.ReadOnlyUser, nas.made.ReadOnlyKey))
-	if err != nil {
-		t.Fatal(err)
-	}
 	opts.Toolsets = []string{registry.All}
-	reader, err := served(t.Context(), conn, opts)
+	reader, err := served(t.Context(), reading, opts)
 	if err != nil {
 		t.Fatal(err)
 	}
