@@ -4,7 +4,7 @@ package truenas
 
 // CloudsyncCredentialsQueryResponse is the result of CloudsyncCredentialsQuery.
 type CloudsyncCredentialsQueryResponse struct {
-	Answer []CloudCredentialQueryResultItem
+	Answer []CredentialsQueryResultItem
 }
 
 // Answered reports whether the server answered and the answer was decoded:

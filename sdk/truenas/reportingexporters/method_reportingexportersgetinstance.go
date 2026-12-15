@@ -15,14 +15,14 @@ import (
 //
 // It changes nothing on the server.
 func (c Client) GetInstance(ctx context.Context, id int, options truenas.ReportingExportersGetInstanceOptions) (result truenas.ReportingExportersGetInstanceResponse, err error) {
-	result.ReportingExporterQueryResultItem = &truenas.ReportingExporterQueryResultItem{}
+	result.ReportingExportsQueryResultItem = &truenas.ReportingExportsQueryResultItem{}
 	params := client.CallParams(1, id, options)
-	var answer truenas.ReportingExporterQueryResultItem
+	var answer truenas.ReportingExportsQueryResultItem
 	if err := c.Caller.Call(ctx, "reporting.exporters.get_instance", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.ReportingExporterQueryResultItem = result.Answer
+	result.ReportingExportsQueryResultItem = result.Answer
 
 	return result, nil
 }

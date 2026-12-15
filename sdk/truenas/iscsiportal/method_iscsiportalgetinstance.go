@@ -15,14 +15,14 @@ import (
 //
 // It changes nothing on the server.
 func (c Client) GetInstance(ctx context.Context, id int, options truenas.IscsiPortalGetInstanceOptions) (result truenas.IscsiPortalGetInstanceResponse, err error) {
-	result.IscsiPortalQueryResultItem = &truenas.IscsiPortalQueryResultItem{}
+	result.ISCSIPortalQueryResultItem = &truenas.ISCSIPortalQueryResultItem{}
 	params := client.CallParams(1, id, options)
-	var answer truenas.IscsiPortalQueryResultItem
+	var answer truenas.ISCSIPortalQueryResultItem
 	if err := c.Caller.Call(ctx, "iscsi.portal.get_instance", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.IscsiPortalQueryResultItem = result.Answer
+	result.ISCSIPortalQueryResultItem = result.Answer
 
 	return result, nil
 }

@@ -6,6 +6,9 @@ package truenas
 //
 // Additional options for the authentication process.
 type LoginOptions struct {
+	// Whether to include a reauthentication token in the authentication response. The `ttl` for the generated token depends on the TrueNAS webui setting for preferences->lifetime, with a default value of 600 seconds.
+	ReconnectToken *bool `json:"reconnect_token,omitempty"`
+
 	// Whether to include detailed user information in the authentication response.
 	UserInfo *bool `json:"user_info,omitempty"`
 }

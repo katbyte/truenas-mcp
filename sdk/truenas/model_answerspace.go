@@ -4,7 +4,7 @@ package truenas
 
 // AnswerSpace is the "AnswerSpace" schema.
 //
-// ZFS dataset properties relating space used and available for the dataset where the audit databases are     written.
+// ZFS dataset properties relating space used and available for the dataset where the audit databases are written.
 type AnswerSpace struct {
 	// Available space remaining for the audit dataset in bytes.
 	Available int `json:"available,omitempty"`

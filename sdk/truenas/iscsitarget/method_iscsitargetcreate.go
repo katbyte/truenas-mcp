@@ -13,14 +13,14 @@ import (
 //
 // iscsiTargetCreate: iSCSI target configuration data for creation.
 func (c Client) Create(ctx context.Context, iscsiTargetCreate truenas.IscsiTargetCreate) (result truenas.IscsiTargetCreateResponse, err error) {
-	result.IscsiTargetQueryResultItem = &truenas.IscsiTargetQueryResultItem{}
+	result.IscsiTargetCreateAnswer = &truenas.IscsiTargetCreateAnswer{}
 	params := client.CallParams(1, iscsiTargetCreate)
-	var answer truenas.IscsiTargetQueryResultItem
+	var answer truenas.IscsiTargetCreateAnswer
 	if err := c.Caller.Call(ctx, "iscsi.target.create", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.IscsiTargetQueryResultItem = result.Answer
+	result.IscsiTargetCreateAnswer = result.Answer
 
 	return result, nil
 }

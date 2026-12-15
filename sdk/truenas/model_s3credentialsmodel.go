@@ -12,14 +12,23 @@ type S3CredentialsModel struct {
 	// S3-compatible endpoint URL or empty string for AWS S3.
 	Endpoint string `json:"endpoint,omitempty"`
 
+	// If true use path style access if false use virtual hosted style.
+	ForcePathStyle *bool `json:"force_path_style,omitempty"`
+
 	// Maximum number of parts for multipart uploads.
 	MaxUploadParts client.Secret[int] `json:"max_upload_parts,omitzero"`
+
+	// S3 provider. See `cloudsync.credentials.s3_provider_choices` for possible values.
+	Provider string `json:"provider,omitempty"`
 
 	// S3 region or empty string for default.
 	Region string `json:"region,omitempty"`
 
 	// S3 secret access key for authentication.
 	SecretAccessKey string `json:"secret_access_key,omitempty"`
+
+	// Set this to `false` if your S3 server is behind a proxy that modified HTTP headers and you are experiencing `SignatureDoesNotMatch` error.
+	SignAcceptEncoding *bool `json:"sign_accept_encoding,omitempty"`
 
 	// Whether to use AWS Signature Version 2.
 	SignaturesV2 client.Secret[bool] `json:"signatures_v2,omitzero"`

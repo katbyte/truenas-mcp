@@ -19,7 +19,10 @@ type CloudSyncQueryResultItem struct {
 	CreateEmptySrcDirs bool `json:"create_empty_src_dirs"`
 
 	// Cloud credentials to use for each backup.
-	Credentials *CloudCredentialQueryResultItem `json:"credentials,omitempty"`
+	Credentials *CredentialsQueryResultItem `json:"credentials,omitempty"`
+
+	// The ZFS dataset containing this path (e.g., 'tank/backup'). This is a read-only field automatically resolved from "path". May be `null` if dataset is unavailable.
+	Dataset string `json:"dataset,omitempty"`
 
 	// The name of the task to display in the UI.
 	Description string `json:"description,omitempty"`
@@ -71,6 +74,9 @@ type CloudSyncQueryResultItem struct {
 
 	// A Bash script to run immediately before every backup.
 	PreScript string `json:"pre_script,omitempty"`
+
+	// The path relative to the dataset mountpoint (e.g., 'subdir/data'). This is a read-only field automatically resolved from "path". May be `null` if dataset is unavailable.
+	RelativePath string `json:"relative_path,omitempty"`
 
 	// Cron schedule dictating when the task should run.
 	Schedule *Schedule `json:"schedule,omitempty"`

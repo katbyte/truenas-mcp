@@ -8,7 +8,7 @@ import "github.com/katbyte/pandorest/client"
 // Kind is the "purpose" the record names itself by, and each As method hands the record over as that member, or an
 // error for a record of another kind. One is built from a member with client.UnionOf.
 //
-// Additional configuration related to the configured SMB share purpose. If null, then the default     options related to the share purpose will be applied.
+// Additional configuration related to the configured SMB share purpose. If null, then the default options related to the share purpose will be applied.
 type SharingSmbCreateDataOptions struct {
 	client.Union
 }

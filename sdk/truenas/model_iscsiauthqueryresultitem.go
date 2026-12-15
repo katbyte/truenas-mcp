@@ -3,10 +3,8 @@
 package truenas
 
 // IscsiAuthQueryResultItem is the "IscsiAuthQueryResultItem" schema.
-//
-// The created iSCSI authentication credential.
 type IscsiAuthQueryResultItem struct {
-	// Authentication method for target discovery. If "CHAP_MUTUAL" is selected for target discovery, it is only     permitted for a single entry systemwide.
+	// Authentication method for target discovery. If "CHAP_MUTUAL" is selected for target discovery, it is only permitted for a single entry systemwide.
 	DiscoveryAuth IscsiAuthQueryResultItemDiscoveryAuth `json:"discovery_auth,omitempty"`
 
 	// Unique identifier for the iSCSI authentication credential.

@@ -17,14 +17,14 @@ import (
 //
 // It changes nothing on the server.
 func (c Client) QueryOne(ctx context.Context, filters []any, options truenas.PoolSnapshottaskQueryOptions) (result truenas.PoolSnapshottaskQueryOneResponse, err error) {
-	result.PoolSnapshotTaskQueryResultItem = &truenas.PoolSnapshotTaskQueryResultItem{}
+	result.PeriodicSnapshotTaskQueryResultItem = &truenas.PeriodicSnapshotTaskQueryResultItem{}
 	params := client.CallParams(2, filters, client.Flagged{Record: options, Flag: "get"})
-	var answer truenas.PoolSnapshotTaskQueryResultItem
+	var answer truenas.PeriodicSnapshotTaskQueryResultItem
 	if err := c.Caller.Call(ctx, "pool.snapshottask.query", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.PoolSnapshotTaskQueryResultItem = result.Answer
+	result.PeriodicSnapshotTaskQueryResultItem = result.Answer
 
 	return result, nil
 }

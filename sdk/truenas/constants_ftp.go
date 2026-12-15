@@ -6,7 +6,7 @@ import "slices"
 
 // FtpTlsPolicy is the "FtpTlsPolicy" enum.
 //
-// TLS policy for connections. Values include: `"on"` (required), `"off"` (disabled), `"data"` (data only),     `"auth"` (authentication only), `"ctrl"` (control only), or combinations with `+` and `!` modifiers.
+// TLS policy for connections. Values include: `"on"` (required), `"off"` (disabled), `"data"` (data only), `"auth"` (authentication only), `"ctrl"` (control only), or combinations with `+` and `!` modifiers.
 type FtpTlsPolicy string
 
 // Values of FtpTlsPolicy.

@@ -15,14 +15,14 @@ import (
 //
 // iscsiPortalUpdate: Updated iSCSI portal configuration data.
 func (c Client) Update(ctx context.Context, id int, iscsiPortalUpdate truenas.IscsiPortalUpdate) (result truenas.IscsiPortalUpdateResponse, err error) {
-	result.IscsiPortalQueryResultItem = &truenas.IscsiPortalQueryResultItem{}
+	result.ISCSIPortalQueryResultItem = &truenas.ISCSIPortalQueryResultItem{}
 	params := client.CallParams(2, id, iscsiPortalUpdate)
-	var answer truenas.IscsiPortalQueryResultItem
+	var answer truenas.ISCSIPortalQueryResultItem
 	if err := c.Caller.Call(ctx, "iscsi.portal.update", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.IscsiPortalQueryResultItem = result.Answer
+	result.ISCSIPortalQueryResultItem = result.Answer
 
 	return result, nil
 }

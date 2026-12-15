@@ -15,14 +15,14 @@ import (
 //
 // It changes nothing on the server.
 func (c Client) GetInstance(ctx context.Context, id int, options truenas.SharingSmbGetInstanceOptions) (result truenas.SharingSmbGetInstanceResponse, err error) {
-	result.SmbShareQueryResultItem = &truenas.SmbShareQueryResultItem{}
+	result.SharingSMBQueryResultItem = &truenas.SharingSMBQueryResultItem{}
 	params := client.CallParams(1, id, options)
-	var answer truenas.SmbShareQueryResultItem
+	var answer truenas.SharingSMBQueryResultItem
 	if err := c.Caller.Call(ctx, "sharing.smb.get_instance", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.SmbShareQueryResultItem = result.Answer
+	result.SharingSMBQueryResultItem = result.Answer
 
 	return result, nil
 }

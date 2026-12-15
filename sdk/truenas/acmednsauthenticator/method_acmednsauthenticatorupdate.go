@@ -15,14 +15,14 @@ import (
 //
 // dnsAuthenticatorUpdate: Updated DNS authenticator configuration data.
 func (c Client) Update(ctx context.Context, id int, dnsAuthenticatorUpdate truenas.DnsAuthenticatorUpdate) (result truenas.AcmeDnsAuthenticatorUpdateResponse, err error) {
-	result.ACMEDNSAuthenticatorQueryResultItem = &truenas.ACMEDNSAuthenticatorQueryResultItem{}
+	result.DNSAuthenticatorQueryResultItem = &truenas.DNSAuthenticatorQueryResultItem{}
 	params := client.CallParams(2, id, dnsAuthenticatorUpdate)
-	var answer truenas.ACMEDNSAuthenticatorQueryResultItem
+	var answer truenas.DNSAuthenticatorQueryResultItem
 	if err := c.Caller.Call(ctx, "acme.dns.authenticator.update", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.ACMEDNSAuthenticatorQueryResultItem = result.Answer
+	result.DNSAuthenticatorQueryResultItem = result.Answer
 
 	return result, nil
 }

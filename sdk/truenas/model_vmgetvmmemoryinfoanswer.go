@@ -6,7 +6,7 @@ package truenas
 //
 // VMGetVmMemoryInfoResult return fields.
 type VmGetVmMemoryInfoAnswer struct {
-	// VM memory in bytes to consider when making calculations for available/required memory. If VM ballooning is     specified for the VM, the minimum VM memory specified by user will be taken into account otherwise total VM     memory requested will be taken into account.
+	// VM memory in bytes to consider when making calculations for available/required memory. If VM ballooning is specified for the VM, the minimum VM memory specified by user will be taken into account otherwise total VM memory requested will be taken into account.
 	ActualVmRequestedMemory int `json:"actual_vm_requested_memory,omitempty"`
 
 	// Size of max ARC in bytes after shrinking

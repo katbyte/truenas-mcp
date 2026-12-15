@@ -7,8 +7,6 @@ type SMBShareAclEntryWhoId struct {
 	// Unix user ID (UID) or group ID (GID) depending on the `id_type` field.
 	Id int `json:"id,omitempty"`
 
-	// The type of Unix ID.
-	// If the type is `USER`, the `xid` value refers to a Unix UID.
-	// If the type is `GROUP`, the `xid` value refers to a Unix GID.
+	// The type of Unix ID. If the type is `USER`, the `xid` value refers to a Unix UID. If the type is `GROUP`, the `xid` value refers to a Unix GID.
 	IdType SMBShareAclEntryWhoIdIdType `json:"id_type,omitempty"`
 }

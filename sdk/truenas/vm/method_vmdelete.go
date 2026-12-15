@@ -16,11 +16,7 @@ import (
 // options: Options controlling the VM deletion process.
 func (c Client) Delete(ctx context.Context, id int, options truenas.VmDeleteOptions) (result truenas.VmDeleteResponse, err error) {
 	params := client.CallParams(1, id, options)
-	var answer bool
-	if err := c.Caller.Call(ctx, "vm.delete", params, &answer); err != nil {
-		return result, err
-	}
-	result.Answer = &answer
+	err = c.Caller.Call(ctx, "vm.delete", params, nil)
 
-	return result, nil
+	return result, err
 }

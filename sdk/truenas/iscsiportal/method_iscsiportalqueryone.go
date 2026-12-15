@@ -17,14 +17,14 @@ import (
 //
 // It changes nothing on the server.
 func (c Client) QueryOne(ctx context.Context, filters []any, options truenas.IscsiPortalQueryOptions) (result truenas.IscsiPortalQueryOneResponse, err error) {
-	result.IscsiPortalQueryResultItem = &truenas.IscsiPortalQueryResultItem{}
+	result.ISCSIPortalQueryResultItem = &truenas.ISCSIPortalQueryResultItem{}
 	params := client.CallParams(2, filters, client.Flagged{Record: options, Flag: "get"})
-	var answer truenas.IscsiPortalQueryResultItem
+	var answer truenas.ISCSIPortalQueryResultItem
 	if err := c.Caller.Call(ctx, "iscsi.portal.query", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.IscsiPortalQueryResultItem = result.Answer
+	result.ISCSIPortalQueryResultItem = result.Answer
 
 	return result, nil
 }

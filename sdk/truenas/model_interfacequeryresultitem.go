@@ -19,6 +19,15 @@ type InterfaceQueryResultItem struct {
 	// Whether this is a fake/simulated interface for testing purposes.
 	Fake bool `json:"fake"`
 
+	// Forward Error Correction (FEC) mode. Only valid for physical interfaces.
+	//
+	// * "AUTO": Selects the best FEC mode based on cable/port capabilities
+	// * "RS": RS-FEC (Reed-Solomon), often used for 25GbE/100GbE+ NICs
+	// * "BASER": BaseR-FEC (FireCode)
+	// * "OFF": Disables FEC
+	// * "LLRS": Low Latency Reed-Solomon FEC, used for 25GBASE-KR/CR
+	FecMode InterfaceQueryResultItemFecMode `json:"fec_mode,omitempty"`
+
 	// Unique identifier for the network interface.
 	Id string `json:"id,omitempty"`
 

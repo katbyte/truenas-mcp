@@ -154,9 +154,9 @@ func TestOneOfEachKindOfThingANASKeepsIsMadeChangedAndRemoved(t *testing.T) {
 	}
 }
 
-// Three pages will not take the change this test makes of the others, each for a reason of its own, and the test holds each refusal: a UPS
-// cannot be described until it has a driver and a port, how updates are looked for cannot be changed without naming a kind of update the
-// NAS offers, and rules for passwords are for a NAS with a licence.
+// Two pages will not take the change this test makes of the others, each for a reason of its own, and the test holds each refusal: a UPS
+// cannot be described until it has a driver and a port, and rules for passwords are for a NAS with a licence. A NAS before 27 refused a
+// third, how updates are looked for, without a kind of update being named.
 //
 //nolint:paralleltest // the tests share one NAS, which scrubs a pool one job at a time
 func TestThePagesThatWillNotTakeAChangeSayWhy(t *testing.T) {
@@ -168,7 +168,6 @@ func TestThePagesThatWillNotTakeAChangeSayWhy(t *testing.T) {
 		refused string
 	}{
 		{"ups", map[string]any{"description": "changed by the tests"}, "driver: This field is required"},
-		{"update", map[string]any{"autocheck": false}, "Invalid profile"},
 		{"system.security", map[string]any{"min_password_length": 12}, "licensed iX enterprise systems"},
 	} {
 		t.Run(page.name, func(t *testing.T) {
@@ -209,6 +208,7 @@ func TestOneSettingOnEachPageIsChangedReadBackAndPutBack(t *testing.T) {
 		{name: "reporting", setting: "tier1_days", to: 400},
 		{name: "auth.twofactor", setting: "window", to: 2},
 		{name: "audit", setting: "retention", to: 14},
+		{name: "update", setting: "autocheck", to: false},
 	} {
 		t.Run(page.name, func(t *testing.T) {
 			ctx := within(t, 4*time.Minute)

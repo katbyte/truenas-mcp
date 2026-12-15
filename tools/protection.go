@@ -226,7 +226,7 @@ type snapshotTaskRow struct {
 }
 
 // snapshotTaskRowOf is a snapshot task as a list answers it.
-func snapshotTaskRowOf(t *truenas.PoolSnapshotTaskQueryResultItem) snapshotTaskRow {
+func snapshotTaskRowOf(t *truenas.PeriodicSnapshotTaskQueryResultItem) snapshotTaskRow {
 	row := snapshotTaskRow{ID: t.Id, Dataset: t.Dataset, Recursive: t.Recursive, NamingSchema: t.NamingSchema, KeepFor: fmt.Sprintf("%d %s", t.LifetimeValue, t.LifetimeUnit), Enabled: t.Enabled, State: standingOf(t.State)}
 	if s := t.Schedule; s != nil {
 		row.Schedule = cron(s.Minute, s.Hour, s.Dom, s.Month, s.Dow)

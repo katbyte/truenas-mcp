@@ -9,9 +9,9 @@ type ExtendedKeyUsage struct {
 	// Whether the Extended Key Usage X.509 extension is present in the certificate.
 	Enabled *bool `json:"enabled,omitempty"`
 
-	// Whether the Extended Key Usage extension is marked as critical. If `true`, applications that do not understand     this extension must reject the certificate.
+	// Whether the Extended Key Usage extension is marked as critical. If `true`, applications that do not understand this extension must reject the certificate.
 	ExtensionCritical *bool `json:"extension_critical,omitempty"`
 
-	// Array of Extended Key Usage (EKU) purposes that define what the certificate may be used for     (e.g., 'SERVER_AUTH', 'CLIENT_AUTH', 'CODE_SIGNING').
+	// Array of Extended Key Usage (EKU) purposes that define what the certificate may be used for (e.g., 'SERVER_AUTH', 'CLIENT_AUTH', 'CODE_SIGNING').
 	Usages []ExtendedKeyUsageUsages `json:"usages,omitzero"`
 }

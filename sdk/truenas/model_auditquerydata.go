@@ -9,10 +9,10 @@ type AuditQueryData struct {
 	// Array of filters to apply to the audit query results.
 	QueryFilters []any `json:"query-filters,omitzero"`
 
-	// If the query-option `force_sql_filters` is true, then the query will be converted into a more efficient form     for better performance. This will not be possible if filters use keys within `svc_data` and `event_data`.
+	// If the query-option `force_sql_filters` is true, then the query will be converted into a more efficient form for better performance. This will not be possible if filters use keys within `svc_data` and `event_data`.
 	QueryOptions *QueryOptions `json:"query-options,omitempty"`
 
-	// HA systems may direct the query to the 'remote' controller by including 'remote_controller=True'. The default     is the 'current' controller.
+	// HA systems may direct the query to the 'remote' controller by including 'remote_controller=True'. The default is the 'current' controller.
 	RemoteController *bool `json:"remote_controller,omitempty"`
 
 	// Array of services to include in the audit query.

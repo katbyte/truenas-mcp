@@ -6,7 +6,7 @@ package truenas
 //
 // Updated audit configuration settings.
 type AuditUpdateData struct {
-	// Size in GiB of the maximum amount of space that may be consumed by the dataset where the audit dabases are     stored.
+	// Size in GiB of the maximum amount of space that may be consumed by the dataset where the audit dabases are stored.
 	Quota int `json:"quota,omitempty"`
 
 	// Percentage used of dataset quota at which to generate a critical alert.
@@ -15,7 +15,7 @@ type AuditUpdateData struct {
 	// Percentage used of dataset quota at which to generate a warning alert.
 	QuotaFillWarning int `json:"quota_fill_warning,omitempty"`
 
-	// Size in GiB of refreservation to set on ZFS dataset where the audit databases are stored. The refreservation     specifies the minimum amount of space guaranteed to the dataset, and counts against the space available for other     datasets in the zpool where the audit dataset is located.
+	// Size in GiB of refreservation to set on ZFS dataset where the audit databases are stored. The refreservation specifies the minimum amount of space guaranteed to the dataset, and counts against the space available for other datasets in the zpool where the audit dataset is located.
 	Reservation int `json:"reservation,omitempty"`
 
 	// Number of days to retain local audit messages.

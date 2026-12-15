@@ -49,8 +49,9 @@ const (
 const readRole = "READONLY_ADMIN"
 
 // notReads are the methods the read role may call that change something all the same: a user who may only read may still make, change and
-// remove keys of their own, and send a ticket to TrueNAS's support. The role says who may call a method, not that it only reads.
-var notReads = []string{"api_key.create", "api_key.update", "api_key.delete", "support.new_ticket", "support.attach_ticket"}
+// remove keys of their own, and send a ticket to TrueNAS's support. From TrueNAS 27 anyone may also give up their own right to change anything
+// until they log in again. The role says who may call a method, not that it only reads.
+var notReads = []string{"api_key.create", "api_key.update", "api_key.delete", "support.new_ticket", "support.attach_ticket", "privilege.become_readonly"}
 
 // Load reads the description of the release named, as api-defs keeps it, from the directory given.
 func Load(dir, release string) (map[string]Method, error) {
@@ -457,10 +458,11 @@ func cut(text string) string {
 }
 
 // known are the words of a shape the checking acts on, and unheld those it knows of and holds no answer to: they say how a value is written or
-// what it is for, not what it may be, or bound a length or a size that only an argument is held to.
+// what it is for, not what it may be, or bound a length or a size that only an argument is held to. propertyNames is the last kind: all a
+// TrueNAS 27 says with it is how long a name may be.
 var (
 	known  = []string{"type", "anyOf", "oneOf", "properties", "patternProperties", "required", "items", "enum", "const", "additionalProperties"}
-	unheld = []string{"title", "description", "default", "examples", "format", "discriminator", "prefixItems", "minLength", "maxLength", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minItems", "maxItems", "uniqueItems", "pattern", "writeOnly", "readOnly", "deprecated", "_name_", "_required_", "_attrs_order_"}
+	unheld = []string{"title", "description", "default", "examples", "format", "discriminator", "prefixItems", "minLength", "maxLength", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minItems", "maxItems", "uniqueItems", "pattern", "propertyNames", "writeOnly", "readOnly", "deprecated", "_name_", "_required_", "_attrs_order_"}
 )
 
 // Unknown says which words of a shape the checking does not know, each with where it is: a description that starts to use one is making a claim

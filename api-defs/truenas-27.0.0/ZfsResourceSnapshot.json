@@ -1,0 +1,1328 @@
+{
+  "Name": "ZfsResourceSnapshot",
+  "Tag": "zfs.resource.snapshot",
+  "Operations": [
+    {
+      "Name": "ZfsResourceSnapshotClone",
+      "OperationId": "zfs.resource.snapshot.clone",
+      "Method": "CALL",
+      "Path": "zfs.resource.snapshot.clone",
+      "Description": "Clone a ZFS snapshot to create a new dataset.\n\nArgs:\n    data: Clone parameters containing:\n        - snapshot: Source snapshot path to clone (e.g., 'pool/dataset@snapshot').\n        - dataset: Destination dataset path for the clone (e.g., 'pool/clone').\n        - properties: Optional ZFS properties to set on the cloned dataset.\n\nReturns:\n    None on success.\n\nRaises:\n    ValidationError: If snapshot not found, destination already exists, or source is not a snapshot.\n\nExamples:\n    # Clone a snapshot to a new dataset\n    clone({\"snapshot\": \"tank/data@backup\", \"dataset\": \"tank/data_clone\"})\n\n    # Clone with properties\n    clone({\n        \"snapshot\": \"tank/data@backup\",\n        \"dataset\": \"tank/data_clone\",\n        \"properties\": {\"compression\": \"lz4\", \"quota\": \"10G\"}\n    })",
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.resource.snapshot.clone",
+        "Roles": [
+          "REPLICATION_ADMIN",
+          "SNAPSHOT_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsResourceSnapshotCloneData"
+          },
+          "Required": true,
+          "Description": "Clone parameters for cloning ZFS snapshots."
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotCount",
+      "OperationId": "zfs.resource.snapshot.count",
+      "Method": "CALL",
+      "Path": "zfs.resource.snapshot.count",
+      "Description": "Count ZFS snapshots per dataset.\n\nThis method provides a fast way to count snapshots without retrieving\nfull snapshot information. Useful for UI displays and quota checks.\n\nArgs:\n    data: Count parameters containing:\n        - paths: List of dataset paths to count snapshots for. If empty,\n                 counts snapshots for root filesystems only.\n        - recursive: Include snapshots from child datasets in counts.\n\nReturns:\n    Dict mapping dataset names to their snapshot counts.\n\nExamples:\n    # Count snapshots for root filesystems only\n    count({})\n\n    # Count all snapshots recursively\n    count({\"recursive\": True})\n\n    # Count snapshots for a specific dataset\n    count({\"paths\": [\"tank/data\"]})\n\n    # Count snapshots for a dataset and all children\n    count({\"paths\": [\"tank\"], \"recursive\": True})",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Dictionary",
+          "NestedItem": {
+            "Type": "Integer"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.resource.snapshot.count",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "REPLICATION_ADMIN",
+          "SHARING_ADMIN",
+          "SNAPSHOT_READ",
+          "SNAPSHOT_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsResourceSnapshotCountData"
+          },
+          "Description": "Count parameters for counting ZFS snapshots."
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotCreate",
+      "OperationId": "zfs.resource.snapshot.create",
+      "Method": "CALL",
+      "Path": "zfs.resource.snapshot.create",
+      "Description": "Create a ZFS snapshot.\n\nArgs:\n    data: Create parameters containing:\n        - dataset: Dataset path to snapshot (e.g., 'pool/dataset').\n        - name: Snapshot name (the part after @).\n        - recursive: Create snapshots recursively for child datasets.\n        - exclude: Datasets to exclude when creating recursive snapshots.\n        - user_properties: User properties to set on the snapshot.\n\nReturns:\n    Snapshot entry for the created snapshot.\n\nRaises:\n    ValidationError: If dataset not found or snapshot already exists.\n\nExamples:\n    # Create a single snapshot\n    create({\"dataset\": \"tank/data\", \"name\": \"backup\"})\n\n    # Create recursive snapshots\n    create({\n        \"dataset\": \"tank\",\n        \"name\": \"backup\",\n        \"recursive\": True\n    })\n\n    # Create with user properties\n    create({\n        \"dataset\": \"tank/data\",\n        \"name\": \"backup\",\n        \"user_properties\": {\"com.company:backup_type\": \"daily\"}\n    })",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "ZfsResourceSnapshotCreateAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.resource.snapshot.create",
+        "Roles": [
+          "REPLICATION_ADMIN",
+          "SNAPSHOT_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsResourceSnapshotCreateData"
+          },
+          "Required": true,
+          "Description": "Create parameters for creating ZFS snapshots."
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotDestroy",
+      "OperationId": "zfs.resource.snapshot.destroy",
+      "Method": "CALL",
+      "Path": "zfs.resource.snapshot.destroy",
+      "Description": "Destroy ZFS snapshots.\n\nArgs:\n    data: Destroy parameters containing:\n        - path: Snapshot path (e.g., 'pool/dataset@snapshot') or dataset path\n                when all_snapshots=True (e.g., 'pool/dataset').\n        - recursive: Recursively destroy matching snapshots in child datasets.\n        - all_snapshots: If True, path is a dataset and all its snapshots are destroyed.\n        - defer: Defer destruction if snapshot is in use (e.g., has clones).\n\nReturns:\n    None on success.\n\nRaises:\n    ValidationError: If snapshot not found, has clones (without defer), or has holds.\n\nExamples:\n    # Destroy a single snapshot\n    destroy({\"path\": \"tank/data@backup\"})\n\n    # Destroy recursively (all matching child snapshots)\n    destroy({\"path\": \"tank@backup\", \"recursive\": True})\n\n    # Defer destruction if in use\n    destroy({\"path\": \"tank/data@snap\", \"defer\": True})\n\n    # Destroy all snapshots for a dataset\n    destroy({\"path\": \"tank/data\", \"all_snapshots\": True})\n\n    # Destroy all snapshots for a dataset and its children\n    destroy({\"path\": \"tank\", \"all_snapshots\": True, \"recursive\": True})",
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.resource.snapshot.destroy",
+        "Roles": [
+          "SNAPSHOT_DELETE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsResourceSnapshotDestroyData"
+          },
+          "Required": true,
+          "Description": "Destroy parameters for removing ZFS snapshots."
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotHold",
+      "OperationId": "zfs.resource.snapshot.hold",
+      "Method": "CALL",
+      "Path": "zfs.resource.snapshot.hold",
+      "Description": "Create a hold on a ZFS snapshot.\n\nA hold prevents a snapshot from being destroyed. Multiple holds\ncan be placed on a snapshot with different tags.\n\nArgs:\n    data: Hold parameters containing:\n        - path: Snapshot path to hold (e.g., 'pool/dataset@snapshot').\n        - tag: Hold tag name (default: 'truenas').\n        - recursive: Apply hold to matching snapshots in child datasets.\n\nReturns:\n    None on success.\n\nRaises:\n    ValidationError: If snapshot not found or hold creation fails.\n\nExamples:\n    # Hold a single snapshot\n    hold({\"path\": \"tank/data@backup\"})\n\n    # Hold with custom tag\n    hold({\"path\": \"tank/data@backup\", \"tag\": \"replication\"})\n\n    # Hold recursively\n    hold({\"path\": \"tank@backup\", \"recursive\": True})",
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.resource.snapshot.hold",
+        "Roles": [
+          "REPLICATION_ADMIN",
+          "SNAPSHOT_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsResourceSnapshotHoldData"
+          },
+          "Required": true,
+          "Description": "Hold parameters for holding ZFS snapshots."
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotHolds",
+      "OperationId": "zfs.resource.snapshot.holds",
+      "Method": "CALL",
+      "Path": "zfs.resource.snapshot.holds",
+      "Description": "Get holds on a ZFS snapshot.\n\nArgs:\n    data: Query parameters containing:\n        - path: Snapshot path to query (e.g., 'pool/dataset@snapshot').\n\nReturns:\n    List of hold tag names on the snapshot.\n\nExamples:\n    holds({\"path\": \"tank/data@backup\"})\n    # Returns: [\"truenas\", \"replication\"]",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "String"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.resource.snapshot.holds",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "REPLICATION_ADMIN",
+          "SHARING_ADMIN",
+          "SNAPSHOT_READ",
+          "SNAPSHOT_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsResourceSnapshotHoldsData"
+          },
+          "Required": true,
+          "Description": "Query parameters for getting holds on a ZFS snapshot."
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotQuery",
+      "OperationId": "zfs.resource.snapshot.query",
+      "Method": "CALL",
+      "Path": "zfs.resource.snapshot.query",
+      "Description": "This method provides an interface for retrieving information about ZFS snapshots,\nincluding their properties and user properties.\n\nArgs:\n    data: Query parameters containing:\n        - paths: List of dataset or snapshot paths to query. If empty, queries all.\n        - properties: List of ZFS properties to retrieve. Empty list = defaults, None = none.\n        - get_user_properties: Whether to include user-defined properties.\n        - get_source: Whether to include property source information.\n        - recursive: Include snapshots from child datasets.\n        - min_txg: Minimum transaction group filter (0 = no minimum).\n        - max_txg: Maximum transaction group filter (0 = no maximum).\n\nReturns:\n    List of snapshot entries with requested properties.\n\nExamples:\n    # Query all snapshots\n    query({})\n\n    # Query snapshots for a specific dataset\n    query({\"paths\": [\"tank/data\"]})\n\n    # Query a specific snapshot\n    query({\"paths\": [\"tank/data@backup\"]})\n\n    # Query with recursion and specific properties\n    query({\n        \"paths\": [\"tank\"],\n        \"recursive\": True,\n        \"properties\": [\"used\", \"referenced\", \"creation\"]\n    })",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "ZFSResourceSnapshotEntry"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.resource.snapshot.query",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "REPLICATION_ADMIN",
+          "SHARING_ADMIN",
+          "SNAPSHOT_READ",
+          "SNAPSHOT_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsResourceSnapshotQueryData"
+          },
+          "Description": "Query parameters for retrieving ZFS snapshot information."
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotRelease",
+      "OperationId": "zfs.resource.snapshot.release",
+      "Method": "CALL",
+      "Path": "zfs.resource.snapshot.release",
+      "Description": "Release hold(s) from a ZFS snapshot.\n\nArgs:\n    data: Release parameters containing:\n        - path: Snapshot path to release holds from (e.g., 'pool/dataset@snapshot').\n        - tag: Specific hold tag to release. If None, releases all holds.\n        - recursive: Release holds from matching snapshots in child datasets.\n\nReturns:\n    None on success.\n\nRaises:\n    ValidationError: If snapshot not found or release fails.\n\nExamples:\n    # Release a specific hold\n    release({\"path\": \"tank/data@backup\", \"tag\": \"replication\"})\n\n    # Release all holds from a snapshot\n    release({\"path\": \"tank/data@backup\"})\n\n    # Release holds recursively\n    release({\"path\": \"tank@backup\", \"tag\": \"backup\", \"recursive\": True})",
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.resource.snapshot.release",
+        "Roles": [
+          "REPLICATION_ADMIN",
+          "SNAPSHOT_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsResourceSnapshotReleaseData"
+          },
+          "Required": true,
+          "Description": "Release parameters for releasing holds on ZFS snapshots."
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotRename",
+      "OperationId": "zfs.resource.snapshot.rename",
+      "Method": "CALL",
+      "Path": "zfs.resource.snapshot.rename",
+      "Description": "Rename a ZFS snapshot.\n\nArgs:\n    data: Rename parameters containing:\n        - current_name: Current snapshot path (e.g., 'pool/dataset@old_name').\n        - new_name: New snapshot path (e.g., 'pool/dataset@new_name').\n        - recursive: Recursively rename matching snapshots in child datasets.\n\nReturns:\n    None on success.\n\nRaises:\n    ValidationError: If snapshot not found, new name already exists, or invalid paths.\n\nExamples:\n    # Rename a single snapshot\n    rename({\"current_name\": \"tank/data@old\", \"new_name\": \"tank/data@new\"})\n\n    # Rename recursively (all matching child snapshots)\n    rename({\n        \"current_name\": \"tank@old\",\n        \"new_name\": \"tank@new\",\n        \"recursive\": True\n    })",
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.resource.snapshot.rename",
+        "Roles": [
+          "REPLICATION_ADMIN",
+          "SNAPSHOT_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsResourceSnapshotRenameData"
+          },
+          "Required": true,
+          "Description": "Rename parameters for renaming ZFS snapshots."
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotRollback",
+      "OperationId": "zfs.resource.snapshot.rollback",
+      "Method": "CALL",
+      "Path": "zfs.resource.snapshot.rollback",
+      "Description": "Rollback a ZFS dataset to a snapshot.\n\nWARNING: This is a destructive change. All data written since the\ntarget snapshot was taken will be discarded.\n\nArgs:\n    data: Rollback parameters containing:\n        - path: Snapshot path to rollback to (e.g., 'pool/dataset@snapshot').\n        - recursive: Destroy any snapshots more recent than the one specified.\n        - recursive_clones: Like recursive, but also destroy any clones.\n        - force: Force unmount of any clones.\n        - recursive_rollback: Do a complete recursive rollback of each child snapshot.\n\nReturns:\n    None on success.\n\nRaises:\n    ValidationError: If `path` is not a snapshot path, the snapshot (or a child's snapshot)\n        does not exist, snapshots more recent than `path` exist and neither `recursive` nor\n        `recursive_clones` was passed, or `path` is protected.\n    CallError: If a snapshot that has to be destroyed first has holds, or has clones and\n        `recursive_clones` was not passed (errno EBUSY), or if a destroy or the rollback\n        itself failed, with the errno the kernel reported.\n\nExamples:\n    # Basic rollback\n    rollback({\"path\": \"tank/data@backup\"})\n\n    # Rollback destroying more recent snapshots\n    rollback({\"path\": \"tank/data@backup\", \"recursive\": True})\n\n    # Rollback all child datasets\n    rollback({\"path\": \"tank@backup\", \"recursive_rollback\": True})",
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.resource.snapshot.rollback",
+        "Roles": [
+          "REPLICATION_ADMIN",
+          "SNAPSHOT_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsResourceSnapshotRollbackData"
+          },
+          "Required": true,
+          "Description": "Rollback parameters for rolling back to ZFS snapshots."
+        }
+      ]
+    }
+  ],
+  "Models": [
+    {
+      "Name": "ZFSResourceSnapshotEntry",
+      "SchemaName": "ZFSResourceSnapshotEntry",
+      "Fields": [
+        {
+          "Name": "Createtxg",
+          "JsonName": "createtxg",
+          "Description": "The TXG in which the snapshot was created.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "The zfs resource for the given snapshot.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Guid",
+          "JsonName": "guid",
+          "Description": "A GUID for the snapshot.",
+          "Type": {
+            "Type": "Named",
+            "GoType": "uint64"
+          }
+        },
+        {
+          "Name": "Holds",
+          "JsonName": "holds",
+          "Description": "A list of tags that hold the snapshot.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "The zfs resource for the given snapshot.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Pool",
+          "JsonName": "pool",
+          "Description": "The zpool of the snapshot.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Properties",
+          "JsonName": "properties",
+          "Description": "Requested properties for the snapshot.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZFSResourceSnapshotPropertiesEntry"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "SnapshotName",
+          "JsonName": "snapshot_name",
+          "Description": "The name of the snapshot.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Description": "The type of zfs resource.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZFSResourceSnapshotEntryType"
+          }
+        },
+        {
+          "Name": "UserProperties",
+          "JsonName": "user_properties",
+          "Description": "User-defined properties for snapshots.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "String"
+            }
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "ZFSResourceSnapshotPropertiesEntry",
+      "SchemaName": "ZFSResourceSnapshotPropertiesEntry",
+      "Fields": [
+        {
+          "Name": "Acltype",
+          "JsonName": "acltype",
+          "Description": "Specifies type of ACL to use (off, nfsv4, posix).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Casesensitivity",
+          "JsonName": "casesensitivity",
+          "Description": "Determines filename matching algorithm sensitivity.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Compressratio",
+          "JsonName": "compressratio",
+          "Description": "(READ-ONLY): Property showing achieved compression ratio.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Context",
+          "JsonName": "context",
+          "Description": "SELinux security context for the dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Createtxg",
+          "JsonName": "createtxg",
+          "Description": "(READ-ONLY): Transaction group when dataset was created.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Creation",
+          "JsonName": "creation",
+          "Description": "(READ-ONLY): Timestamp when dataset was created.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Defaultgroupobjquota",
+          "JsonName": "defaultgroupobjquota",
+          "Description": "Default object quota for new groups.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Defaultgroupquota",
+          "JsonName": "defaultgroupquota",
+          "Description": "Default space quota for new groups.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Defaultprojectobjquota",
+          "JsonName": "defaultprojectobjquota",
+          "Description": "Default object quota for new projects.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Defaultprojectquota",
+          "JsonName": "defaultprojectquota",
+          "Description": "Default space quota for new projects.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Defaultuserobjquota",
+          "JsonName": "defaultuserobjquota",
+          "Description": "Default object quota for new users.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Defaultuserquota",
+          "JsonName": "defaultuserquota",
+          "Description": "Default space quota for new users.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Defcontext",
+          "JsonName": "defcontext",
+          "Description": "SELinux default security context for new files.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Devices",
+          "JsonName": "devices",
+          "Description": "Controls whether device files can be opened.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Encryption",
+          "JsonName": "encryption",
+          "Description": "Controls encryption cipher suite for the dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Encryptionroot",
+          "JsonName": "encryptionroot",
+          "Description": "(READ-ONLY): Property showing encryption root dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Exec",
+          "JsonName": "exec",
+          "Description": "Controls whether programs can be executed from filesystem.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Fscontext",
+          "JsonName": "fscontext",
+          "Description": "SELinux filesystem security context.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Guid",
+          "JsonName": "guid",
+          "Description": "(READ-ONLY): Globally unique identifier for the dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Keystatus",
+          "JsonName": "keystatus",
+          "Description": "(READ-ONLY): Encryption key status (available/unavailable).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Logicalreferenced",
+          "JsonName": "logicalreferenced",
+          "Description": "(READ-ONLY): Logical space referenced by dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Mlslabel",
+          "JsonName": "mlslabel",
+          "Description": "Multi-level security label for the dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Nbmand",
+          "JsonName": "nbmand",
+          "Description": "Controls non-blocking mandatory locking behavior.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Normalization",
+          "JsonName": "normalization",
+          "Description": "Unicode normalization property for filenames.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Objsetid",
+          "JsonName": "objsetid",
+          "Description": "(READ-ONLY): Object set identifier for the dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Prefetch",
+          "JsonName": "prefetch",
+          "Description": "Controls prefetch behavior (all, metadata, or none).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Primarycache",
+          "JsonName": "primarycache",
+          "Description": "Controls primary cache usage (all, metadata, or none).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "RedactSnaps",
+          "JsonName": "redact_snaps",
+          "Description": "(READ-ONLY): List of redaction snapshots.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Refcompressratio",
+          "JsonName": "refcompressratio",
+          "Description": "(READ-ONLY): Compression ratio for referenced data.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Referenced",
+          "JsonName": "referenced",
+          "Description": "(READ-ONLY): Space referenced by this dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Rootcontext",
+          "JsonName": "rootcontext",
+          "Description": "SELinux root directory security context.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Secondarycache",
+          "JsonName": "secondarycache",
+          "Description": "Controls secondary cache usage (all, metadata, or none).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Setuid",
+          "JsonName": "setuid",
+          "Description": "Controls setuid/setgid bit respect on executable files.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Description": "(READ-ONLY): Type of ZFS dataset (filesystem, volume, etc).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZFSResourceSnapshotPropertiesEntryType"
+          }
+        },
+        {
+          "Name": "Used",
+          "JsonName": "used",
+          "Description": "(READ-ONLY): Space used by dataset and descendants.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Utf8only",
+          "JsonName": "utf8only",
+          "Description": "Controls whether only UTF-8 filenames are allowed.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Version",
+          "JsonName": "version",
+          "Description": "(READ-ONLY): Filesystem version number.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Volsize",
+          "JsonName": "volsize",
+          "Description": "Logical size of the volume.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Written",
+          "JsonName": "written",
+          "Description": "(READ-ONLY): Space referenced since previous snapshot.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Xattr",
+          "JsonName": "xattr",
+          "Description": "Controls extended attribute behavior (on, off, sa, dir).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZFSResourceSnapshotPropertiesEntryType",
+      "SchemaName": "ZFSResourceSnapshotPropertiesEntryType",
+      "Description": "(READ-ONLY): Type of ZFS dataset (filesystem, volume, etc).",
+      "Fields": [
+        {
+          "Name": "Raw",
+          "JsonName": "raw",
+          "Description": "The raw value of the property.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Description": "The source from where this property received its value.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SourceValue"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Description": "The parsed raw value of the property.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotCloneData",
+      "SchemaName": "ZfsResourceSnapshotCloneData",
+      "Description": "Clone parameters for cloning ZFS snapshots.",
+      "Fields": [
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "Destination dataset path for the clone (e.g., 'pool/clone').",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Properties",
+          "JsonName": "properties",
+          "Description": "ZFS properties to set on the cloned dataset.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Snapshot",
+          "JsonName": "snapshot",
+          "Description": "Source snapshot path to clone (e.g., 'pool/dataset@snapshot').",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotCountData",
+      "SchemaName": "ZfsResourceSnapshotCountData",
+      "Description": "Count parameters for counting ZFS snapshots.",
+      "Fields": [
+        {
+          "Name": "Paths",
+          "JsonName": "paths",
+          "Description": "Dataset paths to count snapshots for. If empty, counts all snapshots.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Recursive",
+          "JsonName": "recursive",
+          "Description": "Include snapshots from child datasets when counting.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotCreateAnswer",
+      "SchemaName": "ZfsResourceSnapshotCreateAnswer",
+      "Fields": [
+        {
+          "Name": "Createtxg",
+          "JsonName": "createtxg",
+          "Description": "The TXG in which the snapshot was created.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "The zfs resource for the given snapshot.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Guid",
+          "JsonName": "guid",
+          "Description": "A GUID for the snapshot.",
+          "Type": {
+            "Type": "Named",
+            "GoType": "uint64"
+          }
+        },
+        {
+          "Name": "Holds",
+          "JsonName": "holds",
+          "Description": "A list of tags that hold the snapshot.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "The zfs resource for the given snapshot.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Pool",
+          "JsonName": "pool",
+          "Description": "The zpool of the snapshot.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Properties",
+          "JsonName": "properties",
+          "Description": "Requested properties for the snapshot.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZFSResourceSnapshotPropertiesEntry"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "SnapshotName",
+          "JsonName": "snapshot_name",
+          "Description": "The name of the snapshot.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Description": "The type of zfs resource.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsResourceSnapshotCreateAnswerType"
+          }
+        },
+        {
+          "Name": "UserProperties",
+          "JsonName": "user_properties",
+          "Description": "User-defined properties for snapshots.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "String"
+            }
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotCreateData",
+      "SchemaName": "ZfsResourceSnapshotCreateData",
+      "Description": "Create parameters for creating ZFS snapshots.",
+      "Fields": [
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "Dataset path to snapshot (e.g., 'pool/dataset').",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Exclude",
+          "JsonName": "exclude",
+          "Description": "Datasets to exclude when creating recursive snapshots.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Snapshot name (the part after @).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Recursive",
+          "JsonName": "recursive",
+          "Description": "Create snapshots recursively for child datasets.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "UserProperties",
+          "JsonName": "user_properties",
+          "Description": "User properties to set on the snapshot. Only user-defined properties are supported (e.g., 'com.company:backup_type'). Regular ZFS properties cannot be set on snapshots at creation time.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotDestroyData",
+      "SchemaName": "ZfsResourceSnapshotDestroyData",
+      "Description": "Destroy parameters for removing ZFS snapshots.",
+      "Fields": [
+        {
+          "Name": "AllSnapshots",
+          "JsonName": "all_snapshots",
+          "Description": "If True, path should be a dataset path and all its snapshots will be destroyed.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Defer",
+          "JsonName": "defer",
+          "Description": "Defer destruction if snapshot is in use (e.g., has clones).",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Description": "Path to destroy. Either a snapshot path (e.g., 'pool/dataset@snapshot') or a dataset path when all_snapshots=True (e.g., 'pool/dataset').",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Recursive",
+          "JsonName": "recursive",
+          "Description": "Recursively destroy matching snapshots in child datasets.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotHoldData",
+      "SchemaName": "ZfsResourceSnapshotHoldData",
+      "Description": "Hold parameters for holding ZFS snapshots.",
+      "Fields": [
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Description": "Snapshot path to hold (e.g., 'pool/dataset@snapshot').",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Recursive",
+          "JsonName": "recursive",
+          "Description": "Apply hold recursively to matching snapshots in child datasets.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Tag",
+          "JsonName": "tag",
+          "Description": "Hold tag name to apply.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotHoldsData",
+      "SchemaName": "ZfsResourceSnapshotHoldsData",
+      "Description": "Query parameters for getting holds on a ZFS snapshot.",
+      "Fields": [
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Description": "Snapshot path to query holds for (e.g., 'pool/dataset@snapshot').",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotQueryData",
+      "SchemaName": "ZfsResourceSnapshotQueryData",
+      "Description": "Query parameters for retrieving ZFS snapshot information.",
+      "Fields": [
+        {
+          "Name": "GetHolds",
+          "JsonName": "get_holds",
+          "Description": "Include holds information (if any) for the snapshot.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "GetSource",
+          "JsonName": "get_source",
+          "Description": "Include source information for each property value.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "GetUserProperties",
+          "JsonName": "get_user_properties",
+          "Description": "Retrieve user-defined properties for snapshots.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "MaxTxg",
+          "JsonName": "max_txg",
+          "Description": "Maximum transaction group for filtering snapshots. 0 means no maximum.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "MinTxg",
+          "JsonName": "min_txg",
+          "Description": "Minimum transaction group for filtering snapshots. 0 means no minimum.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Paths",
+          "JsonName": "paths",
+          "Description": "Dataset paths to count snapshots for. If empty, counts all snapshots.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Properties",
+          "JsonName": "properties",
+          "Description": "List of ZFS properties to retrieve. Empty list returns default properties. None returns no properties.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Recursive",
+          "JsonName": "recursive",
+          "Description": "Include snapshots from child datasets when counting.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotReleaseData",
+      "SchemaName": "ZfsResourceSnapshotReleaseData",
+      "Description": "Release parameters for releasing holds on ZFS snapshots.",
+      "Fields": [
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Description": "Snapshot path to release holds from (e.g., 'pool/dataset@snapshot').",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Recursive",
+          "JsonName": "recursive",
+          "Description": "Release holds recursively from matching snapshots in child datasets.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Tag",
+          "JsonName": "tag",
+          "Description": "Specific tag to release. If None, releases all hold tags.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotRenameData",
+      "SchemaName": "ZfsResourceSnapshotRenameData",
+      "Description": "Rename parameters for renaming ZFS snapshots.",
+      "Fields": [
+        {
+          "Name": "CurrentName",
+          "JsonName": "current_name",
+          "Description": "Current snapshot path (e.g., 'pool/dataset@old_name').",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "NewName",
+          "JsonName": "new_name",
+          "Description": "New snapshot path (e.g., 'pool/dataset@new_name').",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Recursive",
+          "JsonName": "recursive",
+          "Description": "Recursively rename matching snapshots in child datasets.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotRollbackData",
+      "SchemaName": "ZfsResourceSnapshotRollbackData",
+      "Description": "Rollback parameters for rolling back to ZFS snapshots.",
+      "Fields": [
+        {
+          "Name": "Force",
+          "JsonName": "force",
+          "Description": "Force unmount of any clones.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Description": "Snapshot path to rollback to (e.g., 'pool/dataset@snapshot').",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Recursive",
+          "JsonName": "recursive",
+          "Description": "Destroy any snapshots more recent than the one specified.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "RecursiveClones",
+          "JsonName": "recursive_clones",
+          "Description": "Like recursive, but also destroy any clones.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "RecursiveRollback",
+          "JsonName": "recursive_rollback",
+          "Description": "Do a complete recursive rollback of each child snapshot. Fails if any child lacks the snapshot.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    }
+  ],
+  "Constants": [
+    {
+      "Name": "ZFSResourceSnapshotEntryType",
+      "SchemaName": "ZFSResourceSnapshotEntryType",
+      "Description": "The type of zfs resource.",
+      "Values": [
+        {
+          "Name": "ZFSResourceSnapshotEntryTypeSNAPSHOT",
+          "Value": "SNAPSHOT"
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceSnapshotCreateAnswerType",
+      "SchemaName": "ZfsResourceSnapshotCreateAnswerType",
+      "Description": "The type of zfs resource.",
+      "Values": [
+        {
+          "Name": "ZfsResourceSnapshotCreateAnswerTypeSNAPSHOT",
+          "Value": "SNAPSHOT"
+        }
+      ]
+    }
+  ]
+}

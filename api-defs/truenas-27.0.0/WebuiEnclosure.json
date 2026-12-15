@@ -1,0 +1,36 @@
+{
+  "Name": "WebuiEnclosure",
+  "Tag": "webui.enclosure",
+  "Operations": [
+    {
+      "Name": "WebuiEnclosureDashboard",
+      "OperationId": "webui.enclosure.dashboard",
+      "Method": "CALL",
+      "Path": "webui.enclosure.dashboard",
+      "Description": "This endpoint is used by the webUI for the enclosure dashboard page for TrueNAS sold hardware.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "webui.enclosure.dashboard",
+        "Read": true,
+        "Roles": [
+          "ENCLOSURE_READ",
+          "ENCLOSURE_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      }
+    }
+  ]
+}

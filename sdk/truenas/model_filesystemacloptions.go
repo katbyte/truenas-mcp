@@ -6,9 +6,6 @@ package truenas
 //
 // Configuration options for ACL setting behavior.
 type FilesystemAclOptions struct {
-	// Whether to reorder ACL entries in Windows canonical order.
-	Canonicalize *bool `json:"canonicalize,omitempty"`
-
 	// Whether to apply ACL changes recursively to all child files and directories.
 	Recursive *bool `json:"recursive,omitempty"`
 
@@ -18,6 +15,6 @@ type FilesystemAclOptions struct {
 	// Whether to traverse filesystem boundaries during recursive operations.
 	Traverse *bool `json:"traverse,omitempty"`
 
-	// Whether to validate that the users/groups granted access in the ACL can actually access the path or parent     path.
+	// Whether to validate that the users/groups granted access in the ACL can actually access the path or parent path.
 	ValidateEffectiveAcl *bool `json:"validate_effective_acl,omitempty"`
 }

@@ -13,10 +13,12 @@ import (
 //
 // id: ID of the replication task to run.
 //
+// options: Options for running the replication task.
+//
 // The server runs it as a job and answers when the job is done, on a connection that asked for that; one that did not is
 // answered the job's number instead.
-func (c Client) Run(ctx context.Context, id int) (result truenas.ReplicationRunResponse, err error) {
-	params := client.CallParams(1, id)
+func (c Client) Run(ctx context.Context, id int, options map[string]any) (result truenas.ReplicationRunResponse, err error) {
+	params := client.CallParams(1, id, options)
 	err = c.Caller.Call(ctx, "replication.run", params, nil)
 
 	return result, err
@@ -24,6 +26,6 @@ func (c Client) Run(ctx context.Context, id int) (result truenas.ReplicationRunR
 
 // RunCall is the call Run makes, the method's name and its arguments as sent, for a connection that starts the job and
 // follows it rather than waiting for it.
-func RunCall(id int) (call string, params []any) {
-	return "replication.run", client.CallParams(1, id)
+func RunCall(id int, options map[string]any) (call string, params []any) {
+	return "replication.run", client.CallParams(1, id, options)
 }

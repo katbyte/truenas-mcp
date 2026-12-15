@@ -17,14 +17,14 @@ import (
 //
 // It changes nothing on the server.
 func (c Client) QueryOne(ctx context.Context, filters []any, options truenas.ReportingExportersQueryOptions) (result truenas.ReportingExportersQueryOneResponse, err error) {
-	result.ReportingExporterQueryResultItem = &truenas.ReportingExporterQueryResultItem{}
+	result.ReportingExportsQueryResultItem = &truenas.ReportingExportsQueryResultItem{}
 	params := client.CallParams(2, filters, client.Flagged{Record: options, Flag: "get"})
-	var answer truenas.ReportingExporterQueryResultItem
+	var answer truenas.ReportingExportsQueryResultItem
 	if err := c.Caller.Call(ctx, "reporting.exporters.query", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.ReportingExporterQueryResultItem = result.Answer
+	result.ReportingExportsQueryResultItem = result.Answer
 
 	return result, nil
 }

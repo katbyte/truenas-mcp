@@ -15,14 +15,14 @@ import (
 //
 // reportingExporterUpdate: Updated configuration for the reporting exporter.
 func (c Client) Update(ctx context.Context, id int, reportingExporterUpdate truenas.ReportingExporterUpdate) (result truenas.ReportingExportersUpdateResponse, err error) {
-	result.ReportingExporterQueryResultItem = &truenas.ReportingExporterQueryResultItem{}
+	result.ReportingExportsQueryResultItem = &truenas.ReportingExportsQueryResultItem{}
 	params := client.CallParams(2, id, reportingExporterUpdate)
-	var answer truenas.ReportingExporterQueryResultItem
+	var answer truenas.ReportingExportsQueryResultItem
 	if err := c.Caller.Call(ctx, "reporting.exporters.update", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.ReportingExporterQueryResultItem = result.Answer
+	result.ReportingExportsQueryResultItem = result.Answer
 
 	return result, nil
 }

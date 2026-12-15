@@ -21,7 +21,7 @@ func TestOperationKmipUpdate(t *testing.T) {
 	if r.method != "kmip.update" {
 		t.Errorf("method = %q, want %q", r.method, "kmip.update")
 	}
-	if want := []any{truenas.KmipUpdate{}}; !reflect.DeepEqual(r.params, want) {
+	if want := []any(nil); !reflect.DeepEqual(r.params, want) {
 		t.Errorf("params = %#v, want %#v", r.params, want)
 	}
 	if result.Answer == nil || !result.Answered() {
@@ -47,8 +47,17 @@ func TestOperationKmipUpdate(t *testing.T) {
 		t.Errorf("a refused call = %v, answered %t", err, result.Answered())
 	}
 
+	// an argument the server does not insist on is left off the end when it is not set
+	c, r = newCallRecorder(t, "{}", nil)
+	if _, err = c.Update(t.Context(), truenas.KmipUpdate{}); err != nil {
+		t.Fatal(err)
+	}
+	if want := []any(nil); !reflect.DeepEqual(r.params, want) {
+		t.Errorf("params = %#v, want %#v", r.params, want)
+	}
+
 	// the call itself, for a connection that starts the job and follows it
-	if method, params := UpdateCall(truenas.KmipUpdate{}); method != "kmip.update" || !reflect.DeepEqual(params, []any{truenas.KmipUpdate{}}) {
+	if method, params := UpdateCall(truenas.KmipUpdate{}); method != "kmip.update" || !reflect.DeepEqual(params, []any(nil)) {
 		t.Errorf("Call = %q, %#v", method, params)
 	}
 }

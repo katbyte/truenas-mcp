@@ -18,6 +18,6 @@ type PoolDatasetChangeKeyOptions struct {
 	// Passphrase to use for encryption key derivation.
 	Passphrase string `json:"passphrase,omitempty"`
 
-	// Number of PBKDF2 iterations for passphrase-based keys. Higher values improve security against     brute force attacks but increase unlock time. Default 350,000 balances security and performance.
+	// Number of PBKDF2 iterations for passphrase-based keys. Higher values improve security against brute force attacks but increase unlock time.
 	Pbkdf2iters int `json:"pbkdf2iters,omitempty"`
 }

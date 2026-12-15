@@ -4,28 +4,28 @@ package truenas
 
 import "slices"
 
-// AclTemplateAcltype is the "AclTemplateAcltype" enum.
+// ACLTemplateAcltype is the "ACLTemplateAcltype" enum.
 //
 // ACL type this template provides.
-type AclTemplateAcltype string
+type ACLTemplateAcltype string
 
-// Values of AclTemplateAcltype.
+// Values of ACLTemplateAcltype.
 const (
-	AclTemplateAcltypeNFS4    AclTemplateAcltype = "NFS4"
-	AclTemplateAcltypePOSIX1E AclTemplateAcltype = "POSIX1E"
+	ACLTemplateAcltypeNFS4    ACLTemplateAcltype = "NFS4"
+	ACLTemplateAcltypePOSIX1E ACLTemplateAcltype = "POSIX1E"
 )
 
-// PossibleValuesForAclTemplateAcltype returns every value of AclTemplateAcltype.
-func PossibleValuesForAclTemplateAcltype() []string {
+// PossibleValuesForACLTemplateAcltype returns every value of ACLTemplateAcltype.
+func PossibleValuesForACLTemplateAcltype() []string {
 	return []string{
-		string(AclTemplateAcltypeNFS4),
-		string(AclTemplateAcltypePOSIX1E),
+		string(ACLTemplateAcltypeNFS4),
+		string(ACLTemplateAcltypePOSIX1E),
 	}
 }
 
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v AclTemplateAcltype) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForAclTemplateAcltype(), string(v))
+func (v ACLTemplateAcltype) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForACLTemplateAcltype(), string(v))
 }
 
 // AcltemplateAcltype is the "AcltemplateAcltype" enum.

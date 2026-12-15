@@ -14,7 +14,7 @@ import (
 // nvmetUpdate: NVMetGlobalUpdateArgs parameters.
 func (c Client) Update(ctx context.Context, nvmetUpdate truenas.NvmetUpdate) (result truenas.NvmetGlobalUpdateResponse, err error) {
 	result.NvmetGlobalUpdateAnswer = &truenas.NvmetGlobalUpdateAnswer{}
-	params := client.CallParams(1, nvmetUpdate)
+	params := client.CallParams(0, nvmetUpdate)
 	var answer truenas.NvmetGlobalUpdateAnswer
 	if err := c.Caller.Call(ctx, "nvmet.global.update", params, &answer); err != nil {
 		return result, err

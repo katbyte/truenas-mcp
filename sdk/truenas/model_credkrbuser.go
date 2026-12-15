@@ -10,6 +10,6 @@ type CredKRBUser struct {
 	// The password for the user account that will obtain the kerberos ticket.
 	Password string `json:"password,omitempty"`
 
-	// Username of the account to use to create a kerberos ticket for authentication to directory services. This     account must exist on the domain controller.
+	// Username of the account to use to create a kerberos ticket for authentication to directory services. This account must exist on the domain controller.
 	Username string `json:"username,omitempty"`
 }

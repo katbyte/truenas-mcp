@@ -20,7 +20,10 @@ type ZFSResourceEntry struct {
 	Pool string `json:"pool,omitempty"`
 
 	// The zfs properties for the resource.
-	Properties *ZFSResourceEntryProperties `json:"properties,omitempty"`
+	Properties *ZFSPropertiesEntry `json:"properties,omitempty"`
+
+	// Tier classification for FILESYSTEM resources. None if not requested, not applicable, or deduplication is enabled on the dataset.
+	Tier *TierInfo `json:"tier,omitempty"`
 
 	// The type of ZFS resource.
 	Type ZFSResourceEntryType `json:"type,omitempty"`

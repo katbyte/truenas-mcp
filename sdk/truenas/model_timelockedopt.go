@@ -6,7 +6,7 @@ package truenas
 //
 // These configuration options apply to shares with the `TIME_LOCKED_SHARE` purpose.
 type TimeLockedOpt struct {
-	// If set, illegal NTFS characters commonly used by MacOS clients are stored with their native values on the SMB     server's local filesystem.
+	// If set, illegal NTFS characters commonly used by MacOS clients are stored with their native values on the SMB server's local filesystem.
 	//
 	// NOTE: Files with illegal NTFS characters in their names may not be accessible to non-MacOS SMB clients.
 	//
@@ -16,12 +16,12 @@ type TimeLockedOpt struct {
 	// Time in seconds when write access to the file or directory is allowed.
 	GracePeriod int `json:"grace_period,omitempty"`
 
-	// A list of IP addresses or subnets that are allowed to access the SMB share. The EXCEPT keyword     may be used to limit a wildcard list.
+	// A list of IP addresses or subnets that are allowed to access the SMB share. The EXCEPT keyword may be used to limit a wildcard list.
 	//
 	// NOTE: Hostname lookups are disabled on the SMB server for performance reasons.
 	Hostsallow []string `json:"hostsallow,omitzero"`
 
-	// A list of IP addresses or subnets that are not allowed to access the SMB share. The keyword     `ALL` or the netmask `0.0.0.0/0` may be used to deny all by default.
+	// A list of IP addresses or subnets that are not allowed to access the SMB share. The keyword `ALL` or the netmask `0.0.0.0/0` may be used to deny all by default.
 	Hostsdeny []string             `json:"hostsdeny,omitzero"`
 	Purpose   TimeLockedOptPurpose `json:"purpose,omitempty"`
 }

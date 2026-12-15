@@ -14,7 +14,7 @@ import (
 // id: The dataset ID (full path) to delete.
 //
 // options: Options controlling the deletion behavior such as recursive and force flags.
-func (c Client) Delete(ctx context.Context, id string, options truenas.PoolDatasetDeleteOptions) (result truenas.PoolDatasetDeleteResponse, err error) {
+func (c Client) Delete(ctx context.Context, id string, options truenas.DeleteOptions2) (result truenas.PoolDatasetDeleteResponse, err error) {
 	params := client.CallParams(1, id, options)
 	err = c.Caller.Call(ctx, "pool.dataset.delete", params, &result.Answer)
 

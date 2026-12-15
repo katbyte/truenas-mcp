@@ -14,15 +14,15 @@ import (
 // id: ID of the target-to-extent association to update.
 //
 // iscsiTargetToExtentUpdate: Updated target-to-extent association configuration data.
-func (c Client) Update(ctx context.Context, id int, iscsiTargetToExtentUpdate truenas.IscsiTargetToExtentQueryResultItem) (result truenas.IscsiTargetextentUpdateResponse, err error) {
-	result.IscsiTargetToExtentQueryResultItem = &truenas.IscsiTargetToExtentQueryResultItem{}
+func (c Client) Update(ctx context.Context, id int, iscsiTargetToExtentUpdate truenas.IscsiTargetToExtentUpdate) (result truenas.IscsiTargetextentUpdateResponse, err error) {
+	result.IscsiTargetextentUpdateAnswer = &truenas.IscsiTargetextentUpdateAnswer{}
 	params := client.CallParams(2, id, iscsiTargetToExtentUpdate)
-	var answer truenas.IscsiTargetToExtentQueryResultItem
+	var answer truenas.IscsiTargetextentUpdateAnswer
 	if err := c.Caller.Call(ctx, "iscsi.targetextent.update", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.IscsiTargetToExtentQueryResultItem = result.Answer
+	result.IscsiTargetextentUpdateAnswer = result.Answer
 
 	return result, nil
 }

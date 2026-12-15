@@ -15,7 +15,7 @@ type IPASMBDomain struct {
 	// Idmap backend type identifier for System Security Services Daemon integration.
 	IdmapBackend IPASMBDomainIdmapBackend `json:"idmap_backend,omitempty"`
 
-	// Short name for the domain. This should match the NetBIOS domain name for Active Directory domains.     It may be null if the domain is configured as the base idmap for Active Directory.
+	// Short name for the domain. This should match the NetBIOS domain name for Active Directory domains. It may be null if the domain is configured as the base idmap for Active Directory.
 	Name string `json:"name,omitempty"`
 
 	// The highest UID or GID that the idmap backend can assign.

@@ -12,6 +12,9 @@ type RsyncTaskQueryResultItem struct {
 	// Reduce the size of the data to be transmitted.
 	Compress bool `json:"compress"`
 
+	// The ZFS dataset containing the rsync task path (e.g., 'tank/data'). Returns `null` if the path cannot be resolved yet (encrypted dataset not unlocked, etc.). This is a read-only field automatically populated from "path".
+	Dataset string `json:"dataset,omitempty"`
+
 	// Delay updating destination files until all transfers are complete.
 	Delayupdates bool `json:"delayupdates"`
 
@@ -57,7 +60,10 @@ type RsyncTaskQueryResultItem struct {
 	// Recursively transfer subdirectories.
 	Recursive bool `json:"recursive"`
 
-	// IP address or hostname of the remote system. If username differs on the remote host, "username@remote_host"     format should be used.
+	// The path of the rsync task relative to the dataset mountpoint (e.g., 'backups/daily'). An empty string indicates the task path is at the dataset root. Returns `null` if the path cannot be resolved yet. This is a read-only field automatically populated from "path".
+	RelativePath string `json:"relative_path,omitempty"`
+
+	// IP address or hostname of the remote system. If username differs on the remote host, "username@remote_host" format should be used.
 	Remotehost string `json:"remotehost,omitempty"`
 
 	// Name of remote module, this attribute should be specified when `mode` is set to MODULE.
@@ -72,7 +78,7 @@ type RsyncTaskQueryResultItem struct {
 	// Cron schedule for when the rsync task should run.
 	Schedule *Schedule `json:"schedule,omitempty"`
 
-	// In SSH mode, if `ssh_credentials` (a keychain credential of `SSH_CREDENTIALS` type) is specified then it is     used to connect to the remote host. If it is not specified, then keys in `user`'s .ssh directory are used.
+	// In SSH mode, if `ssh_credentials` (a keychain credential of `SSH_CREDENTIALS` type) is specified then it is used to connect to the remote host. If it is not specified, then keys in `user`'s .ssh directory are used.
 	SshCredentials *KeychainCredentialEntry `json:"ssh_credentials,omitempty"`
 
 	// Preserve modification times of files.

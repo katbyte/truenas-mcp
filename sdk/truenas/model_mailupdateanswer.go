@@ -37,4 +37,7 @@ type MailUpdateAnswer struct {
 
 	// SMTP username.
 	User string `json:"user,omitempty"`
+
+	// Validate the SMTP server certificate.
+	ValidateCertificate bool `json:"validate_certificate"`
 }

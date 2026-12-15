@@ -17,14 +17,14 @@ import (
 //
 // It changes nothing on the server.
 func (c Client) QueryOne(ctx context.Context, filters []any, options truenas.SharingSmbQueryOptions) (result truenas.SharingSmbQueryOneResponse, err error) {
-	result.SmbShareQueryResultItem = &truenas.SmbShareQueryResultItem{}
+	result.SharingSMBQueryResultItem = &truenas.SharingSMBQueryResultItem{}
 	params := client.CallParams(2, filters, client.Flagged{Record: options, Flag: "get"})
-	var answer truenas.SmbShareQueryResultItem
+	var answer truenas.SharingSMBQueryResultItem
 	if err := c.Caller.Call(ctx, "sharing.smb.query", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.SmbShareQueryResultItem = result.Answer
+	result.SharingSMBQueryResultItem = result.Answer
 
 	return result, nil
 }

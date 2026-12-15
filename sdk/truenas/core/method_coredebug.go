@@ -13,7 +13,7 @@ import (
 //
 // options: CoreDebugArgs parameters.
 func (c Client) Debug(ctx context.Context, options truenas.CoreDebugOptions) (result truenas.CoreDebugResponse, err error) {
-	params := client.CallParams(1, options)
+	params := client.CallParams(0, options)
 	err = c.Caller.Call(ctx, "core.debug", params, nil)
 
 	return result, err

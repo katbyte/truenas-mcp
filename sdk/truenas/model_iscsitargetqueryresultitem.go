@@ -3,8 +3,6 @@
 package truenas
 
 // IscsiTargetQueryResultItem is the "IscsiTargetQueryResultItem" schema.
-//
-// The created iSCSI target configuration.
 type IscsiTargetQueryResultItem struct {
 	// Optional alias name for the iSCSI target.
 	Alias string `json:"alias,omitempty"`

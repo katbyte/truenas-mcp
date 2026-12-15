@@ -3,39 +3,37 @@
 package truenas
 
 // PoolScan is the "PoolScan" schema.
-//
-// A scrub or resilver: the last one, or the one running.
 type PoolScan struct {
-	// how much it has asked the disks for, in bytes
+	// Issued bytes per scan pass.
 	BytesIssued int `json:"bytes_issued,omitempty"`
 
-	// how much it has read, in bytes
+	// Total bytes to scan.
 	BytesProcessed int `json:"bytes_processed,omitempty"`
 
-	// how much it has to read, in bytes
+	// Total bytes located by scanner.
 	BytesToProcess int `json:"bytes_to_process,omitempty"`
 
-	// when it ended; none while it runs
+	// Scan end time (`null` while the scan is still running).
 	EndTime Time `json:"end_time,omitzero"`
 
-	// how many errors it found
+	// Number of scan errors.
 	Errors int `json:"errors,omitempty"`
 
-	// SCRUB or RESILVER
-	Function string `json:"function,omitempty"`
+	// Type of ZFS pool scan.
+	Function PoolScanFunction `json:"function,omitempty"`
 
-	// when it was paused, while it is
-	Pause any `json:"pause,omitempty"`
+	// Pause time of a scrub pass (`null` if the scan is not paused).
+	Pause Time `json:"pause,omitzero"`
 
-	// how far it has got
+	// Scan progress (between 0 and 100%).
 	Percentage float64 `json:"percentage,omitempty"`
 
-	// when it started
+	// Scan start time.
 	StartTime Time `json:"start_time,omitzero"`
 
-	// SCANNING while it runs, then FINISHED or CANCELED
-	State string `json:"state,omitempty"`
+	// Current lifecycle state of the scan.
+	State PoolScanState `json:"state,omitempty"`
 
-	// how long it expects to go on, in seconds; none when it cannot tell
+	// Number of seconds left (`null` if the scan is not running).
 	TotalSecsLeft *int `json:"total_secs_left,omitzero"`
 }

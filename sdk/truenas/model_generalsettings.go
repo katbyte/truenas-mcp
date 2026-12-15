@@ -6,7 +6,7 @@ package truenas
 //
 // SystemGeneralUpdateArgs parameters.
 type GeneralSettings struct {
-	// Controls whether configured Directory Service users that are granted with Privileges are allowed to log in to     the Web UI or use TrueNAS API.
+	// Controls whether configured Directory Service users that are granted with Privileges are allowed to log in to the Web UI or use TrueNAS API.
 	DsAuth *bool `json:"ds_auth,omitempty"`
 
 	// System keyboard layout mapping.
@@ -21,10 +21,10 @@ type GeneralSettings struct {
 	// A list of valid IPv4 addresses which the system will listen on.
 	UiAddress []string `json:"ui_address,omitzero"`
 
-	// A list of IP addresses and networks that are allow to use API and UI. If this list is empty, then all IP     addresses are allowed to use API and UI.
+	// A list of IP addresses and networks that are allow to use API and UI. If this list is empty, then all IP addresses are allowed to use API and UI.
 	UiAllowlist []string `json:"ui_allowlist,omitzero"`
 
-	// Used to enable HTTPS access to the system. If `ui_certificate` is not configured on boot, it is automatically     created by the system.
+	// Used to enable HTTPS access to the system. If `ui_certificate` is not configured on boot, it is automatically created by the system.
 	UiCertificate int `json:"ui_certificate,omitempty"`
 
 	// Whether to show console messages on the web UI.

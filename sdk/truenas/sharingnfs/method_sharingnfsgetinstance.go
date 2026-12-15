@@ -15,14 +15,14 @@ import (
 //
 // It changes nothing on the server.
 func (c Client) GetInstance(ctx context.Context, id int, options truenas.SharingNfsGetInstanceOptions) (result truenas.SharingNfsGetInstanceResponse, err error) {
-	result.NfsShareQueryResultItem = &truenas.NfsShareQueryResultItem{}
+	result.SharingNFSQueryResultItem = &truenas.SharingNFSQueryResultItem{}
 	params := client.CallParams(1, id, options)
-	var answer truenas.NfsShareQueryResultItem
+	var answer truenas.SharingNFSQueryResultItem
 	if err := c.Caller.Call(ctx, "sharing.nfs.get_instance", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.NfsShareQueryResultItem = result.Answer
+	result.SharingNFSQueryResultItem = result.Answer
 
 	return result, nil
 }

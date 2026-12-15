@@ -15,14 +15,14 @@ import (
 //
 // It changes nothing on the server.
 func (c Client) GetInstance(ctx context.Context, id string, options truenas.AppGetInstanceOptions) (result truenas.AppGetInstanceResponse, err error) {
-	result.AppQueryResultItem = &truenas.AppQueryResultItem{}
+	result.AppGetInstanceAnswer = &truenas.AppGetInstanceAnswer{}
 	params := client.CallParams(1, id, options)
-	var answer truenas.AppQueryResultItem
+	var answer truenas.AppGetInstanceAnswer
 	if err := c.Caller.Call(ctx, "app.get_instance", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.AppQueryResultItem = result.Answer
+	result.AppGetInstanceAnswer = result.Answer
 
 	return result, nil
 }

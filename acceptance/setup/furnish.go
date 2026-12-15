@@ -85,7 +85,7 @@ var kinds = []kind{
 }
 
 // snapshotTasks is the furnished NAS's snapshot task, as the NAS has it: none, or the one.
-func snapshotTasks(ctx context.Context, api *client.Client) ([]truenas.PoolSnapshotTaskQueryResultItem, error) {
+func snapshotTasks(ctx context.Context, api *client.Client) ([]truenas.PeriodicSnapshotTaskQueryResultItem, error) {
 	found, err := api.PoolSnapshottask.Query(ctx, []any{[]any{"dataset", "=", layout.TaskDataset}, []any{"naming_schema", "=", layout.SnapshotSchema}}, truenas.PoolSnapshottaskQueryOptions{})
 	return found.Answer, err
 }

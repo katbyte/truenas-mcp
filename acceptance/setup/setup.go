@@ -177,7 +177,7 @@ func (n *NAS) Pool(ctx context.Context, follow func(truenasrpc.JobStatus)) (made
 	}
 	n.logf("making the pool %s of %s", layout.Pool, strings.Join(disks, " and "))
 
-	mirror, err := pandorest.UnionOf(truenas.PoolCreateTopologyDataVdevNonDRAID{Type: truenas.PoolCreateTopologyDataVdevNonDRAIDTypeMIRROR, Disks: disks})
+	mirror, err := pandorest.UnionOf(truenas.PoolCreateTopologyVdevNonDRAID{Type: truenas.PoolCreateTopologyVdevNonDRAIDTypeMIRROR, Disks: disks})
 	if err != nil {
 		return false, err
 	}

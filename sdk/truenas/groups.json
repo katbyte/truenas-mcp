@@ -83,6 +83,18 @@
       "Package": "config",
       "Field": "Config"
     },
+    "Container": {
+      "Package": "containers",
+      "Field": "Container"
+    },
+    "ContainerDevice": {
+      "Package": "containerdevice",
+      "Field": "ContainerDevice"
+    },
+    "ContainerImage": {
+      "Package": "containerimage",
+      "Field": "ContainerImage"
+    },
     "Core": {
       "Package": "core",
       "Field": "Core"
@@ -115,9 +127,17 @@
       "Package": "dockernetwork",
       "Field": "DockerNetwork"
     },
+    "Enclosure2": {
+      "Package": "enclosure2",
+      "Field": "Enclosure2"
+    },
     "EnclosureLabel": {
       "Package": "enclosurelabel",
       "Field": "EnclosureLabel"
+    },
+    "Failover": {
+      "Package": "failover",
+      "Field": "Failover"
     },
     "FailoverDisabled": {
       "Package": "failoverdisabled",
@@ -126,6 +146,10 @@
     "FailoverReboot": {
       "Package": "failoverreboot",
       "Field": "FailoverReboot"
+    },
+    "Fc": {
+      "Package": "fc",
+      "Field": "Fc"
     },
     "FcFcHost": {
       "Package": "fcfchost",
@@ -235,6 +259,10 @@
       "Package": "kmip",
       "Field": "Kmip"
     },
+    "Lxc": {
+      "Package": "lxc",
+      "Field": "Lxc"
+    },
     "Mail": {
       "Package": "mail",
       "Field": "Mail"
@@ -307,6 +335,10 @@
       "Package": "privilege",
       "Field": "Privilege"
     },
+    "Rdma": {
+      "Package": "rdma",
+      "Field": "Rdma"
+    },
     "Replication": {
       "Package": "replication",
       "Field": "Replication"
@@ -331,6 +363,14 @@
       "Package": "rsynctask",
       "Field": "Rsynctask"
     },
+    "S3": {
+      "Package": "s3",
+      "Field": "S3"
+    },
+    "S3Accesskey": {
+      "Package": "s3accesskey",
+      "Field": "S3Accesskey"
+    },
     "Service": {
       "Package": "service",
       "Field": "Service"
@@ -339,9 +379,17 @@
       "Package": "sharingnfs",
       "Field": "SharingNfs"
     },
+    "SharingS3": {
+      "Package": "sharings3",
+      "Field": "SharingS3"
+    },
     "SharingSmb": {
       "Package": "sharingsmb",
       "Field": "SharingSmb"
+    },
+    "SharingWebshare": {
+      "Package": "sharingwebshare",
+      "Field": "SharingWebshare"
     },
     "Smb": {
       "Package": "smb",
@@ -411,6 +459,18 @@
       "Package": "truenasservice",
       "Field": "Truenas"
     },
+    "TruenasEntitlements": {
+      "Package": "truenasentitlements",
+      "Field": "TruenasEntitlements"
+    },
+    "TruenasLicense": {
+      "Package": "truenaslicense",
+      "Field": "TruenasLicense"
+    },
+    "Truesearch": {
+      "Package": "truesearch",
+      "Field": "Truesearch"
+    },
     "Tunable": {
       "Package": "tunable",
       "Field": "Tunable"
@@ -427,22 +487,6 @@
       "Package": "user",
       "Field": "User"
     },
-    "VirtDevice": {
-      "Package": "virtdevice",
-      "Field": "VirtDevice"
-    },
-    "VirtGlobal": {
-      "Package": "virtglobal",
-      "Field": "VirtGlobal"
-    },
-    "VirtInstance": {
-      "Package": "virtinstance",
-      "Field": "VirtInstance"
-    },
-    "VirtVolume": {
-      "Package": "virtvolume",
-      "Field": "VirtVolume"
-    },
     "Vm": {
       "Package": "vm",
       "Field": "Vm"
@@ -455,9 +499,41 @@
       "Package": "vmware",
       "Field": "Vmware"
     },
+    "Webshare": {
+      "Package": "webshare",
+      "Field": "Webshare"
+    },
+    "WebuiCrypto": {
+      "Package": "webuicrypto",
+      "Field": "WebuiCrypto"
+    },
+    "WebuiEnclosure": {
+      "Package": "webuienclosure",
+      "Field": "WebuiEnclosure"
+    },
+    "WebuiMainDashboard": {
+      "Package": "webuimaindashboard",
+      "Field": "WebuiMainDashboard"
+    },
     "ZfsResource": {
       "Package": "zfsresource",
       "Field": "ZfsResource"
+    },
+    "ZfsResourceSnapshot": {
+      "Package": "zfsresourcesnapshot",
+      "Field": "ZfsResourceSnapshot"
+    },
+    "ZfsTier": {
+      "Package": "zfstier",
+      "Field": "ZfsTier"
+    },
+    "Zpool": {
+      "Package": "zpool",
+      "Field": "Zpool"
+    },
+    "ZpoolScrub": {
+      "Package": "zpoolscrub",
+      "Field": "ZpoolScrub"
     }
   },
   "Methods": {
@@ -484,6 +560,7 @@
     "AlertserviceQueryOne": "Alertservice",
     "AlertserviceTest": "Alertservice",
     "AlertserviceUpdate": "Alertservice",
+    "ApiKeyConvertRawKey": "ApiKey",
     "ApiKeyCreate": "ApiKey",
     "ApiKeyDelete": "ApiKey",
     "ApiKeyGetInstance": "ApiKey",
@@ -541,6 +618,7 @@
     "AppStop": "App",
     "AppUpdate": "App",
     "AppUpgrade": "App",
+    "AppUpgradeBulk": "App",
     "AppUpgradeSummary": "App",
     "AppUsedHostIps": "App",
     "AppUsedPorts": "App",
@@ -585,6 +663,7 @@
     "CatalogConfig": "Catalog",
     "CatalogGetAppDetails": "Catalog",
     "CatalogSync": "Catalog",
+    "CatalogSynced": "Catalog",
     "CatalogTrains": "Catalog",
     "CatalogUpdate": "Catalog",
     "CertificateAcmeServerChoices": "Certificate",
@@ -621,6 +700,7 @@
     "CloudsyncCredentialsQuery": "CloudsyncCredentials",
     "CloudsyncCredentialsQueryCount": "CloudsyncCredentials",
     "CloudsyncCredentialsQueryOne": "CloudsyncCredentials",
+    "CloudsyncCredentialsS3ProviderChoices": "CloudsyncCredentials",
     "CloudsyncCredentialsUpdate": "CloudsyncCredentials",
     "CloudsyncCredentialsVerify": "CloudsyncCredentials",
     "CloudsyncDelete": "Cloudsync",
@@ -639,6 +719,28 @@
     "ConfigReset": "Config",
     "ConfigSave": "Config",
     "ConfigUpload": "Config",
+    "ContainerCreate": "Container",
+    "ContainerDelete": "Container",
+    "ContainerDeviceCreate": "ContainerDevice",
+    "ContainerDeviceDelete": "ContainerDevice",
+    "ContainerDeviceGetInstance": "ContainerDevice",
+    "ContainerDeviceGpuChoices": "ContainerDevice",
+    "ContainerDeviceNicAttachChoices": "ContainerDevice",
+    "ContainerDeviceQuery": "ContainerDevice",
+    "ContainerDeviceQueryCount": "ContainerDevice",
+    "ContainerDeviceQueryOne": "ContainerDevice",
+    "ContainerDeviceUpdate": "ContainerDevice",
+    "ContainerDeviceUsbChoices": "ContainerDevice",
+    "ContainerGetInstance": "Container",
+    "ContainerImageQueryRegistry": "ContainerImage",
+    "ContainerMigrate": "Container",
+    "ContainerPoolChoices": "Container",
+    "ContainerQuery": "Container",
+    "ContainerQueryCount": "Container",
+    "ContainerQueryOne": "Container",
+    "ContainerStart": "Container",
+    "ContainerStop": "Container",
+    "ContainerUpdate": "Container",
     "CoreArp": "Core",
     "CoreBulk": "Core",
     "CoreDebug": "Core",
@@ -679,9 +781,12 @@
     "DiskQuery": "Disk",
     "DiskQueryCount": "Disk",
     "DiskQueryOne": "Disk",
+    "DiskResetSed": "Disk",
+    "DiskSetupSed": "Disk",
     "DiskTemperatureAgg": "Disk",
     "DiskTemperatureAlerts": "Disk",
     "DiskTemperatures": "Disk",
+    "DiskUnlockSed": "Disk",
     "DiskUpdate": "Disk",
     "DiskWipe": "Disk",
     "DnsQuery": "Dns",
@@ -700,10 +805,25 @@
     "DockerRestoreBackup": "Docker",
     "DockerStatus": "Docker",
     "DockerUpdate": "Docker",
+    "Enclosure2Query": "Enclosure2",
+    "Enclosure2QueryCount": "Enclosure2",
+    "Enclosure2QueryOne": "Enclosure2",
+    "Enclosure2SetSlotStatus": "Enclosure2",
     "EnclosureLabelSet": "EnclosureLabel",
+    "FailoverBecomePassive": "Failover",
+    "FailoverConfig": "Failover",
     "FailoverDisabledReasons": "FailoverDisabled",
+    "FailoverGetIps": "Failover",
+    "FailoverLicensed": "Failover",
+    "FailoverNode": "Failover",
     "FailoverRebootInfo": "FailoverReboot",
     "FailoverRebootOtherNode": "FailoverReboot",
+    "FailoverStatus": "Failover",
+    "FailoverSyncFromPeer": "Failover",
+    "FailoverSyncToPeer": "Failover",
+    "FailoverUpdate": "Failover",
+    "FailoverUpgrade": "Failover",
+    "FcCapable": "Fc",
     "FcFcHostCreate": "FcFcHost",
     "FcFcHostDelete": "FcFcHost",
     "FcFcHostGetInstance": "FcFcHost",
@@ -763,6 +883,7 @@
     "InitshutdownscriptQueryCount": "Initshutdownscript",
     "InitshutdownscriptQueryOne": "Initshutdownscript",
     "InitshutdownscriptUpdate": "Initshutdownscript",
+    "InterfaceAvailableFecModes": "Interface",
     "InterfaceBridgeMembersChoices": "Interface",
     "InterfaceCancelRollback": "Interface",
     "InterfaceCheckin": "Interface",
@@ -819,6 +940,8 @@
     "IscsiGlobalConfig": "IscsiGlobal",
     "IscsiGlobalIserEnabled": "IscsiGlobal",
     "IscsiGlobalSessions": "IscsiGlobal",
+    "IscsiGlobalSessionsCount": "IscsiGlobal",
+    "IscsiGlobalSessionsOne": "IscsiGlobal",
     "IscsiGlobalUpdate": "IscsiGlobal",
     "IscsiInitiatorCreate": "IscsiInitiator",
     "IscsiInitiatorDelete": "IscsiInitiator",
@@ -892,6 +1015,9 @@
     "KmipKmipSyncPending": "Kmip",
     "KmipSyncKeys": "Kmip",
     "KmipUpdate": "Kmip",
+    "LxcBridgeChoices": "Lxc",
+    "LxcConfig": "Lxc",
+    "LxcUpdate": "Lxc",
     "MailConfig": "Mail",
     "MailLocalAdministratorEmail": "Mail",
     "MailSend": "Mail",
@@ -970,9 +1096,7 @@
     "PoolDatasetCompressionChoices": "PoolDataset",
     "PoolDatasetCreate": "PoolDataset",
     "PoolDatasetDelete": "PoolDataset",
-    "PoolDatasetDestroySnapshots": "PoolDataset",
     "PoolDatasetDetails": "PoolDataset",
-    "PoolDatasetEncryptionAlgorithmChoices": "PoolDataset",
     "PoolDatasetEncryptionSummary": "PoolDataset",
     "PoolDatasetExportKey": "PoolDataset",
     "PoolDatasetExportKeys": "PoolDataset",
@@ -1006,10 +1130,12 @@
     "PoolIsUpgraded": "Pool",
     "PoolOffline": "Pool",
     "PoolOnline": "Pool",
+    "PoolPrefetch": "Pool",
     "PoolProcesses": "Pool",
     "PoolQuery": "Pool",
     "PoolQueryCount": "Pool",
     "PoolQueryOne": "Pool",
+    "PoolReimport": "Pool",
     "PoolRemove": "Pool",
     "PoolReplace": "Pool",
     "PoolResilverConfig": "PoolResilver",
@@ -1051,6 +1177,7 @@
     "PoolUpdate": "Pool",
     "PoolUpgrade": "Pool",
     "PoolValidateName": "Pool",
+    "PrivilegeBecomeReadonly": "Privilege",
     "PrivilegeCreate": "Privilege",
     "PrivilegeDelete": "Privilege",
     "PrivilegeGetInstance": "Privilege",
@@ -1061,6 +1188,8 @@
     "PrivilegeRolesCount": "Privilege",
     "PrivilegeRolesOne": "Privilege",
     "PrivilegeUpdate": "Privilege",
+    "RdmaCapableProtocols": "Rdma",
+    "RdmaGetCardChoices": "Rdma",
     "ReplicationConfigConfig": "ReplicationConfig",
     "ReplicationConfigUpdate": "ReplicationConfig",
     "ReplicationCountEligibleManualSnapshots": "Replication",
@@ -1110,6 +1239,16 @@
     "RsynctaskQueryOne": "Rsynctask",
     "RsynctaskRun": "Rsynctask",
     "RsynctaskUpdate": "Rsynctask",
+    "S3AccesskeyCreate": "S3Accesskey",
+    "S3AccesskeyDelete": "S3Accesskey",
+    "S3AccesskeyGetInstance": "S3Accesskey",
+    "S3AccesskeyQuery": "S3Accesskey",
+    "S3AccesskeyQueryCount": "S3Accesskey",
+    "S3AccesskeyQueryOne": "S3Accesskey",
+    "S3AccesskeyUpdate": "S3Accesskey",
+    "S3BindipChoices": "S3",
+    "S3Config": "S3",
+    "S3Update": "S3",
     "ServiceControl": "Service",
     "ServiceGetInstance": "Service",
     "ServiceQuery": "Service",
@@ -1129,6 +1268,17 @@
     "SharingNfsQueryCount": "SharingNfs",
     "SharingNfsQueryOne": "SharingNfs",
     "SharingNfsUpdate": "SharingNfs",
+    "SharingS3AuditChoices": "SharingS3",
+    "SharingS3Create": "SharingS3",
+    "SharingS3Delete": "SharingS3",
+    "SharingS3ForceDisableVersioning": "SharingS3",
+    "SharingS3GetInstance": "SharingS3",
+    "SharingS3Query": "SharingS3",
+    "SharingS3QueryCount": "SharingS3",
+    "SharingS3QueryOne": "SharingS3",
+    "SharingS3Recover": "SharingS3",
+    "SharingS3RecoverableBuckets": "SharingS3",
+    "SharingS3Update": "SharingS3",
     "SharingSmbCreate": "SharingSmb",
     "SharingSmbDelete": "SharingSmb",
     "SharingSmbGetInstance": "SharingSmb",
@@ -1140,8 +1290,16 @@
     "SharingSmbSetacl": "SharingSmb",
     "SharingSmbSharePrecheck": "SharingSmb",
     "SharingSmbUpdate": "SharingSmb",
+    "SharingWebshareCreate": "SharingWebshare",
+    "SharingWebshareDelete": "SharingWebshare",
+    "SharingWebshareGetInstance": "SharingWebshare",
+    "SharingWebshareQuery": "SharingWebshare",
+    "SharingWebshareQueryCount": "SharingWebshare",
+    "SharingWebshareQueryOne": "SharingWebshare",
+    "SharingWebshareUpdate": "SharingWebshare",
     "SmbBindipChoices": "Smb",
     "SmbConfig": "Smb",
+    "SmbStatus": "Smb",
     "SmbUnixcharsetChoices": "Smb",
     "SmbUpdate": "Smb",
     "SnmpConfig": "Snmp",
@@ -1168,6 +1326,7 @@
     "SystemAdvancedConfig": "SystemAdvanced",
     "SystemAdvancedGetGpuPciChoices": "SystemAdvanced",
     "SystemAdvancedLoginBanner": "SystemAdvanced",
+    "SystemAdvancedNvidiaPresent": "SystemAdvanced",
     "SystemAdvancedSedGlobalPassword": "SystemAdvanced",
     "SystemAdvancedSedGlobalPasswordIsSet": "SystemAdvanced",
     "SystemAdvancedSerialPortChoices": "SystemAdvanced",
@@ -1222,17 +1381,26 @@
     "TnConnectGenerateClaimToken": "TnConnect",
     "TnConnectGetRegistrationUri": "TnConnect",
     "TnConnectIpChoices": "TnConnect",
+    "TnConnectIpsWithHostnames": "TnConnect",
     "TnConnectUpdate": "TnConnect",
     "TruecommandConfig": "Truecommand",
     "TruecommandUpdate": "Truecommand",
     "TruenasAcceptEula": "Truenas",
+    "TruenasEntitlementsCheck": "TruenasEntitlements",
+    "TruenasEntitlementsFacts": "TruenasEntitlements",
+    "TruenasEntitlementsInfo": "TruenasEntitlements",
     "TruenasGetChassisHardware": "Truenas",
     "TruenasGetEula": "Truenas",
     "TruenasIsEulaAccepted": "Truenas",
     "TruenasIsIxHardware": "Truenas",
     "TruenasIsProduction": "Truenas",
+    "TruenasLicenseFingerprint": "TruenasLicense",
+    "TruenasLicenseInfo": "TruenasLicense",
+    "TruenasLicenseUpload": "TruenasLicense",
     "TruenasManagedByTruecommand": "Truenas",
     "TruenasSetProduction": "Truenas",
+    "TruesearchQuery": "Truesearch",
+    "TruesearchStatus": "Truesearch",
     "TunableCreate": "Tunable",
     "TunableDelete": "Tunable",
     "TunableGetInstance": "Tunable",
@@ -1269,43 +1437,6 @@
     "UserShellChoices": "User",
     "UserUnset2faSecret": "User",
     "UserUpdate": "User",
-    "VirtDeviceDiskChoices": "VirtDevice",
-    "VirtDeviceExportDiskImage": "VirtDevice",
-    "VirtDeviceGpuChoices": "VirtDevice",
-    "VirtDeviceImportDiskImage": "VirtDevice",
-    "VirtDeviceNicChoices": "VirtDevice",
-    "VirtDevicePciChoices": "VirtDevice",
-    "VirtDeviceUsbChoices": "VirtDevice",
-    "VirtGlobalBridgeChoices": "VirtGlobal",
-    "VirtGlobalConfig": "VirtGlobal",
-    "VirtGlobalGetNetwork": "VirtGlobal",
-    "VirtGlobalPoolChoices": "VirtGlobal",
-    "VirtGlobalUpdate": "VirtGlobal",
-    "VirtInstanceCreate": "VirtInstance",
-    "VirtInstanceDelete": "VirtInstance",
-    "VirtInstanceDeviceAdd": "VirtInstance",
-    "VirtInstanceDeviceDelete": "VirtInstance",
-    "VirtInstanceDeviceList": "VirtInstance",
-    "VirtInstanceDeviceUpdate": "VirtInstance",
-    "VirtInstanceGetInstance": "VirtInstance",
-    "VirtInstanceImageChoices": "VirtInstance",
-    "VirtInstanceQuery": "VirtInstance",
-    "VirtInstanceQueryCount": "VirtInstance",
-    "VirtInstanceQueryOne": "VirtInstance",
-    "VirtInstanceRestart": "VirtInstance",
-    "VirtInstanceSetBootableDisk": "VirtInstance",
-    "VirtInstanceStart": "VirtInstance",
-    "VirtInstanceStop": "VirtInstance",
-    "VirtInstanceUpdate": "VirtInstance",
-    "VirtVolumeCreate": "VirtVolume",
-    "VirtVolumeDelete": "VirtVolume",
-    "VirtVolumeGetInstance": "VirtVolume",
-    "VirtVolumeImportIso": "VirtVolume",
-    "VirtVolumeImportZvol": "VirtVolume",
-    "VirtVolumeQuery": "VirtVolume",
-    "VirtVolumeQueryCount": "VirtVolume",
-    "VirtVolumeQueryOne": "VirtVolume",
-    "VirtVolumeUpdate": "VirtVolume",
     "VmBootloaderOptions": "Vm",
     "VmBootloaderOvmfChoices": "Vm",
     "VmClone": "Vm",
@@ -1323,7 +1454,6 @@
     "VmDeviceNicAttachChoices": "VmDevice",
     "VmDevicePassthroughDevice": "VmDevice",
     "VmDevicePassthroughDeviceChoices": "VmDevice",
-    "VmDevicePptdevChoices": "VmDevice",
     "VmDeviceQuery": "VmDevice",
     "VmDeviceQueryCount": "VmDevice",
     "VmDeviceQueryOne": "VmDevice",
@@ -1332,7 +1462,6 @@
     "VmDeviceUsbPassthroughChoices": "VmDevice",
     "VmDeviceUsbPassthroughDevice": "VmDevice",
     "VmDeviceVirtualSize": "VmDevice",
-    "VmExportDiskImage": "Vm",
     "VmFlags": "Vm",
     "VmGetAvailableMemory": "Vm",
     "VmGetConsole": "Vm",
@@ -1343,7 +1472,6 @@
     "VmGetVmMemoryInfo": "Vm",
     "VmGetVmemoryInUse": "Vm",
     "VmGuestArchitectureAndMachineChoices": "Vm",
-    "VmImportDiskImage": "Vm",
     "VmLogFileDownload": "Vm",
     "VmLogFilePath": "Vm",
     "VmMaximumSupportedVcpus": "Vm",
@@ -1373,6 +1501,36 @@
     "VmwareQueryCount": "Vmware",
     "VmwareQueryOne": "Vmware",
     "VmwareUpdate": "Vmware",
-    "ZfsResourceQuery": "ZfsResource"
+    "WebshareBindipChoices": "Webshare",
+    "WebshareConfig": "Webshare",
+    "WebshareUpdate": "Webshare",
+    "WebuiCryptoCsrProfiles": "WebuiCrypto",
+    "WebuiCryptoGetCertificateDomainNames": "WebuiCrypto",
+    "WebuiEnclosureDashboard": "WebuiEnclosure",
+    "WebuiMainDashboardSysInfo": "WebuiMainDashboard",
+    "ZfsResourceCreate": "ZfsResource",
+    "ZfsResourceDestroy": "ZfsResource",
+    "ZfsResourceQuery": "ZfsResource",
+    "ZfsResourceSnapshotClone": "ZfsResourceSnapshot",
+    "ZfsResourceSnapshotCount": "ZfsResourceSnapshot",
+    "ZfsResourceSnapshotCreate": "ZfsResourceSnapshot",
+    "ZfsResourceSnapshotDestroy": "ZfsResourceSnapshot",
+    "ZfsResourceSnapshotHold": "ZfsResourceSnapshot",
+    "ZfsResourceSnapshotHolds": "ZfsResourceSnapshot",
+    "ZfsResourceSnapshotQuery": "ZfsResourceSnapshot",
+    "ZfsResourceSnapshotRelease": "ZfsResourceSnapshot",
+    "ZfsResourceSnapshotRename": "ZfsResourceSnapshot",
+    "ZfsResourceSnapshotRollback": "ZfsResourceSnapshot",
+    "ZfsTierConfig": "ZfsTier",
+    "ZfsTierDatasetSetTier": "ZfsTier",
+    "ZfsTierRewriteJobCancel": "ZfsTier",
+    "ZfsTierRewriteJobCreate": "ZfsTier",
+    "ZfsTierRewriteJobFailures": "ZfsTier",
+    "ZfsTierRewriteJobQuery": "ZfsTier",
+    "ZfsTierRewriteJobRecover": "ZfsTier",
+    "ZfsTierRewriteJobStatus": "ZfsTier",
+    "ZfsTierUpdate": "ZfsTier",
+    "ZpoolQuery": "Zpool",
+    "ZpoolScrubRun": "ZpoolScrub"
   }
 }

@@ -16,7 +16,7 @@ import (
 // It changes nothing on the server.
 func (c Client) GetGroupObj(ctx context.Context, getGroupObj truenas.GetGroupObj) (result truenas.GroupGetGroupObjResponse, err error) {
 	result.GroupGetGroupObjAnswer = &truenas.GroupGetGroupObjAnswer{}
-	params := client.CallParams(1, getGroupObj)
+	params := client.CallParams(0, getGroupObj)
 	var answer truenas.GroupGetGroupObjAnswer
 	if err := c.Caller.Call(ctx, "group.get_group_obj", params, &answer); err != nil {
 		return result, err

@@ -13,25 +13,34 @@ func TestOperationReplicationRun(t *testing.T) {
 	t.Parallel()
 
 	c, r := newCallRecorder(t, "", nil)
-	_, err := c.Run(t.Context(), 7)
+	_, err := c.Run(t.Context(), 7, map[string]any{"k": "s"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if r.method != "replication.run" {
 		t.Errorf("method = %q, want %q", r.method, "replication.run")
 	}
-	if want := []any{7}; !reflect.DeepEqual(r.params, want) {
+	if want := []any{7, map[string]any{"k": "s"}}; !reflect.DeepEqual(r.params, want) {
 		t.Errorf("params = %#v, want %#v", r.params, want)
 	}
 
 	// a call the server refuses is an error carrying what it said
 	c, _ = newCallRecorder(t, "", &client.CallError{Method: "replication.run", Code: -32001, Errno: 2, ErrName: "ENOENT", Reason: "not there"})
-	if _, err = c.Run(t.Context(), 7); !client.IsNotFound(err) || client.CallErrorOf(err) == nil {
+	if _, err = c.Run(t.Context(), 7, map[string]any{"k": "s"}); !client.IsNotFound(err) || client.CallErrorOf(err) == nil {
 		t.Errorf("a refused call = %v", err)
 	}
 
+	// an argument the server does not insist on is left off the end when it is not set
+	c, r = newCallRecorder(t, "", nil)
+	if _, err = c.Run(t.Context(), 7, nil); err != nil {
+		t.Fatal(err)
+	}
+	if want := []any{7}; !reflect.DeepEqual(r.params, want) {
+		t.Errorf("params = %#v, want %#v", r.params, want)
+	}
+
 	// the call itself, for a connection that starts the job and follows it
-	if method, params := RunCall(7); method != "replication.run" || !reflect.DeepEqual(params, []any{7}) {
+	if method, params := RunCall(7, map[string]any{"k": "s"}); method != "replication.run" || !reflect.DeepEqual(params, []any{7, map[string]any{"k": "s"}}) {
 		t.Errorf("Call = %q, %#v", method, params)
 	}
 }

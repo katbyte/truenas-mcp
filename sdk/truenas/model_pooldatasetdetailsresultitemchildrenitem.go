@@ -12,6 +12,7 @@ type PoolDatasetDetailsResultItemChildrenItem struct {
 	CloudsyncTasksCount   int                                                          `json:"cloudsync_tasks_count,omitempty"`
 	Compression           *PoolDatasetDetailsResultItemChildrenItemCompression         `json:"compression,omitempty"`
 	Compressratio         *PoolDatasetDetailsResultItemChildrenItemCompressratio       `json:"compressratio,omitempty"`
+	Containers            []any                                                        `json:"containers,omitzero"`
 	Deduplication         *PoolDatasetDetailsResultItemChildrenItemDeduplication       `json:"deduplication,omitempty"`
 	Encrypted             bool                                                         `json:"encrypted"`
 	EncryptionAlgorithm   *PoolDatasetDetailsResultItemChildrenItemEncryptionAlgorithm `json:"encryption_algorithm,omitempty"`
@@ -25,7 +26,8 @@ type PoolDatasetDetailsResultItemChildrenItem struct {
 	Mounted               *PoolDatasetDetailsResultItemChildrenItemMounted             `json:"mounted,omitempty"`
 	Mountpoint            string                                                       `json:"mountpoint,omitempty"`
 	Name                  string                                                       `json:"name,omitempty"`
-	NfsShares             []any                                                        `json:"nfs_shares,omitzero"`
+	NfsShares             []PoolDatasetDetailsResultItemChildrenItemNfsSharesItem      `json:"nfs_shares,omitzero"`
+	NvmetShares           []any                                                        `json:"nvmet_shares,omitzero"`
 	Origin                *PoolDatasetDetailsResultItemChildrenItemOrigin              `json:"origin,omitempty"`
 	Pool                  string                                                       `json:"pool,omitempty"`
 	Quota                 *PoolDatasetDetailsResultItemChildrenItemQuota               `json:"quota,omitempty"`
@@ -35,7 +37,7 @@ type PoolDatasetDetailsResultItemChildrenItem struct {
 	ReplicationTasksCount int                                                          `json:"replication_tasks_count,omitempty"`
 	Reservation           *PoolDatasetDetailsResultItemChildrenItemReservation         `json:"reservation,omitempty"`
 	RsyncTasksCount       int                                                          `json:"rsync_tasks_count,omitempty"`
-	SmbShares             []any                                                        `json:"smb_shares,omitzero"`
+	SmbShares             []PoolDatasetDetailsResultItemChildrenItemSmbSharesItem      `json:"smb_shares,omitzero"`
 	SnapshotCount         int                                                          `json:"snapshot_count,omitempty"`
 	SnapshotTasksCount    int                                                          `json:"snapshot_tasks_count,omitempty"`
 	Sync                  *PoolDatasetDetailsResultItemChildrenItemSync                `json:"sync,omitempty"`
@@ -46,8 +48,8 @@ type PoolDatasetDetailsResultItemChildrenItem struct {
 	Usedbydataset         *PoolDatasetDetailsResultItemChildrenItemUsedbydataset       `json:"usedbydataset,omitempty"`
 	Usedbysnapshots       *PoolDatasetDetailsResultItemChildrenItemUsedbysnapshots     `json:"usedbysnapshots,omitempty"`
 	UserProperties        map[string]any                                               `json:"user_properties,omitzero"`
-	VirtInstances         []any                                                        `json:"virt_instances,omitzero"`
 	Vms                   []any                                                        `json:"vms,omitzero"`
+	WebshareShares        []any                                                        `json:"webshare_shares,omitzero"`
 }
 
 // GetName is the record's Name, for code that handles records of several types alike.

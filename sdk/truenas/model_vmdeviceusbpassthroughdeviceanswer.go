@@ -10,6 +10,9 @@ type VmDeviceUsbPassthroughDeviceAnswer struct {
 	// USB device capability and identification information.
 	Capability *VmDeviceUsbPassthroughDeviceAnswerCapability `json:"capability,omitempty"`
 
+	// Human-readable description of the USB device.
+	Description string `json:"description,omitempty"`
+
 	// Error message if the device cannot be used for passthrough. `null` if no error.
 	Error string `json:"error,omitempty"`
 }

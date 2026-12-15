@@ -32,4 +32,7 @@ type DiskUpdateData struct {
 
 	// Name of the storage pool this disk belongs to. `null` if not part of any pool.
 	Pool string `json:"pool,omitempty"`
+
+	// SED Status of the disk. `null` if not yet determined.
+	SedStatus string `json:"sed_status,omitempty"`
 }

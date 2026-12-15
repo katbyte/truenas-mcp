@@ -3,10 +3,4 @@
 package truenas
 
 // MailSendResponse is the result of MailSend.
-type MailSendResponse struct {
-	Answer *bool
-}
-
-// Answered reports whether the server answered and the answer was decoded:
-// false for a call that failed.
-func (r MailSendResponse) Answered() bool { return r.Answer != nil }
+type MailSendResponse struct{}

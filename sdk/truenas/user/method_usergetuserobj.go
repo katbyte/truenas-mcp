@@ -16,7 +16,7 @@ import (
 // It changes nothing on the server.
 func (c Client) GetUserObj(ctx context.Context, getUserObj truenas.GetUserObj) (result truenas.UserGetUserObjResponse, err error) {
 	result.UserGetUserObjAnswer = &truenas.UserGetUserObjAnswer{}
-	params := client.CallParams(1, getUserObj)
+	params := client.CallParams(0, getUserObj)
 	var answer truenas.UserGetUserObjAnswer
 	if err := c.Caller.Call(ctx, "user.get_user_obj", params, &answer); err != nil {
 		return result, err

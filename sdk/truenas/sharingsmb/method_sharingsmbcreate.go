@@ -13,14 +13,14 @@ import (
 //
 // data: SMB share configuration data for the new share.
 func (c Client) Create(ctx context.Context, data truenas.SharingSmbCreateData) (result truenas.SharingSmbCreateResponse, err error) {
-	result.SmbShareQueryResultItem = &truenas.SmbShareQueryResultItem{}
+	result.SharingSMBQueryResultItem = &truenas.SharingSMBQueryResultItem{}
 	params := client.CallParams(1, data)
-	var answer truenas.SmbShareQueryResultItem
+	var answer truenas.SharingSMBQueryResultItem
 	if err := c.Caller.Call(ctx, "sharing.smb.create", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.SmbShareQueryResultItem = result.Answer
+	result.SharingSMBQueryResultItem = result.Answer
 
 	return result, nil
 }

@@ -58,6 +58,8 @@ Nothing of yours is ever a target: the tests and the setup both refuse a NAS tha
 
 It needs QEMU and an x86-64 Linux machine with `/dev/kvm`, which a GitHub runner is, so the `acceptance` workflow is where it runs. TrueNAS does not run on ARM, so on a Mac it would have to be emulated, which is refused unless `TRUENAS_TEST_ALLOW_EMULATION=1`.
 
+The NAS is TrueNAS 27.0.0. `TRUENAS_TEST_VERSION=25.10.7` makes the release before, which the tools are run against too.
+
 ## A NAS left up
 
 `eval "$(make testenv-up)"` starts the same NAS, set up by the same steps (`acceptance/setup`), and leaves it up with what is needed to log into it in the environment. `make test-live` runs the SDK's tests against it, `make test-live-tools` the tools', and `make testenv-down` removes it. What the NAS holds is written down in `acceptance/layout`.

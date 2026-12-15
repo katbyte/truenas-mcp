@@ -12,8 +12,14 @@ import (
 //
 // It changes nothing on the server.
 func (c Client) NicAttachChoices(ctx context.Context) (result truenas.VmDeviceNicAttachChoicesResponse, err error) {
+	result.DeviceNicAttachChoicesAnswer = &truenas.DeviceNicAttachChoicesAnswer{}
 	var params []any
-	err = c.Caller.Call(ctx, "vm.device.nic_attach_choices", params, &result.Answer)
+	var answer truenas.DeviceNicAttachChoicesAnswer
+	if err := c.Caller.Call(ctx, "vm.device.nic_attach_choices", params, &answer); err != nil {
+		return result, err
+	}
+	result.Answer = &answer
+	result.DeviceNicAttachChoicesAnswer = result.Answer
 
-	return result, err
+	return result, nil
 }

@@ -36,6 +36,7 @@ var scopedSecretNames = map[string][]string{
 	"app.registry.":    {"username"},
 	"app.image.":       {"username"},
 	"virt.instance.":   {"raw"},
+	"api_key.":         {"salt", "server_key", "stored_key"},
 }
 
 // wholeSecrets are the calls that take a secret by position or answer one bare, with no name on it to hide it by, beside every call under auth:
@@ -46,7 +47,7 @@ var scopedSecretNames = map[string][]string{
 // for what the source leaves unmarked, from the NAS's own description of its API. A new version's secret under a name nobody thought of fails there.
 var wholeSecrets = []string{
 	"user.setup_local_administrator", "user.set_password", "pool.dataset.export_key", "system.advanced.sed_global_password", "nvmet.host.generate_key",
-	"tn_connect.generate_claim_token", "cloudsync.credentials.verify",
+	"tn_connect.generate_claim_token", "cloudsync.credentials.verify", "truenas.license.upload", "api_key.convert_raw_key",
 	// these four carry another method's arguments or answer, whichever method it is, or answer an address that is good for one download by
 	// anyone who has it
 	"core.job_wait", "core.bulk", "core.download", "core.job_download_logs",

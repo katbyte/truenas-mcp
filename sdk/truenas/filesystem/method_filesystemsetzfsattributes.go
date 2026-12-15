@@ -12,6 +12,9 @@ import (
 // SetZfsAttributes calls filesystem.set_zfs_attributes. Set special ZFS-related file flags on the specified path.
 //
 // setZfsFileAttributes: FilesystemSetZfsAttributesArgs parameters.
+//
+// The server runs it as a job and answers when the job is done, on a connection that asked for that; one that did not is
+// answered the job's number instead.
 func (c Client) SetZfsAttributes(ctx context.Context, setZfsFileAttributes truenas.SetZfsFileAttributes) (result truenas.FilesystemSetZfsAttributesResponse, err error) {
 	result.FilesystemSetZfsAttributesAnswer = &truenas.FilesystemSetZfsAttributesAnswer{}
 	params := client.CallParams(1, setZfsFileAttributes)
@@ -23,4 +26,10 @@ func (c Client) SetZfsAttributes(ctx context.Context, setZfsFileAttributes truen
 	result.FilesystemSetZfsAttributesAnswer = result.Answer
 
 	return result, nil
+}
+
+// SetZfsAttributesCall is the call SetZfsAttributes makes, the method's name and its arguments as sent, for a connection that starts the job and
+// follows it rather than waiting for it.
+func SetZfsAttributesCall(setZfsFileAttributes truenas.SetZfsFileAttributes) (call string, params []any) {
+	return "filesystem.set_zfs_attributes", client.CallParams(1, setZfsFileAttributes)
 }

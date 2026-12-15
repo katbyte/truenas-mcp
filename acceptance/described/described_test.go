@@ -10,7 +10,7 @@ import (
 )
 
 // release is the description these tests read: the one kept in api-defs.
-const release = "25.10.7"
+const release = "27.0.0"
 
 func load(t *testing.T) map[string]described.Method {
 	t.Helper()
@@ -74,7 +74,7 @@ func TestTheDescriptionHoldsWhatItIsSaidToHold(t *testing.T) {
 		got[m.Kind()]++
 	}
 
-	want := map[described.Kind]int{described.Read: 252, described.ReadWithArguments: 121, described.ReadJob: 4, described.Write: 343, described.File: 16, described.Session: 33}
+	want := map[described.Kind]int{described.Read: 288, described.ReadWithArguments: 124, described.ReadJob: 4, described.Write: 375, described.File: 16, described.Session: 34}
 	for kind, n := range want {
 		if got[kind] != n {
 			t.Errorf("%d methods are sorted as %q, want %d", got[kind], kind, n)
@@ -86,7 +86,7 @@ func TestTheDescriptionHoldsWhatItIsSaidToHold(t *testing.T) {
 }
 
 // Most methods the read-only role may call, it may call because they need a role that only reads. These are the ones it is given by name, and
-// nothing in the description says which of them only read: each was looked at, and five do more. A release that hands the role another one
+// nothing in the description says which of them only read: each was looked at, and six do more. A release that hands the role another one
 // fails here until that one has been looked at too.
 func TestEveryMethodTheReadOnlyRoleIsGivenByNameHasBeenLookedAt(t *testing.T) {
 	t.Parallel()
@@ -94,9 +94,9 @@ func TestEveryMethodTheReadOnlyRoleIsGivenByNameHasBeenLookedAt(t *testing.T) {
 	reads := []string{
 		"acme.dns.authenticator.authenticator_schemas", "auth.mechanism_choices", "boot.get_state", "device.get_info", "ipmi.is_loaded", "nfs.get_nfs3_clients", "nfs.get_nfs4_clients",
 		"sharing.smb.share_precheck", "system.debug", "system.global.id", "system.host_id", "system.info", "truenas.get_chassis_hardware", "truenas.get_eula", "truenas.is_eula_accepted",
-		"truenas.is_ix_hardware", "truenas.is_production", "vmware.dataset_has_vms", "vmware.get_datastores", "vmware.match_datastores_with_datasets",
+		"truenas.is_ix_hardware", "truenas.is_production", "truenas.license.fingerprint", "truenas.license.info", "truesearch.query", "vmware.dataset_has_vms", "vmware.get_datastores", "vmware.match_datastores_with_datasets", "webui.crypto.get_certificate_domain_names", "webui.main.dashboard.sys_info",
 	}
-	more := []string{"api_key.create", "api_key.update", "api_key.delete", "support.new_ticket", "support.attach_ticket"}
+	more := []string{"api_key.create", "api_key.update", "api_key.delete", "support.new_ticket", "support.attach_ticket", "privilege.become_readonly"}
 
 	var given []string
 	for name, m := range load(t) {

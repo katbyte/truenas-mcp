@@ -78,8 +78,10 @@ func TestAnAppIsRunStoppedAndRemovedAndOneThatFailsSaysSo(t *testing.T) {
 		if err := conn.Call(after, "docker.update", []any{map[string]any{"pool": nil}}, nil); err != nil {
 			t.Errorf("telling the NAS to keep apps nowhere: %v", err)
 		}
-		if err := conn.Call(after, "pool.dataset.delete", []any{layout.Pool + "/ix-apps", map[string]any{"recursive": true, "force": true}}, nil); err != nil && !truenasrpc.IsNotFound(err) {
-			t.Errorf("removing where the apps were kept: %v", err)
+
+		// a 27 lets nobody remove where the apps were kept: it stays on the pool, with no apps in it, for as long as the pool does
+		if err := conn.Call(after, "pool.dataset.delete", []any{layout.Pool + "/ix-apps", map[string]any{"recursive": true, "force": true}}, nil); !truenasrpc.IsInvalid(err) || !strings.Contains(err.Error(), "is an invalid location") {
+			t.Errorf("removing where the apps were kept was answered %v; want it refused as an invalid location", err)
 		}
 	})
 	if kept.Pool == nil || *kept.Pool != layout.Pool || kept.Dataset == nil {

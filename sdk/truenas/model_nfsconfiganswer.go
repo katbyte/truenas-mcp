@@ -16,8 +16,7 @@ type NfsConfigAnswer struct {
 	// Report status of NFS Principal Name in keytab (status only).
 	KeytabHasNfsSpn bool `json:"keytab_has_nfs_spn"`
 
-	// Report status of 'servers' field.
-	// If true, the number of nfsd is managed by the server (status only).
+	// Report status of 'servers' field. If true, the number of nfsd is managed by the server (status only).
 	ManagedNfsd bool `json:"managed_nfsd"`
 
 	// Enable or disable mountd logging.

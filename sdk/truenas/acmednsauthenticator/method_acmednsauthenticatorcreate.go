@@ -13,14 +13,14 @@ import (
 //
 // dnsAuthenticatorCreate: DNSAuthenticatorCreateArgs parameters.
 func (c Client) Create(ctx context.Context, dnsAuthenticatorCreate truenas.DnsAuthenticatorCreate) (result truenas.AcmeDnsAuthenticatorCreateResponse, err error) {
-	result.ACMEDNSAuthenticatorQueryResultItem = &truenas.ACMEDNSAuthenticatorQueryResultItem{}
+	result.DNSAuthenticatorQueryResultItem = &truenas.DNSAuthenticatorQueryResultItem{}
 	params := client.CallParams(1, dnsAuthenticatorCreate)
-	var answer truenas.ACMEDNSAuthenticatorQueryResultItem
+	var answer truenas.DNSAuthenticatorQueryResultItem
 	if err := c.Caller.Call(ctx, "acme.dns.authenticator.create", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.ACMEDNSAuthenticatorQueryResultItem = result.Answer
+	result.DNSAuthenticatorQueryResultItem = result.Answer
 
 	return result, nil
 }

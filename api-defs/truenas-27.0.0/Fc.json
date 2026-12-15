@@ -1,0 +1,34 @@
+{
+  "Name": "Fc",
+  "Tag": "fc",
+  "Operations": [
+    {
+      "Name": "FcCapable",
+      "OperationId": "fc.capable",
+      "Method": "CALL",
+      "Path": "fc.capable",
+      "Description": "Returns ``true`` if the system is licensed for FIBRECHANNEL and contains\none or more Fibre Channel cards. ``false`` otherwise.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Boolean"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "fc.capable",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "SHARING_ISCSI_READ",
+          "SHARING_ISCSI_TARGET_READ",
+          "SHARING_ISCSI_TARGET_WRITE",
+          "SHARING_ISCSI_WRITE",
+          "SHARING_READ",
+          "SHARING_WRITE"
+        ]
+      }
+    }
+  ]
+}

@@ -3,8 +3,6 @@
 package truenas
 
 // FailoverRebootInfoAnswer is the "FailoverRebootInfoAnswer" schema.
-//
-// FailoverRebootInfoResult return fields.
 type FailoverRebootInfoAnswer struct {
 	// Reboot information for the other node in the failover pair or `null` if not available.
 	OtherNode *RebootInfo `json:"other_node,omitempty"`

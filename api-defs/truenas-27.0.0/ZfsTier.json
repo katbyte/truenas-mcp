@@ -1,0 +1,850 @@
+{
+  "Name": "ZfsTier",
+  "Tag": "zfs.tier",
+  "Operations": [
+    {
+      "Name": "ZfsTierConfig",
+      "OperationId": "zfs.tier.config",
+      "Method": "CALL",
+      "Path": "zfs.tier.config",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "ZfsTierConfigAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.tier.config",
+        "Read": true,
+        "Roles": [
+          "DATASET_READ",
+          "DATASET_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      }
+    },
+    {
+      "Name": "ZfsTierDatasetSetTier",
+      "OperationId": "zfs.tier.dataset_set_tier",
+      "Method": "CALL",
+      "Path": "zfs.tier.dataset_set_tier",
+      "Description": "Set the performance tier for a ZFS dataset, optionally migrating existing data.\n\nDatasets with ZFS deduplication enabled cannot be assigned a tier.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "TierInfo"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.tier.dataset_set_tier",
+        "Roles": [
+          "DATASET_WRITE",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "zfs_tier_dataset_set_tier",
+          "Argument": "zfsTierDatasetSetTier",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsTierDatasetSetTier"
+          },
+          "Required": true,
+          "Description": "ZfsTierDatasetSetTierArgs parameters."
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierRewriteJobCancel",
+      "OperationId": "zfs.tier.rewrite_job_cancel",
+      "Method": "CALL",
+      "Path": "zfs.tier.rewrite_job_cancel",
+      "Description": "Cancel a running or queued rewrite job.",
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.tier.rewrite_job_cancel",
+        "Roles": [
+          "DATASET_WRITE",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "zfs_tier_rewrite_job_cancel",
+          "Argument": "zfsTierRewriteJobCancel",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsTierRewriteJobCancel"
+          },
+          "Required": true,
+          "Description": "ZfsTierRewriteJobCancelArgs parameters."
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierRewriteJobCreate",
+      "OperationId": "zfs.tier.rewrite_job_create",
+      "Method": "CALL",
+      "Path": "zfs.tier.rewrite_job_create",
+      "Description": "Create a new rewrite job for the specified ZFS dataset.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "ZfsTierRewriteJobCreateAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.tier.rewrite_job_create",
+        "Roles": [
+          "DATASET_WRITE",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "zfs_tier_rewrite_job_create",
+          "Argument": "zfsTierRewriteJobCreate",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsTierRewriteJobCreate"
+          },
+          "Required": true,
+          "Description": "ZfsTierRewriteJobCreateArgs parameters."
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierRewriteJobFailures",
+      "OperationId": "zfs.tier.rewrite_job_failures",
+      "Method": "CALL",
+      "Path": "zfs.tier.rewrite_job_failures",
+      "Description": "List files that failed to be rewritten during a rewrite job.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "RawObject"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.tier.rewrite_job_failures",
+        "Read": true,
+        "Roles": [
+          "DATASET_READ",
+          "DATASET_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "zfs_tier_rewrite_job_failures",
+          "Argument": "zfsTierRewriteJobFailures",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsTierRewriteJobFailures"
+          },
+          "Required": true,
+          "Description": "ZfsTierRewriteJobFailuresArgs parameters."
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierRewriteJobQuery",
+      "OperationId": "zfs.tier.rewrite_job_query",
+      "Method": "CALL",
+      "Path": "zfs.tier.rewrite_job_query",
+      "Description": "Query rewrite jobs, optionally filtered by status.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "RawObject"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.tier.rewrite_job_query",
+        "Read": true,
+        "Roles": [
+          "DATASET_READ",
+          "DATASET_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "zfs_tier_rewrite_job_query",
+          "Argument": "zfsTierRewriteJobQuery",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsTierRewriteJobQuery"
+          },
+          "Description": "ZfsTierRewriteJobQueryArgs parameters."
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierRewriteJobRecover",
+      "OperationId": "zfs.tier.rewrite_job_recover",
+      "Method": "CALL",
+      "Path": "zfs.tier.rewrite_job_recover",
+      "Description": "Recover a rewrite job in ERROR state by reissuing failed rewrites.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "ZfsTierRewriteJobRecoverAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.tier.rewrite_job_recover",
+        "Roles": [
+          "DATASET_WRITE",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "zfs_tier_rewrite_job_recover",
+          "Argument": "zfsTierRewriteJobRecover",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsTierRewriteJobRecover"
+          },
+          "Required": true,
+          "Description": "ZfsTierRewriteJobRecoverArgs parameters."
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierRewriteJobStatus",
+      "OperationId": "zfs.tier.rewrite_job_status",
+      "Method": "CALL",
+      "Path": "zfs.tier.rewrite_job_status",
+      "Description": "Get detailed status and statistics for a specific rewrite job.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "ZfsTierRewriteJobStatusAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.tier.rewrite_job_status",
+        "Read": true,
+        "Roles": [
+          "DATASET_READ",
+          "DATASET_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "zfs_tier_rewrite_job_status",
+          "Argument": "zfsTierRewriteJobStatus",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsTierRewriteJobStatus2"
+          },
+          "Required": true,
+          "Description": "ZfsTierRewriteJobStatusArgs parameters."
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierUpdate",
+      "OperationId": "zfs.tier.update",
+      "Method": "CALL",
+      "Path": "zfs.tier.update",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "ZfsTierUpdateAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.tier.update",
+        "Roles": [
+          "DATASET_WRITE",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "zfs_tier_update",
+          "Argument": "zfsTierUpdate",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsTierUpdate"
+          },
+          "Description": "ZfsTierUpdateArgs parameters."
+        }
+      ]
+    }
+  ],
+  "Models": [
+    {
+      "Name": "ZfsTierConfigAnswer",
+      "SchemaName": "ZfsTierConfigAnswer",
+      "Fields": [
+        {
+          "Name": "Enabled",
+          "JsonName": "enabled",
+          "Description": "Whether the ZFS tier service is enabled.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Placeholder identifier. Not used; there is only one configuration instance.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "MaxConcurrentJobs",
+          "JsonName": "max_concurrent_jobs",
+          "Description": "Maximum number of rewrite jobs that execute simultaneously. Jobs submitted beyond this limit are held in a QUEUED state until a slot becomes available (1-10).",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "MaxUsedPercentage",
+          "JsonName": "max_used_percentage",
+          "Description": "Abort rewrites when filesystem usage reaches this percentage threshold (70-95).",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "SpecialClassMetadataReservePct",
+          "JsonName": "special_class_metadata_reserve_pct",
+          "Description": "Percentage of PERFORMANCE tier space reserved for metadata. Metadata is always written to the PERFORMANCE tier, but data is only placed there while allocated space stays below `100 - special_class_metadata_reserve_pct` percent of total PERFORMANCE tier capacity. Beyond that threshold data falls back to the REGULAR tier. Corresponds to the ZFS kernel parameter `zfs_special_class_metadata_reserve_pct` (default: 25).",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierDatasetSetTier",
+      "SchemaName": "ZfsTierDatasetSetTier",
+      "Description": "ZfsTierDatasetSetTierArgs parameters.",
+      "Fields": [
+        {
+          "Name": "DatasetName",
+          "JsonName": "dataset_name",
+          "Description": "ZFS dataset to configure (e.g. `tank/data`).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "MoveExistingData",
+          "JsonName": "move_existing_data",
+          "Description": "When `true`, immediately create a rewrite job to physically migrate existing data to match the new tier.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "TierType",
+          "JsonName": "tier_type",
+          "Description": "Storage performance tier for this dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsTierDatasetSetTierTierType"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierRewriteJobCancel",
+      "SchemaName": "ZfsTierRewriteJobCancel",
+      "Description": "ZfsTierRewriteJobCancelArgs parameters.",
+      "Fields": [
+        {
+          "Name": "TierJobId",
+          "JsonName": "tier_job_id",
+          "Description": "Rewrite job to cancel, in `dataset_name@job_uuid` format.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierRewriteJobCreate",
+      "SchemaName": "ZfsTierRewriteJobCreate",
+      "Description": "ZfsTierRewriteJobCreateArgs parameters.",
+      "Fields": [
+        {
+          "Name": "DatasetName",
+          "JsonName": "dataset_name",
+          "Description": "ZFS dataset to rewrite (e.g. `tank/data`). Only one job may exist per dataset at a time; creating a second returns an error.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierRewriteJobCreateAnswer",
+      "SchemaName": "ZfsTierRewriteJobCreateAnswer",
+      "Description": "The newly created rewrite job, initially in `QUEUED` state.",
+      "Fields": [
+        {
+          "Name": "DatasetName",
+          "JsonName": "dataset_name",
+          "Description": "ZFS dataset this job is operating on.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "JobUuid",
+          "JsonName": "job_uuid",
+          "Description": "Unique identifier for this rewrite job.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Status",
+          "JsonName": "status",
+          "Description": "Current lifecycle state of the job.\n\n* `COMPLETE` - All files in the dataset have been processed.\n* `RUNNING` - Job is actively processing files.\n* `QUEUED` - Job is waiting for a free execution slot (see `max_concurrent_jobs`).\n* `CANCELLED` - Job was stopped via `zfs_tier_job.cancel`. Not resumable.\n* `STOPPED` - Job was RUNNING but its process is no longer active (e.g. daemon restart). This state is computed on read and is never written to persistent storage.\n* `ERROR` - Job halted due to an unrecoverable error. Use `zfs_tier_job.recover` to retry failed files.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsTierRewriteJobStatus"
+          }
+        },
+        {
+          "Name": "TierJobId",
+          "JsonName": "tier_job_id",
+          "Description": "Rewrite job identifier in `dataset_name@job_uuid` format.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierRewriteJobFailures",
+      "SchemaName": "ZfsTierRewriteJobFailures",
+      "Description": "ZfsTierRewriteJobFailuresArgs parameters.",
+      "Fields": [
+        {
+          "Name": "QueryFilters",
+          "JsonName": "query-filters",
+          "Description": "Additional filters to apply to the results.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "QueryOptions",
+          "JsonName": "query-options",
+          "Description": "Options controlling sort order, pagination, and result format.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "QueryOptions"
+          }
+        },
+        {
+          "Name": "TierJobId",
+          "JsonName": "tier_job_id",
+          "Description": "Rewrite job to query, in `dataset_name@job_uuid` format.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierRewriteJobQuery",
+      "SchemaName": "ZfsTierRewriteJobQuery",
+      "Description": "ZfsTierRewriteJobQueryArgs parameters.",
+      "Fields": [
+        {
+          "Name": "QueryFilters",
+          "JsonName": "query-filters",
+          "Description": "Additional filters to apply to the results.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "QueryOptions",
+          "JsonName": "query-options",
+          "Description": "Options controlling sort order, pagination, and result format.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "QueryOptions"
+          }
+        },
+        {
+          "Name": "Status",
+          "JsonName": "status",
+          "Description": "Limit results to jobs in the specified states. Pass `null` or omit to return all jobs.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "ZfsTierRewriteJobStatus"
+            }
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierRewriteJobRecover",
+      "SchemaName": "ZfsTierRewriteJobRecover",
+      "Description": "ZfsTierRewriteJobRecoverArgs parameters.",
+      "Fields": [
+        {
+          "Name": "TierJobId",
+          "JsonName": "tier_job_id",
+          "Description": "Rewrite job to recover, in `dataset_name@job_uuid` format. The job must be in `ERROR` state.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierRewriteJobRecoverAnswer",
+      "SchemaName": "ZfsTierRewriteJobRecoverAnswer",
+      "Description": "The job after recovery is initiated. Status will be `RUNNING` if failed files remain to be retried, or `COMPLETE` if all previously failed files were retried successfully.",
+      "Fields": [
+        {
+          "Name": "DatasetName",
+          "JsonName": "dataset_name",
+          "Description": "ZFS dataset this job is operating on.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "JobUuid",
+          "JsonName": "job_uuid",
+          "Description": "Unique identifier for this rewrite job.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Status",
+          "JsonName": "status",
+          "Description": "Current lifecycle state of the job.\n\n* `COMPLETE` - All files in the dataset have been processed.\n* `RUNNING` - Job is actively processing files.\n* `QUEUED` - Job is waiting for a free execution slot (see `max_concurrent_jobs`).\n* `CANCELLED` - Job was stopped via `zfs_tier_job.cancel`. Not resumable.\n* `STOPPED` - Job was RUNNING but its process is no longer active (e.g. daemon restart). This state is computed on read and is never written to persistent storage.\n* `ERROR` - Job halted due to an unrecoverable error. Use `zfs_tier_job.recover` to retry failed files.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsTierRewriteJobStatus"
+          }
+        },
+        {
+          "Name": "TierJobId",
+          "JsonName": "tier_job_id",
+          "Description": "Rewrite job identifier in `dataset_name@job_uuid` format.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierRewriteJobStats",
+      "SchemaName": "ZfsTierRewriteJobStats",
+      "Fields": [
+        {
+          "Name": "CountBytes",
+          "JsonName": "count_bytes",
+          "Description": "Bytes processed in the current run. Reset to zero on each resume.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "CountItems",
+          "JsonName": "count_items",
+          "Description": "Number of files processed in the current run. Reset to zero on each resume.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Failures",
+          "JsonName": "failures",
+          "Description": "Cumulative count of files that failed rewriting across all runs of this job.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "InitialTime",
+          "JsonName": "initial_time",
+          "Description": "Unix timestamp (seconds) when the job was first created. Preserved across resumes.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Name of the file currently being processed.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Parent",
+          "JsonName": "parent",
+          "Description": "Directory path of the file currently being processed. Also used as the resume checkpoint if the job is interrupted.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "StartTime",
+          "JsonName": "start_time",
+          "Description": "Unix timestamp (seconds) when the current run started. Reset each time the job is resumed or recovered.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Success",
+          "JsonName": "success",
+          "Description": "Cumulative count of files successfully rewritten across all runs of this job.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "TotalBytes",
+          "JsonName": "total_bytes",
+          "Description": "Total bytes to process across the entire dataset.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "TotalItems",
+          "JsonName": "total_items",
+          "Description": "Total number of files to process across the entire dataset.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "UpdateTime",
+          "JsonName": "update_time",
+          "Description": "Unix timestamp (seconds) of the most recent statistics update.",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierRewriteJobStatus2",
+      "SchemaName": "ZfsTierRewriteJobStatus2",
+      "Description": "ZfsTierRewriteJobStatusArgs parameters.",
+      "Fields": [
+        {
+          "Name": "TierJobId",
+          "JsonName": "tier_job_id",
+          "Description": "Rewrite job to query, in `dataset_name@job_uuid` format.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierRewriteJobStatusAnswer",
+      "SchemaName": "ZfsTierRewriteJobStatusAnswer",
+      "Description": "Current status and statistics for the requested rewrite job.",
+      "Fields": [
+        {
+          "Name": "DatasetName",
+          "JsonName": "dataset_name",
+          "Description": "ZFS dataset this job is operating on.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Error",
+          "JsonName": "error",
+          "Description": "Error message describing why the job entered `ERROR` state, otherwise `null`.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "JobUuid",
+          "JsonName": "job_uuid",
+          "Description": "Unique identifier for this rewrite job.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Stats",
+          "JsonName": "stats",
+          "Description": "Progress statistics, or `null` if no statistics have been recorded yet.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsTierRewriteJobStats"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Status",
+          "JsonName": "status",
+          "Description": "Current lifecycle state of the job.\n\n* `COMPLETE` - All files in the dataset have been processed.\n* `RUNNING` - Job is actively processing files.\n* `QUEUED` - Job is waiting for a free execution slot (see `max_concurrent_jobs`).\n* `CANCELLED` - Job was stopped via `zfs_tier_job.cancel`. Not resumable.\n* `STOPPED` - Job was RUNNING but its process is no longer active (e.g. daemon restart). This state is computed on read and is never written to persistent storage.\n* `ERROR` - Job halted due to an unrecoverable error. Use `zfs_tier_job.recover` to retry failed files.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsTierRewriteJobStatus"
+          }
+        },
+        {
+          "Name": "TierJobId",
+          "JsonName": "tier_job_id",
+          "Description": "Rewrite job identifier in `dataset_name@job_uuid` format.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierUpdate",
+      "SchemaName": "ZfsTierUpdate",
+      "Description": "ZfsTierUpdateArgs parameters.",
+      "Fields": [
+        {
+          "Name": "Enabled",
+          "JsonName": "enabled",
+          "Description": "Whether the ZFS tier service is enabled.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "MaxConcurrentJobs",
+          "JsonName": "max_concurrent_jobs",
+          "Description": "Maximum number of rewrite jobs that execute simultaneously. Jobs submitted beyond this limit are held in a QUEUED state until a slot becomes available (1-10).",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "MaxUsedPercentage",
+          "JsonName": "max_used_percentage",
+          "Description": "Abort rewrites when filesystem usage reaches this percentage threshold (70-95).",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "SpecialClassMetadataReservePct",
+          "JsonName": "special_class_metadata_reserve_pct",
+          "Description": "Percentage of PERFORMANCE tier space reserved for metadata. Metadata is always written to the PERFORMANCE tier, but data is only placed there while allocated space stays below `100 - special_class_metadata_reserve_pct` percent of total PERFORMANCE tier capacity. Beyond that threshold data falls back to the REGULAR tier. Corresponds to the ZFS kernel parameter `zfs_special_class_metadata_reserve_pct` (default: 25).",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsTierUpdateAnswer",
+      "SchemaName": "ZfsTierUpdateAnswer",
+      "Description": "The updated ZFS tier daemon configuration.",
+      "Fields": [
+        {
+          "Name": "Enabled",
+          "JsonName": "enabled",
+          "Description": "Whether the ZFS tier service is enabled.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Placeholder identifier. Not used; there is only one configuration instance.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "MaxConcurrentJobs",
+          "JsonName": "max_concurrent_jobs",
+          "Description": "Maximum number of rewrite jobs that execute simultaneously. Jobs submitted beyond this limit are held in a QUEUED state until a slot becomes available (1-10).",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "MaxUsedPercentage",
+          "JsonName": "max_used_percentage",
+          "Description": "Abort rewrites when filesystem usage reaches this percentage threshold (70-95).",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "SpecialClassMetadataReservePct",
+          "JsonName": "special_class_metadata_reserve_pct",
+          "Description": "Percentage of PERFORMANCE tier space reserved for metadata. Metadata is always written to the PERFORMANCE tier, but data is only placed there while allocated space stays below `100 - special_class_metadata_reserve_pct` percent of total PERFORMANCE tier capacity. Beyond that threshold data falls back to the REGULAR tier. Corresponds to the ZFS kernel parameter `zfs_special_class_metadata_reserve_pct` (default: 25).",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    }
+  ],
+  "Constants": [
+    {
+      "Name": "ZfsTierDatasetSetTierTierType",
+      "SchemaName": "ZfsTierDatasetSetTierTierType",
+      "Description": "Storage performance tier for this dataset.",
+      "Values": [
+        {
+          "Name": "ZfsTierDatasetSetTierTierTypeREGULAR",
+          "Value": "REGULAR"
+        },
+        {
+          "Name": "ZfsTierDatasetSetTierTierTypePERFORMANCE",
+          "Value": "PERFORMANCE"
+        }
+      ]
+    }
+  ]
+}

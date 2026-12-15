@@ -16,14 +16,14 @@ import (
 // The server runs it as a job and answers when the job is done, on a connection that asked for that; one that did not is
 // answered the job's number instead.
 func (c Client) NewTicket(ctx context.Context, data truenas.SupportNewTicketData) (result truenas.SupportNewTicketResponse, err error) {
-	result.SupportNewTicketAnswer = &truenas.SupportNewTicketAnswer{}
+	result.SupportNewTicket = &truenas.SupportNewTicket{}
 	params := client.CallParams(1, data)
-	var answer truenas.SupportNewTicketAnswer
+	var answer truenas.SupportNewTicket
 	if err := c.Caller.Call(ctx, "support.new_ticket", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.SupportNewTicketAnswer = result.Answer
+	result.SupportNewTicket = result.Answer
 
 	return result, nil
 }

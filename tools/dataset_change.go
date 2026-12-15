@@ -324,7 +324,7 @@ func registerDatasetChanges(r *registry) {
 			return nil, out, fmt.Errorf("%s has %s under it: %s. recursive removes them with it", name, several(len(under), "dataset or volume", "datasets and volumes"), inWords(under))
 		}
 
-		if _, err := r.typed.PoolDataset.Delete(ctx, name, truenas.PoolDatasetDeleteOptions{Recursive: pointer.To(in.Recursive), Force: pointer.To(in.Force)}); err != nil {
+		if _, err := r.typed.PoolDataset.Delete(ctx, name, truenas.DeleteOptions2{Recursive: pointer.To(in.Recursive), Force: pointer.To(in.Force)}); err != nil {
 			return nil, out, fmt.Errorf("%s was not removed: %w", name, err)
 		}
 		switch err := datasetAbsent(ctx, r, name); {

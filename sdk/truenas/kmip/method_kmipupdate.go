@@ -17,7 +17,7 @@ import (
 // answered the job's number instead.
 func (c Client) Update(ctx context.Context, kmipUpdate truenas.KmipUpdate) (result truenas.KmipUpdateResponse, err error) {
 	result.KmipUpdateAnswer = &truenas.KmipUpdateAnswer{}
-	params := client.CallParams(1, kmipUpdate)
+	params := client.CallParams(0, kmipUpdate)
 	var answer truenas.KmipUpdateAnswer
 	if err := c.Caller.Call(ctx, "kmip.update", params, &answer); err != nil {
 		return result, err
@@ -31,5 +31,5 @@ func (c Client) Update(ctx context.Context, kmipUpdate truenas.KmipUpdate) (resu
 // UpdateCall is the call Update makes, the method's name and its arguments as sent, for a connection that starts the job and
 // follows it rather than waiting for it.
 func UpdateCall(kmipUpdate truenas.KmipUpdate) (call string, params []any) {
-	return "kmip.update", client.CallParams(1, kmipUpdate)
+	return "kmip.update", client.CallParams(0, kmipUpdate)
 }

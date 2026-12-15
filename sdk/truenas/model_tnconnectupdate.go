@@ -8,13 +8,4 @@ package truenas
 type TnConnectUpdate struct {
 	// Whether to enable the TrueNAS Connect service.
 	Enabled *bool `json:"enabled,omitempty"`
-
-	// Array of network interface names that TrueNAS Connect should use.
-	Interfaces []string `json:"interfaces,omitzero"`
-
-	// Array of IP addresses that TrueNAS Connect should bind to and advertise.
-	Ips []string `json:"ips,omitzero"`
-
-	// Whether to automatically use all available network interfaces.
-	UseAllInterfaces *bool `json:"use_all_interfaces,omitempty"`
 }

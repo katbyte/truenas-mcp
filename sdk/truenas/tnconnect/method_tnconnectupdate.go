@@ -14,7 +14,7 @@ import (
 // tnConnectUpdate: TrueNASConnectUpdateArgs parameters.
 func (c Client) Update(ctx context.Context, tnConnectUpdate truenas.TnConnectUpdate) (result truenas.TnConnectUpdateResponse, err error) {
 	result.TnConnectUpdateAnswer = &truenas.TnConnectUpdateAnswer{}
-	params := client.CallParams(1, tnConnectUpdate)
+	params := client.CallParams(0, tnConnectUpdate)
 	var answer truenas.TnConnectUpdateAnswer
 	if err := c.Caller.Call(ctx, "tn_connect.update", params, &answer); err != nil {
 		return result, err

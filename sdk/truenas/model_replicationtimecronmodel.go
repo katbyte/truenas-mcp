@@ -9,21 +9,21 @@ type ReplicationTimeCronModel struct {
 	// Start time of the window when snapshots can be taken.
 	Begin string `json:"begin,omitempty"`
 
-	// "1" - "31"
+	// "1" - "31".
 	Dom string `json:"dom,omitempty"`
 
-	// "1" (Monday) - "7" (Sunday)
+	// "1" (Monday) - "7" (Sunday).
 	Dow string `json:"dow,omitempty"`
 
 	// End time of the window when snapshots can be taken.
 	End string `json:"end,omitempty"`
 
-	// "00" - "23"
+	// "00" - "23".
 	Hour string `json:"hour,omitempty"`
 
 	// Minute when snapshots should be taken (cron format).
 	Minute string `json:"minute,omitempty"`
 
-	// "1" (January) - "12" (December)
+	// "1" (January) - "12" (December).
 	Month string `json:"month,omitempty"`
 }

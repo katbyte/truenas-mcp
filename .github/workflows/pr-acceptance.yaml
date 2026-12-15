@@ -34,8 +34,16 @@ jobs:
         include:
           - suite: sdk
             target: testacc
+            version: 27.0.0
           - suite: tools
             target: testacc-tools
+            version: 27.0.0
+          # the client is made from the newest release's description, and the tools have to run on the release before all the same
+          - suite: tools-on-25.10
+            target: testacc-tools
+            version: 25.10.7
+    env:
+      TRUENAS_TEST_VERSION: ${{ matrix.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,7 +74,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/truenas-mcp/testenv/installed-*.qcow2
-          key: truenas-installed-${{ hashFiles('.scripts/testenv.sh', 'acceptance/testnas/installer.go') }}
+          key: truenas-installed-${{ matrix.version }}-${{ hashFiles('.scripts/testenv.sh', 'acceptance/testnas/installer.go') }}
 
       # the installer disc is over 2 GB and is only needed for the install, so it is not kept
       - name: Install TrueNAS
@@ -80,7 +88,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/truenas-mcp/testenv/installed-*.qcow2
-          key: truenas-installed-${{ hashFiles('.scripts/testenv.sh', 'acceptance/testnas/installer.go') }}
+          key: truenas-installed-${{ matrix.version }}-${{ hashFiles('.scripts/testenv.sh', 'acceptance/testnas/installer.go') }}
 
       # make owns the machine's life, so CI runs exactly what a developer with such a machine runs
       - name: Run the live suite

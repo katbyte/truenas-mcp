@@ -13,7 +13,7 @@ import (
 //
 // options: CoreArpArgs parameters.
 func (c Client) Arp(ctx context.Context, options truenas.CoreArpOptions) (result truenas.CoreArpResponse, err error) {
-	params := client.CallParams(1, options)
+	params := client.CallParams(0, options)
 	err = c.Caller.Call(ctx, "core.arp", params, &result.Answer)
 
 	return result, err

@@ -191,8 +191,10 @@ func TestAScrubFindsADiskThatLiesRepairsItAndSaysWhatCouldNotBeRepaired(t *testi
 
 	repaired := lookedAt(ctx, t, conn, name)
 	t.Logf("with one disk written over, after a scrub, the pool says: %s", repaired.says())
-	if repaired.Healthy {
-		t.Error("the pool is still called healthy after a scrub found one of its disks giving back what was never written")
+
+	// a 27 calls the pool healthy still, and warns of it, where a NAS before it said unhealthy and did not warn. ZFS's code says it on either
+	if !repaired.Healthy || !repaired.Warning || repaired.Code == nil || *repaired.Code != "FAILING_DEV" {
+		t.Error("after a scrub found one of its disks giving back what was never written, a 27.0.0 says the pool is healthy, with a warning, and FAILING_DEV")
 	}
 	if len(repaired.Topology.Data) != 1 || len(repaired.Topology.Data[0].Children) != 2 {
 		t.Fatalf("the pool does not read as one pair of disks: %s", repaired.says())
@@ -235,8 +237,10 @@ func TestAScrubFindsADiskThatLiesRepairsItAndSaysWhatCouldNotBeRepaired(t *testi
 
 	lost := lookedAt(ctx, t, conn, name)
 	t.Logf("with both disks written over, after a scrub, the pool says: %s", lost.says())
-	if lost.Healthy {
-		t.Error("the pool is called healthy after a scrub found damage it could not repair")
+
+	// and the same of data that is lost
+	if !lost.Healthy || !lost.Warning || lost.Code == nil || *lost.Code != "CORRUPT_DATA" {
+		t.Error("after a scrub found damage it could not repair, a 27.0.0 says the pool is healthy, with a warning, and CORRUPT_DATA")
 	}
 	if lost.Scan == nil || lost.Scan.Errors == nil || *lost.Scan.Errors == 0 {
 		t.Error("the scrub is said to have left nothing unrepaired, with both copies of what the pool held written over")

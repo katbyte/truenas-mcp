@@ -1,0 +1,69 @@
+{
+  "Name": "WebuiCrypto",
+  "Tag": "webui.crypto",
+  "Operations": [
+    {
+      "Name": "WebuiCryptoCsrProfiles",
+      "OperationId": "webui.crypto.csr_profiles",
+      "Method": "CALL",
+      "Path": "webui.crypto.csr_profiles",
+      "Description": "Return predefined CSR profiles for common certificate roles.\n\nThere is a profile for each combination of role (a TLS server certificate, or a TLS\nclient certificate used when TrueNAS authenticates itself to a remote service) and key\ntype (RSA or EC). Each one provides recommended defaults for the key parameters, the\ndigest algorithm, and the X.509 extensions (basic constraints, key usage, extended key\nusage).\n\nThe profiles are advisory: they are intended to prefill the CSR form and are not applied\nby :method:`certificate.create`, which must be passed these values explicitly.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Dictionary",
+          "NestedItem": {
+            "Type": "Any"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "webui.crypto.csr_profiles",
+        "Read": true,
+        "Roles": [
+          "CERTIFICATE_READ",
+          "CERTIFICATE_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      }
+    },
+    {
+      "Name": "WebuiCryptoGetCertificateDomainNames",
+      "OperationId": "webui.crypto.get_certificate_domain_names",
+      "Method": "CALL",
+      "Path": "webui.crypto.get_certificate_domain_names",
+      "Description": "Return the domain names associated with a certificate.\n\nThis includes the Common Name (if set) followed by any Subject Alternative\nNames (SANs).",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Any"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "webui.crypto.get_certificate_domain_names",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "cert_id",
+          "Argument": "certId",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Required": true,
+          "Description": "ID of the certificate to extract domain names from."
+        }
+      ]
+    }
+  ]
+}

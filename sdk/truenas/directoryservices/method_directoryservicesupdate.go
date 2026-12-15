@@ -17,7 +17,7 @@ import (
 // answered the job's number instead.
 func (c Client) Update(ctx context.Context, directoryservicesUpdate truenas.DirectoryservicesUpdate) (result truenas.DirectoryservicesUpdateResponse, err error) {
 	result.DirectoryservicesUpdateAnswer = &truenas.DirectoryservicesUpdateAnswer{}
-	params := client.CallParams(1, directoryservicesUpdate)
+	params := client.CallParams(0, directoryservicesUpdate)
 	var answer truenas.DirectoryservicesUpdateAnswer
 	if err := c.Caller.Call(ctx, "directoryservices.update", params, &answer); err != nil {
 		return result, err
@@ -31,5 +31,5 @@ func (c Client) Update(ctx context.Context, directoryservicesUpdate truenas.Dire
 // UpdateCall is the call Update makes, the method's name and its arguments as sent, for a connection that starts the job and
 // follows it rather than waiting for it.
 func UpdateCall(directoryservicesUpdate truenas.DirectoryservicesUpdate) (call string, params []any) {
-	return "directoryservices.update", client.CallParams(1, directoryservicesUpdate)
+	return "directoryservices.update", client.CallParams(0, directoryservicesUpdate)
 }

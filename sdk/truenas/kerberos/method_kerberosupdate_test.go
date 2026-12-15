@@ -21,7 +21,7 @@ func TestOperationKerberosUpdate(t *testing.T) {
 	if r.method != "kerberos.update" {
 		t.Errorf("method = %q, want %q", r.method, "kerberos.update")
 	}
-	if want := []any{truenas.KerberosUpdate{}}; !reflect.DeepEqual(r.params, want) {
+	if want := []any(nil); !reflect.DeepEqual(r.params, want) {
 		t.Errorf("params = %#v, want %#v", r.params, want)
 	}
 	if result.Answer == nil || !result.Answered() {
@@ -45,5 +45,14 @@ func TestOperationKerberosUpdate(t *testing.T) {
 	result, err = c.Update(t.Context(), truenas.KerberosUpdate{})
 	if !client.IsNotFound(err) || client.CallErrorOf(err) == nil || result.Answered() {
 		t.Errorf("a refused call = %v, answered %t", err, result.Answered())
+	}
+
+	// an argument the server does not insist on is left off the end when it is not set
+	c, r = newCallRecorder(t, "{}", nil)
+	if _, err = c.Update(t.Context(), truenas.KerberosUpdate{}); err != nil {
+		t.Fatal(err)
+	}
+	if want := []any(nil); !reflect.DeepEqual(r.params, want) {
+		t.Errorf("params = %#v, want %#v", r.params, want)
 	}
 }

@@ -9,7 +9,7 @@ import (
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 )
 
-// Run calls pool.scrub.run. Initiate a scrub of a pool `name` if last scrub was performed more than `threshold` days before.
+// Run calls pool.scrub.run. Initiate a scrub of pool “name“ if the most recent scrub finished.
 //
 // name: Name of the pool to run scrub on.
 //

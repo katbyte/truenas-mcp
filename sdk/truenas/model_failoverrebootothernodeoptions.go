@@ -6,7 +6,7 @@ package truenas
 //
 // Options for rebooting the other node.
 type FailoverRebootOtherNodeOptions struct {
-	// If set, call `system.reboot` to gracefully reboot the other node. By default, `failover.become_passive` will be     called on the other node to forcefully reboot and simulate a failover event unless there were changes in the other     node's boot environment.
+	// If set, call `system.reboot` to gracefully reboot the other node. By default, `failover.become_passive` will be called on the other node to forcefully reboot and simulate a failover event unless there were changes in the other node's boot environment.
 	Graceful *bool `json:"graceful,omitempty"`
 
 	// Reason for the system reboot.

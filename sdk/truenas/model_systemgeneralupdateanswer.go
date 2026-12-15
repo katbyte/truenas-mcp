@@ -11,7 +11,7 @@ import (
 //
 // The updated system general configuration.
 type SystemGeneralUpdateAnswer struct {
-	// Controls whether configured Directory Service users that are granted with Privileges are allowed to log in to     the Web UI or use TrueNAS API.
+	// Controls whether configured Directory Service users that are granted with Privileges are allowed to log in to the Web UI or use TrueNAS API.
 	DsAuth bool `json:"ds_auth"`
 
 	// Unique identifier for the system general configuration.
@@ -26,11 +26,14 @@ type SystemGeneralUpdateAnswer struct {
 	// A list of valid IPv4 addresses which the system will listen on.
 	UiAddress []string `json:"ui_address,omitzero"`
 
-	// A list of IP addresses and networks that are allow to use API and UI. If this list is empty, then all IP     addresses are allowed to use API and UI.
+	// A list of IP addresses and networks that are allow to use API and UI. If this list is empty, then all IP addresses are allowed to use API and UI.
 	UiAllowlist []string `json:"ui_allowlist,omitzero"`
 
-	// Used to enable HTTPS access to the system. If `ui_certificate` is not configured on boot, it is automatically     created by the system.
-	UiCertificate client.Secret[map[string]any] `json:"ui_certificate,omitzero"`
+	// Used to enable HTTPS access to the system. If `ui_certificate` is not configured on boot, it is automatically created by the system.
+	UiCertificate client.Secret[any] `json:"ui_certificate,omitzero"`
+
+	// Name of the certificate used for HTTPS access. `null` if no certificate is configured.
+	UiCertificateName string `json:"ui_certificate_name,omitempty"`
 
 	// Whether to show console messages on the web UI.
 	UiConsolemsg bool `json:"ui_consolemsg"`

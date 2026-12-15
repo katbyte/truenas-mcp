@@ -17,14 +17,14 @@ import (
 //
 // It changes nothing on the server.
 func (c Client) QueryOne(ctx context.Context, filters []any, options truenas.FilesystemAcltemplateQueryOptions) (result truenas.FilesystemAcltemplateQueryOneResponse, err error) {
-	result.AclTemplateQueryResultItem = &truenas.AclTemplateQueryResultItem{}
+	result.ACLTemplateQueryResultItem = &truenas.ACLTemplateQueryResultItem{}
 	params := client.CallParams(2, filters, client.Flagged{Record: options, Flag: "get"})
-	var answer truenas.AclTemplateQueryResultItem
+	var answer truenas.ACLTemplateQueryResultItem
 	if err := c.Caller.Call(ctx, "filesystem.acltemplate.query", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.AclTemplateQueryResultItem = result.Answer
+	result.ACLTemplateQueryResultItem = result.Answer
 
 	return result, nil
 }

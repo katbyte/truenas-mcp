@@ -11,6 +11,10 @@ import (
 
 // Similar calls app.similar. Retrieve applications which are similar to `app_name`.
 //
+// appName: Name of the application to find similar apps for.
+//
+// train: The catalog train to search within.
+//
 // It changes nothing on the server.
 func (c Client) Similar(ctx context.Context, appName, train string) (result truenas.AppSimilarResponse, err error) {
 	params := client.CallParams(2, appName, train)

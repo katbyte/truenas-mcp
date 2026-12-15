@@ -18,14 +18,14 @@ import (
 // The server runs it as a job and answers when the job is done, on a connection that asked for that; one that did not is
 // answered the job's number instead.
 func (c Client) Upgrade(ctx context.Context, appName string, options truenas.AppUpgradeOptions) (result truenas.AppUpgradeResponse, err error) {
-	result.AppQueryResultItem = &truenas.AppQueryResultItem{}
+	result.AppUpgradeAnswer = &truenas.AppUpgradeAnswer{}
 	params := client.CallParams(1, appName, options)
-	var answer truenas.AppQueryResultItem
+	var answer truenas.AppUpgradeAnswer
 	if err := c.Caller.Call(ctx, "app.upgrade", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.AppQueryResultItem = result.Answer
+	result.AppUpgradeAnswer = result.Answer
 
 	return result, nil
 }

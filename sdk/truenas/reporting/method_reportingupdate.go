@@ -14,7 +14,7 @@ import (
 // reportingUpdate: ReportingUpdateArgs parameters.
 func (c Client) Update(ctx context.Context, reportingUpdate truenas.ReportingUpdate) (result truenas.ReportingUpdateResponse, err error) {
 	result.ReportingUpdateAnswer = &truenas.ReportingUpdateAnswer{}
-	params := client.CallParams(1, reportingUpdate)
+	params := client.CallParams(0, reportingUpdate)
 	var answer truenas.ReportingUpdateAnswer
 	if err := c.Caller.Call(ctx, "reporting.update", params, &answer); err != nil {
 		return result, err

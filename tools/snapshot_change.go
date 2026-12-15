@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -40,18 +41,21 @@ func snapshotThere(ctx context.Context, r *registry, name, dataset string) (*tru
 }
 
 // snapshotsNamed is which of these whole snapshot names the NAS has, among the snapshots of these datasets: asked for by name alone and dataset by
-// dataset, which a NAS answers without reading every snapshot it has.
+// dataset, which a NAS answers without reading every snapshot it has. The names are picked out here: a TrueNAS 27 asked for both a dataset and a
+// name answers every snapshot of the dataset, and the named ones twice.
 func snapshotsNamed(ctx context.Context, r *registry, datasets, names []string) ([]string, error) {
 	if len(datasets) == 0 {
 		return nil, nil
 	}
-	found, err := r.typed.PoolSnapshot.Query(ctx, []any{[]any{"dataset", "in", datasets}, []any{"name", "in", names}}, truenas.PoolSnapshotQueryOptions{Select: []any{"name"}, OrderBy: []string{"name"}})
+	found, err := r.typed.PoolSnapshot.Query(ctx, []any{[]any{"dataset", "in", datasets}}, truenas.PoolSnapshotQueryOptions{Select: []any{"name"}, OrderBy: []string{"name"}})
 	if err != nil {
 		return nil, fmt.Errorf("looking for the snapshots %s: %w", inWords(names), err)
 	}
-	there := make([]string, 0, len(found.Answer))
+	there := make([]string, 0, len(names))
 	for _, s := range found.Answer {
-		there = append(there, s.Name)
+		if slices.Contains(names, s.Name) && !slices.Contains(there, s.Name) {
+			there = append(there, s.Name)
+		}
 	}
 
 	return there, nil

@@ -7,13 +7,14 @@ import (
 	"testing"
 
 	"github.com/katbyte/pandorest/client"
+	"github.com/katbyte/truenas-mcp/sdk/truenas"
 )
 
 func TestOperationAlertListCategories(t *testing.T) {
 	t.Parallel()
 
 	c, r := newCallRecorder(t, "[{}]", nil)
-	result, err := c.ListCategories(t.Context())
+	result, err := c.ListCategories(t.Context(), truenas.AlertListCategoriesOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,14 +30,23 @@ func TestOperationAlertListCategories(t *testing.T) {
 
 	// an answer that does not decode is an error
 	c, _ = newCallRecorder(t, "<html>", nil)
-	if _, err = c.ListCategories(t.Context()); err == nil {
+	if _, err = c.ListCategories(t.Context(), truenas.AlertListCategoriesOptions{}); err == nil {
 		t.Error("an answer that does not decode succeeded")
 	}
 
 	// a call the server refuses is an error carrying what it said
 	c, _ = newCallRecorder(t, "", &client.CallError{Method: "alert.list_categories", Code: -32001, Errno: 2, ErrName: "ENOENT", Reason: "not there"})
-	result, err = c.ListCategories(t.Context())
+	result, err = c.ListCategories(t.Context(), truenas.AlertListCategoriesOptions{})
 	if !client.IsNotFound(err) || client.CallErrorOf(err) == nil || result.Answered() {
 		t.Errorf("a refused call = %v, answered %t", err, result.Answered())
+	}
+
+	// an argument the server does not insist on is left off the end when it is not set
+	c, r = newCallRecorder(t, "[{}]", nil)
+	if _, err = c.ListCategories(t.Context(), truenas.AlertListCategoriesOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	if want := []any(nil); !reflect.DeepEqual(r.params, want) {
+		t.Errorf("params = %#v, want %#v", r.params, want)
 	}
 }

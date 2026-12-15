@@ -17,7 +17,7 @@ import (
 // Making, changing and removing SMB and NFS shares.
 
 // smbShareFound reads one SMB share by its name or its number, saying what to do when there is none.
-func smbShareFound(ctx context.Context, r *registry, share string) (*truenas.SmbShareQueryResultItem, error) {
+func smbShareFound(ctx context.Context, r *registry, share string) (*truenas.SharingSMBQueryResultItem, error) {
 	filter := []any{"name", "=", share}
 	if id, err := strconv.Atoi(share); err == nil {
 		filter = []any{"id", "=", id}
@@ -36,7 +36,7 @@ func smbShareFound(ctx context.Context, r *registry, share string) (*truenas.Smb
 }
 
 // nfsShareFound reads one NFS share by the directory it shares or its number, saying what to do when there is none.
-func nfsShareFound(ctx context.Context, r *registry, share string) (*truenas.NfsShareQueryResultItem, error) {
+func nfsShareFound(ctx context.Context, r *registry, share string) (*truenas.SharingNFSQueryResultItem, error) {
 	filter := []any{"path", "=", share}
 	if id, err := strconv.Atoi(share); err == nil {
 		filter = []any{"id", "=", id}
@@ -77,14 +77,14 @@ func pathOf(given string) (string, error) {
 }
 
 // securities are the ways an NFS share may let clients prove who they are, as given, or an error naming those there are.
-func securities(given []string) ([]truenas.SharingNfsSecurity, error) {
-	out := make([]truenas.SharingNfsSecurity, 0, len(given))
+func securities(given []string) ([]truenas.SharingSecurity, error) {
+	out := make([]truenas.SharingSecurity, 0, len(given))
 	for _, s := range given {
 		s = strings.ToUpper(strings.TrimSpace(s))
 		if !slices.Contains([]string{"SYS", "KRB5", "KRB5I", "KRB5P"}, s) {
 			return nil, fmt.Errorf("%q is no way for an NFS client to prove who it is: SYS, KRB5, KRB5I or KRB5P", s)
 		}
-		out = append(out, truenas.SharingNfsSecurity(s))
+		out = append(out, truenas.SharingSecurity(s))
 	}
 
 	return out, nil
@@ -149,7 +149,7 @@ func registerSMBShareChanges(r *registry) {
 			return nil, out, nil
 		}
 
-		made, err := r.typed.SharingSmb.Create(ctx, truenas.SharingSmbCreateData{Name: name, Path: path, Purpose: truenas.SharingSmbPurpose(strings.ToUpper(strings.TrimSpace(in.Purpose))), Comment: in.Comment, Readonly: pointer.To(in.ReadOnly), Browsable: pointer.To(!in.Hidden), AccessBasedShareEnumeration: pointer.To(in.AccessBased), Enabled: pointer.To(in.Enabled == nil || *in.Enabled)})
+		made, err := r.typed.SharingSmb.Create(ctx, truenas.SharingSmbCreateData{Name: name, Path: path, Purpose: truenas.SharingPurpose(strings.ToUpper(strings.TrimSpace(in.Purpose))), Comment: in.Comment, Readonly: pointer.To(in.ReadOnly), Browsable: pointer.To(!in.Hidden), AccessBasedShareEnumeration: pointer.To(in.AccessBased), Enabled: pointer.To(in.Enabled == nil || *in.Enabled)})
 		switch {
 		case err != nil:
 			return nil, out, fmt.Errorf("the SMB share %s was not made: %w", name, err)
@@ -209,7 +209,7 @@ func registerSMBShareChanges(r *registry) {
 		}
 		if purpose := strings.ToUpper(strings.TrimSpace(in.Purpose)); purpose != "" && purpose != row.Purpose {
 			moves.move("the purpose", row.Purpose, purpose)
-			data.Purpose = truenas.SharingSmbPurpose(purpose)
+			data.Purpose = truenas.SharingPurpose(purpose)
 		}
 		if in.Comment != nil && *in.Comment != row.Comment {
 			moves.move("the comment", quotedOrNone(row.Comment), quotedOrNone(*in.Comment))

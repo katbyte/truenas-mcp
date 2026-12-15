@@ -1,0 +1,1106 @@
+{
+  "Name": "Zpool",
+  "Tag": "zpool",
+  "Operations": [
+    {
+      "Name": "ZpoolQuery",
+      "OperationId": "zpool.query",
+      "Method": "CALL",
+      "Path": "zpool.query",
+      "Description": "Query ZFS pools with flexible options for properties, topology, scan, and features.\n\nReturns information about both imported and non-imported pools. By default,\nonly minimal data is returned (name, guid, status, health); additional\nsections like topology, scan, properties, etc. must be opted into via\ntheir respective flags. Pools that exist in the database but are not\ncurrently imported are returned with an OFFLINE status.\n\nThe boot pool can be queried by explicitly passing its name in ``pool_names``.\nIt is excluded from results when ``pool_names`` is null (query-all mode).\n\nExamples::\n\n    # Query all pools (minimal info: name, guid, status, health)\n    {}\n\n    # Query specific pools with properties\n    {\n        \"pool_names\": [\"tank\", \"boot-pool\"],\n        \"properties\": [\"size\", \"capacity\"]\n    }\n\n    # Query with full topology and scan information\n    {\n        \"pool_names\": [\"tank\"],\n        \"topology\": true,\n        \"scan\": true\n    }\n\n    # Query everything\n    {\n        \"topology\": true,\n        \"scan\": true,\n        \"expand\": true,\n        \"features\": true,\n        \"properties\": [\"size\", \"capacity\", \"health\"]\n    }",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "ZPoolEntry"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zpool.query",
+        "Read": true,
+        "Roles": [
+          "POOL_READ",
+          "POOL_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZpoolQueryData"
+          },
+          "Description": "Query parameters."
+        }
+      ]
+    }
+  ],
+  "Models": [
+    {
+      "Name": "ZPoolEntry",
+      "SchemaName": "ZPoolEntry",
+      "Fields": [
+        {
+          "Name": "AllSed",
+          "JsonName": "all_sed",
+          "Description": "`true` when every disk backing the pool is a Self-Encrypting Drive, `false` when at least one is not. `null` when the SED status of the pool has not yet been determined or does not apply.",
+          "Type": {
+            "Type": "Boolean"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Expand",
+          "JsonName": "expand",
+          "Description": "RAIDZ expansion information.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZPoolExpand"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Features",
+          "JsonName": "features",
+          "Description": "Pool feature flags.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "ZPoolFeature"
+            }
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Guid",
+          "JsonName": "guid",
+          "Description": "Globally unique identifier for the pool.",
+          "Type": {
+            "Type": "Named",
+            "GoType": "uint64"
+          }
+        },
+        {
+          "Name": "Healthy",
+          "JsonName": "healthy",
+          "Description": "Whether the pool is in a healthy state.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Database id from `storage.volume`. `null` for the boot pool and for any pool not present in the database.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "IsUpgraded",
+          "JsonName": "is_upgraded",
+          "Description": "Whether every ZFS feature flag on the pool is enabled. `null` for OFFLINE pools.",
+          "Type": {
+            "Type": "Boolean"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Name of the zpool.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Properties",
+          "JsonName": "properties",
+          "Description": "Pool properties, keyed by property name.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "ZPoolPropertyValue"
+            }
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Scan",
+          "JsonName": "scan",
+          "Description": "Most recent scrub or resilver information.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZPoolScan"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Status",
+          "JsonName": "status",
+          "Description": "Current pool status (ONLINE, DEGRADED, FAULTED, OFFLINE, etc.).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "StatusCode",
+          "JsonName": "status_code",
+          "Description": "Detailed status code (e.g., OK, ERRATA, FEAT_DISABLED, LOCKED_SED_DISKS).",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "StatusDetail",
+          "JsonName": "status_detail",
+          "Description": "Human-readable status description.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Topology",
+          "JsonName": "topology",
+          "Description": "Pool vdev topology.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZPoolTopology"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Warning",
+          "JsonName": "warning",
+          "Description": "Whether the pool has warning conditions.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZPoolExpand",
+      "SchemaName": "ZPoolExpand",
+      "Fields": [
+        {
+          "Name": "BytesReflowed",
+          "JsonName": "bytes_reflowed",
+          "Description": "Total bytes reflowed so far.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "BytesToReflow",
+          "JsonName": "bytes_to_reflow",
+          "Description": "Total bytes that need to be reflowed.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "EndTime",
+          "JsonName": "end_time",
+          "Description": "Expansion end time as unix timestamp (`null` while expanding).",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ExpandingVdev",
+          "JsonName": "expanding_vdev",
+          "Description": "Index of the vdev being expanded.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Percentage",
+          "JsonName": "percentage",
+          "Description": "Expansion progress (between 0 and 100%).",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "StartTime",
+          "JsonName": "start_time",
+          "Description": "Expansion start time (unix timestamp).",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "State",
+          "JsonName": "state",
+          "Description": "Expansion state (e.g., SCANNING, FINISHED).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "TotalSecsLeft",
+          "JsonName": "total_secs_left",
+          "Description": "Estimated seconds remaining (`null` if not expanding).",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "WaitingForResilver",
+          "JsonName": "waiting_for_resilver",
+          "Description": "Non-zero if expansion is waiting for a resilver to complete.",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZPoolFeature",
+      "SchemaName": "ZPoolFeature",
+      "Fields": [
+        {
+          "Name": "Description",
+          "JsonName": "description",
+          "Description": "Feature description.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Guid",
+          "JsonName": "guid",
+          "Description": "Feature GUID.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Feature name.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "State",
+          "JsonName": "state",
+          "Description": "Feature state.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZPoolPropertyValue",
+      "SchemaName": "ZPoolPropertyValue",
+      "Fields": [
+        {
+          "Name": "Raw",
+          "JsonName": "raw",
+          "Description": "The raw string representation of the property.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Description": "The source from where this property received its value (DEFAULT, LOCAL, NONE, etc.).",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Description": "The native Python value of the property.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "ZPoolScan",
+      "SchemaName": "ZPoolScan",
+      "Fields": [
+        {
+          "Name": "BytesIssued",
+          "JsonName": "bytes_issued",
+          "Description": "Issued bytes per scan pass.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "BytesProcessed",
+          "JsonName": "bytes_processed",
+          "Description": "Total bytes to scan.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "BytesToProcess",
+          "JsonName": "bytes_to_process",
+          "Description": "Total bytes located by scanner.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "EndTime",
+          "JsonName": "end_time",
+          "Description": "Scan end time as unix timestamp (`null` while the scan is still running).",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Errors",
+          "JsonName": "errors",
+          "Description": "Number of scan errors.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Function",
+          "JsonName": "function",
+          "Description": "Type of ZFS pool scan.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZPoolScanFunction"
+          }
+        },
+        {
+          "Name": "Pause",
+          "JsonName": "pause",
+          "Description": "Pause time as unix timestamp (`null` if the scan is not paused).",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Percentage",
+          "JsonName": "percentage",
+          "Description": "Scan progress (between 0 and 100%).",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "StartTime",
+          "JsonName": "start_time",
+          "Description": "Scan start time (unix timestamp).",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "State",
+          "JsonName": "state",
+          "Description": "Current lifecycle state of the scan.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZPoolScanState"
+          }
+        },
+        {
+          "Name": "TotalSecsLeft",
+          "JsonName": "total_secs_left",
+          "Description": "Number of seconds left (`null` if the scan is not running).",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "ZPoolTopology",
+      "SchemaName": "ZPoolTopology",
+      "Fields": [
+        {
+          "Name": "Cache",
+          "JsonName": "cache",
+          "Description": "Array of L2ARC cache vdev configurations.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "ZPoolVdev"
+            }
+          }
+        },
+        {
+          "Name": "Data",
+          "JsonName": "data",
+          "Description": "Array of data vdev configurations.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "ZPoolVdev2"
+            }
+          }
+        },
+        {
+          "Name": "Dedup",
+          "JsonName": "dedup",
+          "Description": "Array of deduplication table vdev configurations.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "ZPoolVdev"
+            }
+          }
+        },
+        {
+          "Name": "Log",
+          "JsonName": "log",
+          "Description": "Array of ZFS Intent Log (ZIL) vdev configurations.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "ZPoolVdev"
+            }
+          }
+        },
+        {
+          "Name": "Spares",
+          "JsonName": "spares",
+          "Description": "Array of spare disk configurations.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "ZPoolVdev"
+            }
+          }
+        },
+        {
+          "Name": "Special",
+          "JsonName": "special",
+          "Description": "Array of special vdev configurations for metadata.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "ZPoolVdev"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZPoolVdev",
+      "SchemaName": "ZPoolVdev",
+      "Fields": [
+        {
+          "Name": "Children",
+          "JsonName": "children",
+          "Description": "Child vdevs.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Guid",
+          "JsonName": "guid",
+          "Description": "Globally unique identifier for this vdev.",
+          "Type": {
+            "Type": "Named",
+            "GoType": "uint64"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Vdev name (e.g., 'mirror-0', '/dev/sda1').",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Description": "Device path stored in the vdev config (e.g. '/dev/disk/by-partuuid/<uuid>'). Unlike `name`, this is preserved for devices that were missing at pool import time. dRAID distributed spares store their synthetic spare name as the config path. `null` for interior vdevs (mirror, raidz, draid) that have no config path.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "State",
+          "JsonName": "state",
+          "Description": "Current state (ONLINE, DEGRADED, FAULTED, OFFLINE, UNAVAIL, etc.).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Stats",
+          "JsonName": "stats",
+          "Description": "Vdev I/O statistics.",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "StatsEx",
+          "JsonName": "stats_ex",
+          "Description": "Extended vdev statistics: raw queue depths and latency and request size histograms. Always `null` in `zpool.query` results.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "TopGuid",
+          "JsonName": "top_guid",
+          "Description": "GUID of the top-level vdev this belongs to.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "VdevType",
+          "JsonName": "vdev_type",
+          "Description": "Vdev type (e.g., 'mirror', 'raidz1', 'disk').",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZPoolVdev2",
+      "SchemaName": "ZPoolVdev2",
+      "Fields": [
+        {
+          "Name": "Children",
+          "JsonName": "children",
+          "Description": "Child vdevs.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "ZPoolVdev3"
+            }
+          }
+        },
+        {
+          "Name": "Guid",
+          "JsonName": "guid",
+          "Description": "Globally unique identifier for this vdev.",
+          "Type": {
+            "Type": "Named",
+            "GoType": "uint64"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Vdev name (e.g., 'mirror-0', '/dev/sda1').",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Description": "Device path stored in the vdev config (e.g. '/dev/disk/by-partuuid/<uuid>'). Unlike `name`, this is preserved for devices that were missing at pool import time. dRAID distributed spares store their synthetic spare name as the config path. `null` for interior vdevs (mirror, raidz, draid) that have no config path.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "State",
+          "JsonName": "state",
+          "Description": "Current state (ONLINE, DEGRADED, FAULTED, OFFLINE, UNAVAIL, etc.).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Stats",
+          "JsonName": "stats",
+          "Description": "Vdev I/O statistics.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZPoolVdevStats"
+          }
+        },
+        {
+          "Name": "StatsEx",
+          "JsonName": "stats_ex",
+          "Description": "Extended vdev statistics: raw queue depths and latency and request size histograms. Always `null` in `zpool.query` results.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "TopGuid",
+          "JsonName": "top_guid",
+          "Description": "GUID of the top-level vdev this belongs to.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "VdevType",
+          "JsonName": "vdev_type",
+          "Description": "Vdev type (e.g., 'mirror', 'raidz1', 'disk').",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZPoolVdev3",
+      "SchemaName": "ZPoolVdev3",
+      "Fields": [
+        {
+          "Name": "Children",
+          "JsonName": "children",
+          "Description": "Child vdevs.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Guid",
+          "JsonName": "guid",
+          "Description": "Globally unique identifier for this vdev.",
+          "Type": {
+            "Type": "Named",
+            "GoType": "uint64"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Vdev name (e.g., 'mirror-0', '/dev/sda1').",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Description": "Device path stored in the vdev config (e.g. '/dev/disk/by-partuuid/<uuid>'). Unlike `name`, this is preserved for devices that were missing at pool import time. dRAID distributed spares store their synthetic spare name as the config path. `null` for interior vdevs (mirror, raidz, draid) that have no config path.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "State",
+          "JsonName": "state",
+          "Description": "Current state (ONLINE, DEGRADED, FAULTED, OFFLINE, UNAVAIL, etc.).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Stats",
+          "JsonName": "stats",
+          "Description": "Vdev I/O statistics.",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "StatsEx",
+          "JsonName": "stats_ex",
+          "Description": "Extended vdev statistics: raw queue depths and latency and request size histograms. Always `null` in `zpool.query` results.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "TopGuid",
+          "JsonName": "top_guid",
+          "Description": "GUID of the top-level vdev this belongs to.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "VdevType",
+          "JsonName": "vdev_type",
+          "Description": "Vdev type (e.g., 'mirror', 'raidz1', 'disk').",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZPoolVdevStats",
+      "SchemaName": "ZPoolVdevStats",
+      "Description": "Vdev I/O statistics.",
+      "Fields": [
+        {
+          "Name": "Allocated",
+          "JsonName": "allocated",
+          "Description": "Allocated space in bytes.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "BytesRead",
+          "JsonName": "bytes_read",
+          "Description": "Bytes read.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "BytesWrite",
+          "JsonName": "bytes_write",
+          "Description": "Bytes written.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "ChecksumErrors",
+          "JsonName": "checksum_errors",
+          "Description": "Number of checksum errors.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "ConfiguredAshift",
+          "JsonName": "configured_ashift",
+          "Description": "Configured ashift value.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "DioVerifyErrors",
+          "JsonName": "dio_verify_errors",
+          "Description": "Number of direct I/O verify errors.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Dspace",
+          "JsonName": "dspace",
+          "Description": "Deflated (compressed) space.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Esize",
+          "JsonName": "esize",
+          "Description": "Expandable dev size.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Fragmentation",
+          "JsonName": "fragmentation",
+          "Description": "Fragmentation percentage.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "InitializeErrors",
+          "JsonName": "initialize_errors",
+          "Description": "Number of initialize errors.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "LogicalAshift",
+          "JsonName": "logical_ashift",
+          "Description": "Logical ashift value.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Noalloc",
+          "JsonName": "noalloc",
+          "Description": "Allocations halted.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "OpsRead",
+          "JsonName": "ops_read",
+          "Description": "Read operations.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "OpsWrite",
+          "JsonName": "ops_write",
+          "Description": "Write operations.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "PhysicalAshift",
+          "JsonName": "physical_ashift",
+          "Description": "Physical ashift value.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Pspace",
+          "JsonName": "pspace",
+          "Description": "Physical space.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "ReadErrors",
+          "JsonName": "read_errors",
+          "Description": "Number of read errors.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "RebuildProcessed",
+          "JsonName": "rebuild_processed",
+          "Description": "Bytes processed by rebuild.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Rsize",
+          "JsonName": "rsize",
+          "Description": "Replaceable dev size.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "ScanProcessed",
+          "JsonName": "scan_processed",
+          "Description": "Bytes processed by scan.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "ScanRemoving",
+          "JsonName": "scan_removing",
+          "Description": "Bytes processed by removal.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "SelfHealedBytes",
+          "JsonName": "self_healed_bytes",
+          "Description": "Self-healed bytes.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "SlowIos",
+          "JsonName": "slow_ios",
+          "Description": "Number of slow I/Os.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Space",
+          "JsonName": "space",
+          "Description": "Total space in bytes.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Timestamp",
+          "JsonName": "timestamp",
+          "Description": "High-resolution timestamp (nanoseconds).",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "WriteErrors",
+          "JsonName": "write_errors",
+          "Description": "Number of write errors.",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZpoolQueryData",
+      "SchemaName": "ZpoolQueryData",
+      "Description": "Query parameters.",
+      "Fields": [
+        {
+          "Name": "Expand",
+          "JsonName": "expand",
+          "Description": "Include expansion information.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Features",
+          "JsonName": "features",
+          "Description": "Include feature flags.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "PoolNames",
+          "JsonName": "pool_names",
+          "Description": "Pool names to query. None queries all imported pools.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Properties",
+          "JsonName": "properties",
+          "Description": "Property names to retrieve. None returns no properties.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Scan",
+          "JsonName": "scan",
+          "Description": "Include scan/scrub information.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Topology",
+          "JsonName": "topology",
+          "Description": "Include vdev topology.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    }
+  ],
+  "Constants": [
+    {
+      "Name": "ZPoolScanFunction",
+      "SchemaName": "ZPoolScanFunction",
+      "Description": "Type of ZFS pool scan.",
+      "Values": [
+        {
+          "Name": "ZPoolScanFunctionRESILVER",
+          "Value": "RESILVER"
+        },
+        {
+          "Name": "ZPoolScanFunctionSCRUB",
+          "Value": "SCRUB"
+        }
+      ]
+    },
+    {
+      "Name": "ZPoolScanState",
+      "SchemaName": "ZPoolScanState",
+      "Description": "Current lifecycle state of the scan.",
+      "Values": [
+        {
+          "Name": "ZPoolScanStateSCANNING",
+          "Value": "SCANNING"
+        },
+        {
+          "Name": "ZPoolScanStateFINISHED",
+          "Value": "FINISHED"
+        },
+        {
+          "Name": "ZPoolScanStateCANCELED",
+          "Value": "CANCELED"
+        }
+      ]
+    }
+  ]
+}

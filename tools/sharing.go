@@ -25,7 +25,7 @@ type smbShareRow struct {
 }
 
 // smbShareRowOf is an SMB share as a list answers it.
-func smbShareRowOf(s *truenas.SmbShareQueryResultItem) smbShareRow {
+func smbShareRowOf(s *truenas.SharingSMBQueryResultItem) smbShareRow {
 	return smbShareRow{ID: s.Id, Name: s.Name, Path: s.Path, Purpose: string(s.Purpose), Comment: s.Comment, Enabled: s.Enabled, ReadOnly: s.Readonly, Browsable: s.Browsable, Locked: s.Locked != nil && *s.Locked, AccessBased: s.AccessBasedShareEnumeration}
 }
 
@@ -176,7 +176,7 @@ type nfsShareRow struct {
 }
 
 // nfsShareRowOf is an NFS share as a list answers it.
-func nfsShareRowOf(s *truenas.NfsShareQueryResultItem) nfsShareRow {
+func nfsShareRowOf(s *truenas.SharingNFSQueryResultItem) nfsShareRow {
 	row := nfsShareRow{ID: s.Id, Path: s.Path, Comment: s.Comment, Enabled: s.Enabled, ReadOnly: s.Ro, Hosts: orEmpty(s.Hosts), Networks: orEmpty(s.Networks), MaprootUser: s.MaprootUser, MapallUser: s.MapallUser, Locked: s.Locked != nil && *s.Locked, MaprootGroup: s.MaprootGroup, MapallGroup: s.MapallGroup}
 	for _, security := range s.Security {
 		row.Security = append(row.Security, string(security))

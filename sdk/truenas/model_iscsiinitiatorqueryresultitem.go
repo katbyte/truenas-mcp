@@ -3,8 +3,6 @@
 package truenas
 
 // IscsiInitiatorQueryResultItem is the "IscsiInitiatorQueryResultItem" schema.
-//
-// The created authorized initiator group configuration.
 type IscsiInitiatorQueryResultItem struct {
 	// Optional comment describing the authorized initiator group.
 	Comment string `json:"comment,omitempty"`

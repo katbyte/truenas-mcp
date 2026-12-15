@@ -14,7 +14,7 @@ func TestOperationIscsiGlobalSessions(t *testing.T) {
 	t.Parallel()
 
 	c, r := newCallRecorder(t, "[{}]", nil)
-	result, err := c.Sessions(t.Context(), []any{"s"}, truenas.QueryOptions{})
+	result, err := c.Sessions(t.Context(), []any{"s"}, truenas.IscsiGlobalSessionsOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,20 +30,20 @@ func TestOperationIscsiGlobalSessions(t *testing.T) {
 
 	// an answer that does not decode is an error
 	c, _ = newCallRecorder(t, "<html>", nil)
-	if _, err = c.Sessions(t.Context(), []any{"s"}, truenas.QueryOptions{}); err == nil {
+	if _, err = c.Sessions(t.Context(), []any{"s"}, truenas.IscsiGlobalSessionsOptions{}); err == nil {
 		t.Error("an answer that does not decode succeeded")
 	}
 
 	// a call the server refuses is an error carrying what it said
 	c, _ = newCallRecorder(t, "", &client.CallError{Method: "iscsi.global.sessions", Code: -32001, Errno: 2, ErrName: "ENOENT", Reason: "not there"})
-	result, err = c.Sessions(t.Context(), []any{"s"}, truenas.QueryOptions{})
+	result, err = c.Sessions(t.Context(), []any{"s"}, truenas.IscsiGlobalSessionsOptions{})
 	if !client.IsNotFound(err) || client.CallErrorOf(err) == nil || result.Answered() {
 		t.Errorf("a refused call = %v, answered %t", err, result.Answered())
 	}
 
 	// an argument the server does not insist on is left off the end when it is not set
 	c, r = newCallRecorder(t, "[{}]", nil)
-	if _, err = c.Sessions(t.Context(), nil, truenas.QueryOptions{}); err != nil {
+	if _, err = c.Sessions(t.Context(), nil, truenas.IscsiGlobalSessionsOptions{}); err != nil {
 		t.Fatal(err)
 	}
 	if want := []any(nil); !reflect.DeepEqual(r.params, want) {

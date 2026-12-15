@@ -4,7 +4,7 @@ package truenas
 
 // PoolSnapshottaskQueryResponse is the result of PoolSnapshottaskQuery.
 type PoolSnapshottaskQueryResponse struct {
-	Answer []PoolSnapshotTaskQueryResultItem
+	Answer []PeriodicSnapshotTaskQueryResultItem
 }
 
 // Answered reports whether the server answered and the answer was decoded:

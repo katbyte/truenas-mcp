@@ -6,6 +6,9 @@ package truenas
 //
 // Updated configuration for the pool.
 type PoolUpdateData struct {
+	// When set, all disks in the pool must be SED based.
+	AllSed *bool `json:"all_sed,omitempty"`
+
 	// Whether to allow disks with duplicate serial numbers in the pool.
 	AllowDuplicateSerials *bool `json:"allow_duplicate_serials,omitempty"`
 
@@ -17,6 +20,9 @@ type PoolUpdateData struct {
 
 	// Custom quota value in bytes when `dedup_table_quota` is set to CUSTOM.
 	DedupTableQuotaValue int `json:"dedup_table_quota_value,omitempty"`
+
+	// Bypass topology policy validation. Allows data vdevs that differ in type or width from the rest of the pool, RAIDZ/mirror vdevs wider than the recommended maximum, and special or dedup vdevs whose redundancy does not match the data vdevs. Structural requirements (minimum disks per vdev type, dRAID configuration) still apply. This option is not permitted on systems with a support entitlement.
+	ForceTopology *bool `json:"force_topology,omitempty"`
 
 	// Updated topology configuration for adding new vdevs to the pool.
 	Topology *DataTopology `json:"topology,omitempty"`

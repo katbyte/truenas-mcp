@@ -14,7 +14,7 @@ import (
 // id: ID of the VM device to delete.
 //
 // options: Options controlling the device deletion process.
-func (c Client) Delete(ctx context.Context, id int, options truenas.VmDeviceDeleteOptions) (result truenas.VmDeviceDeleteResponse, err error) {
+func (c Client) Delete(ctx context.Context, id int, options truenas.DeviceDeleteOptions) (result truenas.VmDeviceDeleteResponse, err error) {
 	params := client.CallParams(1, id, options)
 	var answer bool
 	if err := c.Caller.Call(ctx, "vm.device.delete", params, &answer); err != nil {

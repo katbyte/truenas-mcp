@@ -4,7 +4,7 @@ package truenas
 
 // FilesystemAcltemplateByPathResponse is the result of FilesystemAcltemplateByPath.
 type FilesystemAcltemplateByPathResponse struct {
-	Answer []AclTemplateEntry
+	Answer []ACLTemplateEntry
 }
 
 // Answered reports whether the server answered and the answer was decoded:

@@ -6,7 +6,7 @@ package truenas
 //
 // iSCSI authentication credential configuration data for creation.
 type IscsiAuthCreateData struct {
-	// Authentication method for target discovery. If "CHAP_MUTUAL" is selected for target discovery, it is only     permitted for a single entry systemwide.
+	// Authentication method for target discovery. If "CHAP_MUTUAL" is selected for target discovery, it is only permitted for a single entry systemwide.
 	DiscoveryAuth IscsiAuthCreateDataDiscoveryAuth `json:"discovery_auth,omitempty"`
 
 	// Password/secret for mutual CHAP authentication or empty string if not configured.

@@ -1,0 +1,457 @@
+{
+  "Name": "S3",
+  "Tag": "s3",
+  "Operations": [
+    {
+      "Name": "S3BindipChoices",
+      "OperationId": "s3.bindip_choices",
+      "Method": "CALL",
+      "Path": "s3.bindip_choices",
+      "Description": "Returns the IP addresses a listener may name.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Dictionary",
+          "NestedItem": {
+            "Type": "String"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "s3.bindip_choices",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "SHARING_READ",
+          "SHARING_S3_READ",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      }
+    },
+    {
+      "Name": "S3Config",
+      "OperationId": "s3.config",
+      "Method": "CALL",
+      "Path": "s3.config",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "S3ConfigAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "s3.config",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "SHARING_READ",
+          "SHARING_S3_READ",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      }
+    },
+    {
+      "Name": "S3Update",
+      "OperationId": "s3.update",
+      "Method": "CALL",
+      "Path": "s3.update",
+      "Description": "Update the S3 service configuration.\n\nChanging the listeners, the reactor thread count or the region restarts\nthe S3 service. Every other change applies with a reload, the certificate\nincluded.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "S3UpdateAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "s3.update",
+        "Roles": [
+          "SHARING_ADMIN",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "S3UpdateData"
+          },
+          "Required": true,
+          "Description": "S3 service configuration changes to apply."
+        }
+      ]
+    }
+  ],
+  "Models": [
+    {
+      "Name": "S3ConfigAnswer",
+      "SchemaName": "S3ConfigAnswer",
+      "Fields": [
+        {
+          "Name": "Certificate",
+          "JsonName": "certificate",
+          "Description": "ID of the certificate the TLS listeners serve. `null` serves them with the UI certificate (`system.general.ui_certificate`), so a renewal or a change there reaches the S3 service too.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "DefaultAudit",
+          "JsonName": "default_audit",
+          "Description": "Actions audited on every bucket that does not set its own `audit`, or `ALL`. An empty list audits nothing. Also the only mask that can select `CreateBucket` and `ListAllMyBuckets`: a create precedes its bucket's registration, and listing buckets is account-scoped, so neither ever consults a bucket's own mask. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "DefaultAuditOverflow",
+          "JsonName": "default_audit_overflow",
+          "Description": "What an audited request gets when no audit record slot is free, on buckets that do not set their own. `DROP` sheds the record, `BACKPRESSURE` answers the client with a retryable 503.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "S3DefaultAuditOverflow"
+          }
+        },
+        {
+          "Name": "GlobalGrants",
+          "JsonName": "global_grants",
+          "Description": "Grants that apply to every bucket. A `DENY` here suspends the principal everywhere, outranking every bucket grant. Listing buckets never needs one of these.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "S3GrantEntry"
+            }
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Placeholder identifier. Not used as there is only one.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Listeners",
+          "JsonName": "listeners",
+          "Description": "Where the S3 service listens, at most eight entries, each an address and port served in plaintext or over TLS. An empty list listens on every address on port 9000 in plaintext. Changing it restarts the service.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "S3Listener"
+            }
+          }
+        },
+        {
+          "Name": "LogLevel",
+          "JsonName": "log_level",
+          "Description": "Least serious log record the S3 service keeps. `INFO` adds one record per request.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "S3LogLevel"
+          }
+        },
+        {
+          "Name": "ManagedRootDataset",
+          "JsonName": "managed_root_dataset",
+          "Description": "Path where datasets for S3 buckets created through S3 protocol CreateBucket requests are created, for example `tank/s3`. The path is a dataset name, not a mount point, and the dataset must already exist. If this field is empty (the default), S3 protocol CreateBucket requests are refused.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Region",
+          "JsonName": "region",
+          "Description": "Region name echoed to clients: at most 63 characters of lowercase letters, digits and hyphens, `us-east-1` shaped. Empty accepts whatever a client signs for.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Servers",
+          "JsonName": "servers",
+          "Description": "Reactor threads serving the listen addresses, each with its own io_uring ring and every address shared between them. At most twelve, and no more than the system has CPUs. Each thread carries its own connection pool and buffering, so more of them cost memory. Changing it restarts the service.",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "S3Listener",
+      "SchemaName": "S3Listener",
+      "Fields": [
+        {
+          "Name": "Address",
+          "JsonName": "address",
+          "Description": "IP address to listen on, from `s3.bindip_choices`: a static address, a loopback or a wildcard.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Port",
+          "JsonName": "port",
+          "Description": "TCP port to listen on.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Tls",
+          "JsonName": "tls",
+          "Description": "Serve this address over TLS with `certificate`, which must then be set. Plaintext otherwise. A multi-homed system may serve a storage network in the clear and a management network over TLS.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "S3UpdateAnswer",
+      "SchemaName": "S3UpdateAnswer",
+      "Description": "The updated S3 service configuration.",
+      "Fields": [
+        {
+          "Name": "Certificate",
+          "JsonName": "certificate",
+          "Description": "ID of the certificate the TLS listeners serve. `null` serves them with the UI certificate (`system.general.ui_certificate`), so a renewal or a change there reaches the S3 service too.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "DefaultAudit",
+          "JsonName": "default_audit",
+          "Description": "Actions audited on every bucket that does not set its own `audit`, or `ALL`. An empty list audits nothing. Also the only mask that can select `CreateBucket` and `ListAllMyBuckets`: a create precedes its bucket's registration, and listing buckets is account-scoped, so neither ever consults a bucket's own mask. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "DefaultAuditOverflow",
+          "JsonName": "default_audit_overflow",
+          "Description": "What an audited request gets when no audit record slot is free, on buckets that do not set their own. `DROP` sheds the record, `BACKPRESSURE` answers the client with a retryable 503.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "S3DefaultAuditOverflow"
+          }
+        },
+        {
+          "Name": "GlobalGrants",
+          "JsonName": "global_grants",
+          "Description": "Grants that apply to every bucket. A `DENY` here suspends the principal everywhere, outranking every bucket grant. Listing buckets never needs one of these.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "S3GrantEntry"
+            }
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Placeholder identifier. Not used as there is only one.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Listeners",
+          "JsonName": "listeners",
+          "Description": "Where the S3 service listens, at most eight entries, each an address and port served in plaintext or over TLS. An empty list listens on every address on port 9000 in plaintext. Changing it restarts the service.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "S3Listener"
+            }
+          }
+        },
+        {
+          "Name": "LogLevel",
+          "JsonName": "log_level",
+          "Description": "Least serious log record the S3 service keeps. `INFO` adds one record per request.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "S3LogLevel"
+          }
+        },
+        {
+          "Name": "ManagedRootDataset",
+          "JsonName": "managed_root_dataset",
+          "Description": "Path where datasets for S3 buckets created through S3 protocol CreateBucket requests are created, for example `tank/s3`. The path is a dataset name, not a mount point, and the dataset must already exist. If this field is empty (the default), S3 protocol CreateBucket requests are refused.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Region",
+          "JsonName": "region",
+          "Description": "Region name echoed to clients: at most 63 characters of lowercase letters, digits and hyphens, `us-east-1` shaped. Empty accepts whatever a client signs for.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Servers",
+          "JsonName": "servers",
+          "Description": "Reactor threads serving the listen addresses, each with its own io_uring ring and every address shared between them. At most twelve, and no more than the system has CPUs. Each thread carries its own connection pool and buffering, so more of them cost memory. Changing it restarts the service.",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "S3UpdateData",
+      "SchemaName": "S3UpdateData",
+      "Description": "S3 service configuration changes to apply.",
+      "Fields": [
+        {
+          "Name": "Certificate",
+          "JsonName": "certificate",
+          "Description": "ID of the certificate the TLS listeners serve. `null` serves them with the UI certificate (`system.general.ui_certificate`), so a renewal or a change there reaches the S3 service too.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "DefaultAudit",
+          "JsonName": "default_audit",
+          "Description": "Actions audited on every bucket that does not set its own `audit`, or `ALL`. An empty list audits nothing. Also the only mask that can select `CreateBucket` and `ListAllMyBuckets`: a create precedes its bucket's registration, and listing buckets is account-scoped, so neither ever consults a bucket's own mask. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "DefaultAuditOverflow",
+          "JsonName": "default_audit_overflow",
+          "Description": "What an audited request gets when no audit record slot is free, on buckets that do not set their own. `DROP` sheds the record, `BACKPRESSURE` answers the client with a retryable 503.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "S3DefaultAuditOverflow"
+          }
+        },
+        {
+          "Name": "GlobalGrants",
+          "JsonName": "global_grants",
+          "Description": "Grants that apply to every bucket, replacing the current list.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "S3Grant"
+            }
+          }
+        },
+        {
+          "Name": "Listeners",
+          "JsonName": "listeners",
+          "Description": "Where the S3 service listens, at most eight entries, each an address and port served in plaintext or over TLS. An empty list listens on every address on port 9000 in plaintext. Changing it restarts the service.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "S3Listener"
+            }
+          }
+        },
+        {
+          "Name": "LogLevel",
+          "JsonName": "log_level",
+          "Description": "Least serious log record the S3 service keeps. `INFO` adds one record per request.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "S3LogLevel"
+          }
+        },
+        {
+          "Name": "ManagedRootDataset",
+          "JsonName": "managed_root_dataset",
+          "Description": "Path where datasets for S3 buckets created through S3 protocol CreateBucket requests are created, for example `tank/s3`. The path is a dataset name, not a mount point, and the dataset must already exist. If this field is empty (the default), S3 protocol CreateBucket requests are refused.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Region",
+          "JsonName": "region",
+          "Description": "Region name echoed to clients: at most 63 characters of lowercase letters, digits and hyphens, `us-east-1` shaped. Empty accepts whatever a client signs for.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Servers",
+          "JsonName": "servers",
+          "Description": "Reactor threads serving the listen addresses, each with its own io_uring ring and every address shared between them. At most twelve, and no more than the system has CPUs. Each thread carries its own connection pool and buffering, so more of them cost memory. Changing it restarts the service.",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    }
+  ],
+  "Constants": [
+    {
+      "Name": "S3DefaultAuditOverflow",
+      "SchemaName": "S3DefaultAuditOverflow",
+      "Description": "What an audited request gets when no audit record slot is free, on buckets that do not set their own. `DROP` sheds the record, `BACKPRESSURE` answers the client with a retryable 503.",
+      "Values": [
+        {
+          "Name": "S3DefaultAuditOverflowDROP",
+          "Value": "DROP"
+        },
+        {
+          "Name": "S3DefaultAuditOverflowBACKPRESSURE",
+          "Value": "BACKPRESSURE"
+        }
+      ]
+    },
+    {
+      "Name": "S3LogLevel",
+      "SchemaName": "S3LogLevel",
+      "Description": "Least serious log record the S3 service keeps. `INFO` adds one record per request.",
+      "Values": [
+        {
+          "Name": "S3LogLevelERROR",
+          "Value": "ERROR"
+        },
+        {
+          "Name": "S3LogLevelWARNING",
+          "Value": "WARNING"
+        },
+        {
+          "Name": "S3LogLevelNOTICE",
+          "Value": "NOTICE"
+        },
+        {
+          "Name": "S3LogLevelINFO",
+          "Value": "INFO"
+        },
+        {
+          "Name": "S3LogLevelDEBUG",
+          "Value": "DEBUG"
+        }
+      ]
+    }
+  ]
+}

@@ -56,6 +56,42 @@ func (v InterfaceCreateAliasType) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForInterfaceCreateAliasType(), string(v))
 }
 
+// InterfaceCreateAnswerFecMode is the "InterfaceCreateAnswerFecMode" enum.
+//
+// Forward Error Correction (FEC) mode. Only valid for physical interfaces.
+//
+// * "AUTO": Selects the best FEC mode based on cable/port capabilities
+// * "RS": RS-FEC (Reed-Solomon), often used for 25GbE/100GbE+ NICs
+// * "BASER": BaseR-FEC (FireCode)
+// * "OFF": Disables FEC
+// * "LLRS": Low Latency Reed-Solomon FEC, used for 25GBASE-KR/CR
+type InterfaceCreateAnswerFecMode string
+
+// Values of InterfaceCreateAnswerFecMode.
+const (
+	InterfaceCreateAnswerFecModeAUTO  InterfaceCreateAnswerFecMode = "AUTO"
+	InterfaceCreateAnswerFecModeOFF   InterfaceCreateAnswerFecMode = "OFF"
+	InterfaceCreateAnswerFecModeRS    InterfaceCreateAnswerFecMode = "RS"
+	InterfaceCreateAnswerFecModeBASER InterfaceCreateAnswerFecMode = "BASER"
+	InterfaceCreateAnswerFecModeLLRS  InterfaceCreateAnswerFecMode = "LLRS"
+)
+
+// PossibleValuesForInterfaceCreateAnswerFecMode returns every value of InterfaceCreateAnswerFecMode.
+func PossibleValuesForInterfaceCreateAnswerFecMode() []string {
+	return []string{
+		string(InterfaceCreateAnswerFecModeAUTO),
+		string(InterfaceCreateAnswerFecModeOFF),
+		string(InterfaceCreateAnswerFecModeRS),
+		string(InterfaceCreateAnswerFecModeBASER),
+		string(InterfaceCreateAnswerFecModeLLRS),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v InterfaceCreateAnswerFecMode) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForInterfaceCreateAnswerFecMode(), string(v))
+}
+
 // InterfaceCreateDataType is the "InterfaceCreateDataType" enum.
 //
 // Type of interface to create.
@@ -84,7 +120,7 @@ func (v InterfaceCreateDataType) Known() bool {
 
 // InterfaceDataLacpduRate is the "InterfaceDataLacpduRate" enum.
 //
-// LACP data unit transmission rate. SLOW sends LACPDUs every 30 seconds, FAST sends every 1 second for     quicker link failure detection.
+// LACP data unit transmission rate. SLOW sends LACPDUs every 30 seconds, FAST sends every 1 second for quicker link failure detection.
 type InterfaceDataLacpduRate string
 
 // Values of InterfaceDataLacpduRate.
@@ -108,7 +144,7 @@ func (v InterfaceDataLacpduRate) Known() bool {
 
 // InterfaceDataLagProtocol is the "InterfaceDataLagProtocol" enum.
 //
-// Link aggregation protocol to use for bonding interfaces. LACP uses 802.3ad dynamic negotiation,     FAILOVER provides active-backup, LOADBALANCE and ROUNDROBIN distribute traffic across links.
+// Link aggregation protocol to use for bonding interfaces. LACP uses 802.3ad dynamic negotiation, FAILOVER provides active-backup, LOADBALANCE and ROUNDROBIN distribute traffic across links.
 type InterfaceDataLagProtocol string
 
 // Values of InterfaceDataLagProtocol.
@@ -138,7 +174,7 @@ func (v InterfaceDataLagProtocol) Known() bool {
 
 // InterfaceDataXmitHashPolicy is the "InterfaceDataXmitHashPolicy" enum.
 //
-// Transmit hash policy for load balancing in link aggregation. LAYER2 uses MAC addresses, LAYER2+3 adds IP     addresses, and LAYER3+4 includes TCP/UDP ports for distribution.
+// Transmit hash policy for load balancing in link aggregation. LAYER2 uses MAC addresses, LAYER2+3 adds IP addresses, and LAYER3+4 includes TCP/UDP ports for distribution.
 type InterfaceDataXmitHashPolicy string
 
 // Values of InterfaceDataXmitHashPolicy.
@@ -160,6 +196,78 @@ func PossibleValuesForInterfaceDataXmitHashPolicy() []string {
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v InterfaceDataXmitHashPolicy) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForInterfaceDataXmitHashPolicy(), string(v))
+}
+
+// InterfaceEntryFecMode is the "InterfaceEntryFecMode" enum.
+//
+// Forward Error Correction (FEC) mode. Only valid for physical interfaces.
+//
+// * "AUTO": Selects the best FEC mode based on cable/port capabilities
+// * "RS": RS-FEC (Reed-Solomon), often used for 25GbE/100GbE+ NICs
+// * "BASER": BaseR-FEC (FireCode)
+// * "OFF": Disables FEC
+// * "LLRS": Low Latency Reed-Solomon FEC, used for 25GBASE-KR/CR
+type InterfaceEntryFecMode string
+
+// Values of InterfaceEntryFecMode.
+const (
+	InterfaceEntryFecModeAUTO  InterfaceEntryFecMode = "AUTO"
+	InterfaceEntryFecModeOFF   InterfaceEntryFecMode = "OFF"
+	InterfaceEntryFecModeRS    InterfaceEntryFecMode = "RS"
+	InterfaceEntryFecModeBASER InterfaceEntryFecMode = "BASER"
+	InterfaceEntryFecModeLLRS  InterfaceEntryFecMode = "LLRS"
+)
+
+// PossibleValuesForInterfaceEntryFecMode returns every value of InterfaceEntryFecMode.
+func PossibleValuesForInterfaceEntryFecMode() []string {
+	return []string{
+		string(InterfaceEntryFecModeAUTO),
+		string(InterfaceEntryFecModeOFF),
+		string(InterfaceEntryFecModeRS),
+		string(InterfaceEntryFecModeBASER),
+		string(InterfaceEntryFecModeLLRS),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v InterfaceEntryFecMode) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForInterfaceEntryFecMode(), string(v))
+}
+
+// InterfaceGetInstanceAnswerFecMode is the "InterfaceGetInstanceAnswerFecMode" enum.
+//
+// Forward Error Correction (FEC) mode. Only valid for physical interfaces.
+//
+// * "AUTO": Selects the best FEC mode based on cable/port capabilities
+// * "RS": RS-FEC (Reed-Solomon), often used for 25GbE/100GbE+ NICs
+// * "BASER": BaseR-FEC (FireCode)
+// * "OFF": Disables FEC
+// * "LLRS": Low Latency Reed-Solomon FEC, used for 25GBASE-KR/CR
+type InterfaceGetInstanceAnswerFecMode string
+
+// Values of InterfaceGetInstanceAnswerFecMode.
+const (
+	InterfaceGetInstanceAnswerFecModeAUTO  InterfaceGetInstanceAnswerFecMode = "AUTO"
+	InterfaceGetInstanceAnswerFecModeOFF   InterfaceGetInstanceAnswerFecMode = "OFF"
+	InterfaceGetInstanceAnswerFecModeRS    InterfaceGetInstanceAnswerFecMode = "RS"
+	InterfaceGetInstanceAnswerFecModeBASER InterfaceGetInstanceAnswerFecMode = "BASER"
+	InterfaceGetInstanceAnswerFecModeLLRS  InterfaceGetInstanceAnswerFecMode = "LLRS"
+)
+
+// PossibleValuesForInterfaceGetInstanceAnswerFecMode returns every value of InterfaceGetInstanceAnswerFecMode.
+func PossibleValuesForInterfaceGetInstanceAnswerFecMode() []string {
+	return []string{
+		string(InterfaceGetInstanceAnswerFecModeAUTO),
+		string(InterfaceGetInstanceAnswerFecModeOFF),
+		string(InterfaceGetInstanceAnswerFecModeRS),
+		string(InterfaceGetInstanceAnswerFecModeBASER),
+		string(InterfaceGetInstanceAnswerFecModeLLRS),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v InterfaceGetInstanceAnswerFecMode) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForInterfaceGetInstanceAnswerFecMode(), string(v))
 }
 
 // InterfaceLacpduRateChoicesAnswerFAST is the "InterfaceLacpduRateChoicesAnswerFAST" enum.
@@ -204,6 +312,116 @@ func PossibleValuesForInterfaceLacpduRateChoicesAnswerSLOW() []string {
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v InterfaceLacpduRateChoicesAnswerSLOW) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForInterfaceLacpduRateChoicesAnswerSLOW(), string(v))
+}
+
+// InterfaceQueryResultItemFecMode is the "InterfaceQueryResultItemFecMode" enum.
+//
+// Forward Error Correction (FEC) mode. Only valid for physical interfaces.
+//
+// * "AUTO": Selects the best FEC mode based on cable/port capabilities
+// * "RS": RS-FEC (Reed-Solomon), often used for 25GbE/100GbE+ NICs
+// * "BASER": BaseR-FEC (FireCode)
+// * "OFF": Disables FEC
+// * "LLRS": Low Latency Reed-Solomon FEC, used for 25GBASE-KR/CR
+type InterfaceQueryResultItemFecMode string
+
+// Values of InterfaceQueryResultItemFecMode.
+const (
+	InterfaceQueryResultItemFecModeAUTO  InterfaceQueryResultItemFecMode = "AUTO"
+	InterfaceQueryResultItemFecModeOFF   InterfaceQueryResultItemFecMode = "OFF"
+	InterfaceQueryResultItemFecModeRS    InterfaceQueryResultItemFecMode = "RS"
+	InterfaceQueryResultItemFecModeBASER InterfaceQueryResultItemFecMode = "BASER"
+	InterfaceQueryResultItemFecModeLLRS  InterfaceQueryResultItemFecMode = "LLRS"
+)
+
+// PossibleValuesForInterfaceQueryResultItemFecMode returns every value of InterfaceQueryResultItemFecMode.
+func PossibleValuesForInterfaceQueryResultItemFecMode() []string {
+	return []string{
+		string(InterfaceQueryResultItemFecModeAUTO),
+		string(InterfaceQueryResultItemFecModeOFF),
+		string(InterfaceQueryResultItemFecModeRS),
+		string(InterfaceQueryResultItemFecModeBASER),
+		string(InterfaceQueryResultItemFecModeLLRS),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v InterfaceQueryResultItemFecMode) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForInterfaceQueryResultItemFecMode(), string(v))
+}
+
+// InterfaceUpdateAnswerFecMode is the "InterfaceUpdateAnswerFecMode" enum.
+//
+// Forward Error Correction (FEC) mode. Only valid for physical interfaces.
+//
+// * "AUTO": Selects the best FEC mode based on cable/port capabilities
+// * "RS": RS-FEC (Reed-Solomon), often used for 25GbE/100GbE+ NICs
+// * "BASER": BaseR-FEC (FireCode)
+// * "OFF": Disables FEC
+// * "LLRS": Low Latency Reed-Solomon FEC, used for 25GBASE-KR/CR
+type InterfaceUpdateAnswerFecMode string
+
+// Values of InterfaceUpdateAnswerFecMode.
+const (
+	InterfaceUpdateAnswerFecModeAUTO  InterfaceUpdateAnswerFecMode = "AUTO"
+	InterfaceUpdateAnswerFecModeOFF   InterfaceUpdateAnswerFecMode = "OFF"
+	InterfaceUpdateAnswerFecModeRS    InterfaceUpdateAnswerFecMode = "RS"
+	InterfaceUpdateAnswerFecModeBASER InterfaceUpdateAnswerFecMode = "BASER"
+	InterfaceUpdateAnswerFecModeLLRS  InterfaceUpdateAnswerFecMode = "LLRS"
+)
+
+// PossibleValuesForInterfaceUpdateAnswerFecMode returns every value of InterfaceUpdateAnswerFecMode.
+func PossibleValuesForInterfaceUpdateAnswerFecMode() []string {
+	return []string{
+		string(InterfaceUpdateAnswerFecModeAUTO),
+		string(InterfaceUpdateAnswerFecModeOFF),
+		string(InterfaceUpdateAnswerFecModeRS),
+		string(InterfaceUpdateAnswerFecModeBASER),
+		string(InterfaceUpdateAnswerFecModeLLRS),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v InterfaceUpdateAnswerFecMode) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForInterfaceUpdateAnswerFecMode(), string(v))
+}
+
+// InterfaceUpdateDataFecMode is the "InterfaceUpdateDataFecMode" enum.
+//
+// Forward Error Correction (FEC) mode. Only valid for physical interfaces.
+//
+// Configuring this field is only available on enterprise systems. It should be used as directed by TrueNAS Support for resolving link negotiation failures due to FEC mismatches with the upstream switch. Improper configuration of this field can cause a healthy interface to go down.
+//
+// * "AUTO": Selects the best FEC mode based on cable/port capabilities
+// * "RS": RS-FEC (Reed-Solomon), often used for 25GbE/100GbE+ NICs
+// * "BASER": BaseR-FEC (FireCode)
+// * "OFF": Disables FEC
+// * "LLRS": Low Latency Reed-Solomon FEC, used for 25GBASE-KR/CR
+type InterfaceUpdateDataFecMode string
+
+// Values of InterfaceUpdateDataFecMode.
+const (
+	InterfaceUpdateDataFecModeAUTO  InterfaceUpdateDataFecMode = "AUTO"
+	InterfaceUpdateDataFecModeOFF   InterfaceUpdateDataFecMode = "OFF"
+	InterfaceUpdateDataFecModeRS    InterfaceUpdateDataFecMode = "RS"
+	InterfaceUpdateDataFecModeBASER InterfaceUpdateDataFecMode = "BASER"
+	InterfaceUpdateDataFecModeLLRS  InterfaceUpdateDataFecMode = "LLRS"
+)
+
+// PossibleValuesForInterfaceUpdateDataFecMode returns every value of InterfaceUpdateDataFecMode.
+func PossibleValuesForInterfaceUpdateDataFecMode() []string {
+	return []string{
+		string(InterfaceUpdateDataFecModeAUTO),
+		string(InterfaceUpdateDataFecModeOFF),
+		string(InterfaceUpdateDataFecModeRS),
+		string(InterfaceUpdateDataFecModeBASER),
+		string(InterfaceUpdateDataFecModeLLRS),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v InterfaceUpdateDataFecMode) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForInterfaceUpdateDataFecMode(), string(v))
 }
 
 // InterfaceXmitHashPolicyChoicesAnswerLAYER2 is the "InterfaceXmitHashPolicyChoicesAnswerLAYER2" enum.
@@ -270,4 +488,32 @@ func PossibleValuesForInterfaceXmitHashPolicyChoicesAnswerLAYER34() []string {
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v InterfaceXmitHashPolicyChoicesAnswerLAYER34) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForInterfaceXmitHashPolicyChoicesAnswerLAYER34(), string(v))
+}
+
+// StateFecMode is the "StateFecMode" enum.
+type StateFecMode string
+
+// Values of StateFecMode.
+const (
+	StateFecModeAUTO  StateFecMode = "AUTO"
+	StateFecModeOFF   StateFecMode = "OFF"
+	StateFecModeRS    StateFecMode = "RS"
+	StateFecModeBASER StateFecMode = "BASER"
+	StateFecModeLLRS  StateFecMode = "LLRS"
+)
+
+// PossibleValuesForStateFecMode returns every value of StateFecMode.
+func PossibleValuesForStateFecMode() []string {
+	return []string{
+		string(StateFecModeAUTO),
+		string(StateFecModeOFF),
+		string(StateFecModeRS),
+		string(StateFecModeBASER),
+		string(StateFecModeLLRS),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v StateFecMode) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForStateFecMode(), string(v))
 }

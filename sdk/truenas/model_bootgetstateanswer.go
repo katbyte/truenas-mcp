@@ -6,6 +6,9 @@ package truenas
 //
 // Current state and configuration of the boot pool.
 type BootGetStateAnswer struct {
+	// Set when pool is made up of SED disks.
+	AllSed *bool `json:"all_sed,omitempty"`
+
 	// Amount of space currently allocated in the pool in bytes. `null` if not available.
 	Allocated int `json:"allocated,omitempty"`
 
@@ -51,7 +54,7 @@ type BootGetStateAnswer struct {
 	// Filesystem path where the pool is mounted.
 	Path string `json:"path,omitempty"`
 
-	// Information about any active scrub or resilver operation. `null` if no operation is running.
+	// Information about the most recent scrub or resilver operation. `null` if no scan data is available.
 	Scan *PoolScan `json:"scan,omitempty"`
 
 	// Total size of the pool in bytes. `null` if not available.

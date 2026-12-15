@@ -13,14 +13,14 @@ import (
 //
 // cloudSyncCredentialsCreate: Cloud credential configuration data for the new credential.
 func (c Client) Create(ctx context.Context, cloudSyncCredentialsCreate truenas.CloudSyncCredentialsCreate) (result truenas.CloudsyncCredentialsCreateResponse, err error) {
-	result.CloudCredentialQueryResultItem = &truenas.CloudCredentialQueryResultItem{}
+	result.CredentialsQueryResultItem = &truenas.CredentialsQueryResultItem{}
 	params := client.CallParams(1, cloudSyncCredentialsCreate)
-	var answer truenas.CloudCredentialQueryResultItem
+	var answer truenas.CredentialsQueryResultItem
 	if err := c.Caller.Call(ctx, "cloudsync.credentials.create", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.CloudCredentialQueryResultItem = result.Answer
+	result.CredentialsQueryResultItem = result.Answer
 
 	return result, nil
 }

@@ -18,7 +18,7 @@ Looks at every pool, the boot pool among them. A damaged pool can still read ONL
 
 | check | severity | found when |
 |---|---|---|
-| `pool_unhealthy` | critical | the NAS says the pool is not healthy, whatever its status reads |
+| `pool_unhealthy` | critical | the NAS says the pool is not healthy, or ZFS says a disk is failing or data is lost, whatever its status reads. A TrueNAS 27 calls such a pool healthy |
 | `vdev_not_online` | critical | a mirror or RAIDZ group is not ONLINE: it has lost a disk |
 | `disk_not_online` | critical | a disk is not ONLINE, or AVAIL or INUSE for a spare. A disk that is gone names the disk last seen there |
 | `scrub_found_errors` | critical | the last scrub or resilver found errors |
@@ -26,7 +26,7 @@ Looks at every pool, the boot pool among them. A damaged pool can still read ONL
 | `never_scrubbed` | warning | the pool has never been scrubbed |
 | `scrub_overdue` | warning | the last scrub ended more than `scrub_days` ago, 35 unless given |
 | `no_scrub_task` | warning | no scrub task for the pool is switched on. The boot pool is scrubbed by its own setting, so it is not asked |
-| `pool_warning` | notice | the NAS has a warning about the pool, often that its features can be upgraded |
+| `pool_warning` | notice | the pool only wants looking at: it is rebuilding onto a new disk, or its features can be upgraded |
 
 Tested on a real NAS by taking a disk of the mirror offline and putting it back.
 

@@ -4,12 +4,12 @@ package truenas
 
 // LDAPConfig is the "LDAPConfig" schema.
 type LDAPConfig struct {
-	// Optional LDAP attribute mapping for LDAP servers that do not follow RFC2307 or RFC2307BIS. Use this only if     the LDAP server is non-standard.
+	// Optional LDAP attribute mapping for LDAP servers that do not follow RFC2307 or RFC2307BIS. Use this only if the LDAP server is non-standard.
 	AttributeMaps *LDAPConfigAttributeMaps `json:"attribute_maps,omitempty"`
 
 	// Additional paramaters to add to the SSSD configuration.
 	//
-	// WARNING: TrueNAS does not check the validity of these parameters. Incorrect values can cause production outages     when they are applied or after an operating system upgrade.
+	// WARNING: TrueNAS does not check the validity of these parameters. Incorrect values can cause production outages when they are applied or after an operating system upgrade.
 	AuxiliaryParameters string `json:"auxiliary_parameters,omitempty"`
 
 	// The base DN to use when performing LDAP operations. Example: `"dc=domain,dc=internal"`.
@@ -18,16 +18,16 @@ type LDAPConfig struct {
 	// The type of LDAP attribute schema that the remote LDAP server uses.
 	Schema LDAPConfigSchema `json:"schema,omitempty"`
 
-	// Alternative LDAP search base settings. These settings define where to find user, group, and netgroup entries.     If unspecified (the default), TrueNAS uses the `basedn` to find users. groups, and netgroups. Use these settings     only if the LDAP server uses a non-standard LDAP schema or if you want to limit the accounts available on     TrueNAS.
+	// Alternative LDAP search base settings. These settings define where to find user, group, and netgroup entries. If unspecified (the default), TrueNAS uses the `basedn` to find users. groups, and netgroups. Use these settings only if the LDAP server uses a non-standard LDAP schema or if you want to limit the accounts available on TrueNAS.
 	SearchBases *LDAPConfigSearchBases `json:"search_bases,omitempty"`
 
-	// List of LDAP server URIs used for LDAP binds. Each URI must begin with ldap:// or ldaps:// and may use either     a DNS name or an IP address. Example: `['ldaps://myldap.domain.internal']`.
+	// List of LDAP server URIs used for LDAP binds. Each URI must begin with ldap:// or ldaps:// and may use either a DNS name or an IP address. Example: `['ldaps://myldap.domain.internal']`.
 	ServerUrls  []string              `json:"server_urls,omitzero"`
 	ServiceType LDAPConfigServiceType `json:"service_type,omitempty"`
 
 	// Establish TLS by transmitting a StartTLS request to the server.
 	Starttls *bool `json:"starttls,omitempty"`
 
-	// If `False`, TrueNAS does not validate certificates from the remote LDAP server. It is better to use valid     certificates or import them into the TrueNAS server's trusted certificate store.
+	// If `False`, TrueNAS does not validate certificates from the remote LDAP server. It is better to use valid certificates or import them into the TrueNAS server's trusted certificate store.
 	ValidateCertificates *bool `json:"validate_certificates,omitempty"`
 }

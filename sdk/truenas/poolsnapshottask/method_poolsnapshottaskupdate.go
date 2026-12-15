@@ -15,14 +15,14 @@ import (
 //
 // data: Updated configuration for the periodic snapshot task.
 func (c Client) Update(ctx context.Context, id int, data truenas.PoolSnapshottaskUpdateData) (result truenas.PoolSnapshottaskUpdateResponse, err error) {
-	result.PoolSnapshotTaskQueryResultItem = &truenas.PoolSnapshotTaskQueryResultItem{}
+	result.PeriodicSnapshotTaskQueryResultItem = &truenas.PeriodicSnapshotTaskQueryResultItem{}
 	params := client.CallParams(2, id, data)
-	var answer truenas.PoolSnapshotTaskQueryResultItem
+	var answer truenas.PeriodicSnapshotTaskQueryResultItem
 	if err := c.Caller.Call(ctx, "pool.snapshottask.update", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.PoolSnapshotTaskQueryResultItem = result.Answer
+	result.PeriodicSnapshotTaskQueryResultItem = result.Answer
 
 	return result, nil
 }

@@ -6,12 +6,12 @@ package truenas
 //
 // VMGetVmemoryInUseResult return fields.
 type VmGetVmemoryInUseAnswer struct {
-	// Provisioned but not running
+	// Provisioned but not running, in bytes
 	PRD int `json:"PRD,omitempty"`
 
-	// Running but not provisioned
+	// Running but not provisioned, in bytes
 	RNP int `json:"RNP,omitempty"`
 
-	// Running and provisioned
+	// Running and provisioned, in bytes
 	RPRD int `json:"RPRD,omitempty"`
 }

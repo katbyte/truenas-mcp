@@ -38,12 +38,17 @@ type surprise struct {
 	why     string
 }
 
-// surprises is every read a real TrueNAS 25.10.7 answers some other way than its description says, found by running these tests.
+// surprises is every read a real TrueNAS 27.0.0 answers some other way than its description says, found by running these tests.
 var surprises = map[string]surprise{
 	"app.available_space":             {refused: "No pool configured for Docker", why: "the test NAS has no pool chosen for apps to live on"},
 	"tn_connect.get_registration_uri": {refused: "TrueNAS Connect is not enabled", why: "the test NAS is not joined to TrueNAS Connect"},
 	"sharing.smb.query":               {differs: []string{"$[].options has no purpose, which the description says it always has"}, why: "a share made with nothing said of its options has options with no purpose in them"},
 	"sharing.smb.get_instance":        {differs: []string{"$.options has no purpose, which the description says it always has"}, why: "the same share, fetched by itself"},
+	"docker.config":                   {differs: []string{"$ has a nvidia, which the description does not name"}, why: "whether apps may use an NVIDIA card moved to system.advanced in 27, and was taken out of the description here but not out of the answer"},
+	// the description of a 27 gives both the name and the number a default, as if neither were needed. They are asked by name in
+	// TestReadsThatAreToldWhatToReadAnswerTheWayTheirDescriptionSays
+	"group.get_group_obj": {refused: `Either "groupname" or "gid" must be specified`, why: "a NAS looks a group up by its name or its number, and wants one of them"},
+	"user.get_user_obj":   {refused: `Either "username" or "uid" must be specified`, why: "a NAS looks a user up by their name or their number, and wants one of them"},
 	// the description says it needs no argument. TestReadsThatAreToldWhatToReadAnswerTheWayTheirDescriptionSays asks it with a limit
 	"audit.query": {refused: "query-options must be set to either gather row count or contain a limit", why: "a NAS will not list its whole audit log: it wants a limit on the rows, or to be asked only how many there are"},
 }
@@ -398,8 +403,6 @@ func TestReadsThatAreToldWhatToReadAnswerTheWayTheirDescriptionSays(t *testing.T
 		"route.ipv4gw_reachable":               {"10.0.2.2"},
 		"nvmet.port.transport_address_choices": {"TCP"},
 		"sharing.smb.share_precheck":           {map[string]any{"name": "nothing-shared"}},
-		"virt.device.gpu_choices":              {"PHYSICAL"},
-		"virt.device.nic_choices":              {"BRIDGED"},
 		// the description says it needs no argument, and a NAS refuses it without a limit on the rows
 		"audit.query": {map[string]any{"query-options": map[string]any{"limit": 10}}},
 	} {

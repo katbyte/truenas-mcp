@@ -4,7 +4,7 @@ package truenas
 
 // ReportingExportersQueryResponse is the result of ReportingExportersQuery.
 type ReportingExportersQueryResponse struct {
-	Answer []ReportingExporterQueryResultItem
+	Answer []ReportingExportsQueryResultItem
 }
 
 // Answered reports whether the server answered and the answer was decoded:

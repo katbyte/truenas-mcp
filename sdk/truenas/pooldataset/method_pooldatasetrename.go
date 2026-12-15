@@ -9,7 +9,7 @@ import (
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 )
 
-// Rename calls pool.dataset.rename. Rename a pool dataset `id`.
+// Rename calls pool.dataset.rename. Rename a zfs resource (filesystem, snapshot, or zvolume) of `id`.
 //
 // id: The current dataset ID (full path) to rename.
 //

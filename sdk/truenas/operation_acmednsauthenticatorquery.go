@@ -4,7 +4,7 @@ package truenas
 
 // AcmeDnsAuthenticatorQueryResponse is the result of AcmeDnsAuthenticatorQuery.
 type AcmeDnsAuthenticatorQueryResponse struct {
-	Answer []ACMEDNSAuthenticatorQueryResultItem
+	Answer []DNSAuthenticatorQueryResultItem
 }
 
 // Answered reports whether the server answered and the answer was decoded:

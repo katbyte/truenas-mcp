@@ -1,0 +1,228 @@
+{
+  "Name": "TruenasLicense",
+  "Tag": "truenas.license",
+  "Operations": [
+    {
+      "Name": "TruenasLicenseFingerprint",
+      "OperationId": "truenas.license.fingerprint",
+      "Method": "CALL",
+      "Path": "truenas.license.fingerprint",
+      "Description": "Return the system hardware fingerprint as a base64-encoded JSON string.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "String"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "truenas.license.fingerprint",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      }
+    },
+    {
+      "Name": "TruenasLicenseInfo",
+      "OperationId": "truenas.license.info",
+      "Method": "CALL",
+      "Path": "truenas.license.info",
+      "Description": "Returns the parsed license object, or null if no license exists.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "LicenseInfoEntry"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "truenas.license.info",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      }
+    },
+    {
+      "Name": "TruenasLicenseUpload",
+      "OperationId": "truenas.license.upload",
+      "Method": "CALL",
+      "Path": "truenas.license.upload",
+      "Description": "Upload a PEM-wrapped license file.",
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "truenas.license.upload",
+        "Roles": [
+          "FULL_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "license",
+          "Argument": "license",
+          "Type": {
+            "Type": "String"
+          },
+          "Required": true,
+          "Description": "PEM-wrapped license to apply to the system."
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "TruenasLicenseUploadOptions"
+          },
+          "Description": "Options."
+        }
+      ]
+    }
+  ],
+  "Models": [
+    {
+      "Name": "LicenseFeatureEntry",
+      "SchemaName": "LicenseFeatureEntry",
+      "Description": "A single feature an installed license grants.",
+      "Fields": [
+        {
+          "Name": "ExpiresAt",
+          "JsonName": "expires_at",
+          "Description": "Date the feature expires, or `null` when it is perpetual.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Feature identifier, for example `SUPPORT` or `VMS`.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "StartDate",
+          "JsonName": "start_date",
+          "Description": "Date the feature became active, or `null` when the license records no start date.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Description": "Tier qualifier the feature carries, for example `GOLD`. `null` when it carries none.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "LicenseInfoEntry",
+      "SchemaName": "LicenseInfoEntry",
+      "Description": "An installed license, normalized identically whichever format produced it.",
+      "Fields": [
+        {
+          "Name": "ContractType",
+          "JsonName": "contract_type",
+          "Description": "Support contract tier, or `null` when the license carries no support entitlement.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Enclosures",
+          "JsonName": "enclosures",
+          "Description": "Count of licensed expansion shelves, keyed by enclosure model.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Integer"
+            }
+          }
+        },
+        {
+          "Name": "Features",
+          "JsonName": "features",
+          "Description": "Every feature this license grants.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "LicenseFeatureEntry"
+            }
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Identifier of the installed license.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "IssuedAt",
+          "JsonName": "issued_at",
+          "Description": "When the license was issued, exactly as recorded in the license: an RFC 3339 UTC timestamp, or for a legacy-format license the `YYYY-MM-DD` start date of its support contract. `null` when not recorded.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Model",
+          "JsonName": "model",
+          "Description": "Hardware model the license was issued for, or `null` if unspecified.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Serials",
+          "JsonName": "serials",
+          "Description": "System serial numbers the license covers.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Description": "License type: one of `ENTERPRISE`, `COMMERCIAL`, `COMMUNITY` or `UNKNOWN`. New values may be added; treat an unrecognized value as `UNKNOWN`.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "TruenasLicenseUploadOptions",
+      "SchemaName": "TruenasLicenseUploadOptions",
+      "Description": "Options.",
+      "Fields": [
+        {
+          "Name": "HaPropagate",
+          "JsonName": "ha_propagate",
+          "Description": "Propagate to another HA system.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    }
+  ]
+}

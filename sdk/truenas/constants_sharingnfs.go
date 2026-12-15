@@ -4,54 +4,28 @@ package truenas
 
 import "slices"
 
-// NfsShareQueryResultItemSecurity is the "NfsShareQueryResultItemSecurity" enum.
-type NfsShareQueryResultItemSecurity string
+// SharingSecurity is the "SharingSecurity" enum.
+type SharingSecurity string
 
-// Values of NfsShareQueryResultItemSecurity.
+// Values of SharingSecurity.
 const (
-	NfsShareQueryResultItemSecuritySYS   NfsShareQueryResultItemSecurity = "SYS"
-	NfsShareQueryResultItemSecurityKRB5  NfsShareQueryResultItemSecurity = "KRB5"
-	NfsShareQueryResultItemSecurityKRB5I NfsShareQueryResultItemSecurity = "KRB5I"
-	NfsShareQueryResultItemSecurityKRB5P NfsShareQueryResultItemSecurity = "KRB5P"
+	SharingSecuritySYS   SharingSecurity = "SYS"
+	SharingSecurityKRB5  SharingSecurity = "KRB5"
+	SharingSecurityKRB5I SharingSecurity = "KRB5I"
+	SharingSecurityKRB5P SharingSecurity = "KRB5P"
 )
 
-// PossibleValuesForNfsShareQueryResultItemSecurity returns every value of NfsShareQueryResultItemSecurity.
-func PossibleValuesForNfsShareQueryResultItemSecurity() []string {
+// PossibleValuesForSharingSecurity returns every value of SharingSecurity.
+func PossibleValuesForSharingSecurity() []string {
 	return []string{
-		string(NfsShareQueryResultItemSecuritySYS),
-		string(NfsShareQueryResultItemSecurityKRB5),
-		string(NfsShareQueryResultItemSecurityKRB5I),
-		string(NfsShareQueryResultItemSecurityKRB5P),
+		string(SharingSecuritySYS),
+		string(SharingSecurityKRB5),
+		string(SharingSecurityKRB5I),
+		string(SharingSecurityKRB5P),
 	}
 }
 
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v NfsShareQueryResultItemSecurity) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForNfsShareQueryResultItemSecurity(), string(v))
-}
-
-// SharingNfsSecurity is the "SharingNfsSecurity" enum.
-type SharingNfsSecurity string
-
-// Values of SharingNfsSecurity.
-const (
-	SharingNfsSecuritySYS   SharingNfsSecurity = "SYS"
-	SharingNfsSecurityKRB5  SharingNfsSecurity = "KRB5"
-	SharingNfsSecurityKRB5I SharingNfsSecurity = "KRB5I"
-	SharingNfsSecurityKRB5P SharingNfsSecurity = "KRB5P"
-)
-
-// PossibleValuesForSharingNfsSecurity returns every value of SharingNfsSecurity.
-func PossibleValuesForSharingNfsSecurity() []string {
-	return []string{
-		string(SharingNfsSecuritySYS),
-		string(SharingNfsSecurityKRB5),
-		string(SharingNfsSecurityKRB5I),
-		string(SharingNfsSecurityKRB5P),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v SharingNfsSecurity) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForSharingNfsSecurity(), string(v))
+func (v SharingSecurity) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForSharingSecurity(), string(v))
 }

@@ -6,7 +6,7 @@ import "slices"
 
 // SMBShareAclEntryAePerm is the "SMBShareAclEntryAePerm" enum.
 //
-// Permissions granted or denied to the principal.
+// Permissions granted or denied to the principal. NOTE: this may appear as CUSTOM on read if user has manually edited the share ACL through unsupported means. In this case users will be required to set it to a supported value on update.
 type SMBShareAclEntryAePerm string
 
 // Values of SMBShareAclEntryAePerm.
@@ -14,6 +14,7 @@ const (
 	SMBShareAclEntryAePermFULL   SMBShareAclEntryAePerm = "FULL"
 	SMBShareAclEntryAePermCHANGE SMBShareAclEntryAePerm = "CHANGE"
 	SMBShareAclEntryAePermREAD   SMBShareAclEntryAePerm = "READ"
+	SMBShareAclEntryAePermCUSTOM SMBShareAclEntryAePerm = "CUSTOM"
 )
 
 // PossibleValuesForSMBShareAclEntryAePerm returns every value of SMBShareAclEntryAePerm.
@@ -22,6 +23,7 @@ func PossibleValuesForSMBShareAclEntryAePerm() []string {
 		string(SMBShareAclEntryAePermFULL),
 		string(SMBShareAclEntryAePermCHANGE),
 		string(SMBShareAclEntryAePermREAD),
+		string(SMBShareAclEntryAePermCUSTOM),
 	}
 }
 
@@ -32,8 +34,7 @@ func (v SMBShareAclEntryAePerm) Known() bool {
 
 // SMBShareAclEntryAeType is the "SMBShareAclEntryAeType" enum.
 //
-// The type of SMB share ACL entry.
-// This value determines whether the permissions (ae_perm) are granted (ALLOWED) or denied (DENIED).
+// The type of SMB share ACL entry. This value determines whether the permissions (ae_perm) are granted (ALLOWED) or denied (DENIED).
 type SMBShareAclEntryAeType string
 
 // Values of SMBShareAclEntryAeType.
@@ -57,9 +58,7 @@ func (v SMBShareAclEntryAeType) Known() bool {
 
 // SMBShareAclEntryWhoIdIdType is the "SMBShareAclEntryWhoIdIdType" enum.
 //
-// The type of Unix ID.
-// If the type is `USER`, the `xid` value refers to a Unix UID.
-// If the type is `GROUP`, the `xid` value refers to a Unix GID.
+// The type of Unix ID. If the type is `USER`, the `xid` value refers to a Unix UID. If the type is `GROUP`, the `xid` value refers to a Unix GID.
 type SMBShareAclEntryWhoIdIdType string
 
 // Values of SMBShareAclEntryWhoIdIdType.
@@ -81,124 +80,63 @@ func (v SMBShareAclEntryWhoIdIdType) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForSMBShareAclEntryWhoIdIdType(), string(v))
 }
 
-// SharingSmbPurpose is the "SharingSmbPurpose" enum.
+// SharingPurpose is the "SharingPurpose" enum.
 //
-// This parameter sets the purpose of the SMB share. It controls how the SMB share behaves and what features are     available through options. The DEFAULT_SHARE setting is best for most applications, and should be used, unless     there is a specific reason to change it.
+// This parameter sets the purpose of the SMB share. It controls how the SMB share behaves and what features are available through options. The DEFAULT_SHARE setting is best for most applications, and should be used, unless there is a specific reason to change it.
 //
 // * `DEFAULT_SHARE`: Set the SMB share for best compatibility with common SMB clients.
 //
-// * `LEGACY_SHARE`: Set the SMB share for compatibility with older TrueNAS versions. Automated backend migrations       use this to help the administrator move to better-supported share settings. It should not be used for new SMB       shares.
+// * `LEGACY_SHARE`: Set the SMB share for compatibility with older TrueNAS versions. Automated backend migrations use this to help the administrator move to better-supported share settings. It should not be used for new SMB shares.
 //
 //   - `TIMEMACHINE_SHARE`: The SMB share is presented to MacOS clients as a time machine target.
 //     NOTE: `aapl_extensions` must be set in the global `smb.config`.
 //
-//   - `MULTIPROTOCOL_SHARE`: The SMB share is configured for multi-protocol access. Set this if the `path` is shared       through NFS, FTP, or used by containers or apps.
-//     NOTE: This setting can reduce SMB share performance because it turns off some SMB features for safer       interoperability with external processes.
+//   - `MULTIPROTOCOL_SHARE`: The SMB share is configured for multi-protocol access. Set this if the `path` is shared through NFS, FTP, or used by containers or apps.
+//     NOTE: This setting can reduce SMB share performance because it turns off some SMB features for safer interoperability with external processes.
 //
-//   - `TIME_LOCKED_SHARE`: The SMB share makes files read-only through the SMB protocol after the set grace_period       ends.
-//     WARNING: This setting does not work if the `path` is accessed locally or if another SMB share without the       `TIME_LOCKED_SHARE` purpose uses the same path.
+//   - `TIME_LOCKED_SHARE`: The SMB share makes files read-only through the SMB protocol after the set grace_period ends.
+//     WARNING: This setting does not work if the `path` is accessed locally or if another SMB share without the `TIME_LOCKED_SHARE` purpose uses the same path.
 //     WARNING: This setting might not meet regulatory requirements for write-once storage.
 //
-// * `PRIVATE_DATASETS_SHARE`: The server uses the specified `dataset_naming_schema` in `options` to make a new ZFS       dataset when the client connects. The server uses this dataset as the share path during the SMB session.
+// * `PRIVATE_DATASETS_SHARE`: The server uses the specified `dataset_naming_schema` in `options` to make a new ZFS dataset when the client connects. The server uses this dataset as the share path during the SMB session.
 //
 // * `EXTERNAL_SHARE`: The SMB share is a DFS proxy to a share hosted on an external SMB server.
 //
 //   - `VEEAM_REPOSITORY_SHARE`: The SMB share is a repository for Veeam Backup & Replication and supports Fast Clone.
 //     NOTE: This feature is available only for TrueNAS Enterprise customers.
 //
-// * `FCP_SHARE`: The SMB share is a used for Final Cut Pro storage. This feature automatically configures the share       to provide storage according to Apple support guidelines described in https://support.apple.com/en-ca/101919.       NOTE: `aapl_extensions` must be set in the global `smb.config`.       WARNING: This feature forcibly enables `aapl_name_mangling` on the SMB share which may cause unexpected behavior       for data that was written without this feature enabled.
-type SharingSmbPurpose string
+// * `FCP_SHARE`: The SMB share is a used for Final Cut Pro storage. This feature automatically configures the share to provide storage according to Apple support guidelines described in https://support.apple.com/en-ca/101919. NOTE: `aapl_extensions` must be set in the global `smb.config`. WARNING: This feature forcibly enables `aapl_name_mangling` on the SMB share which may cause unexpected behavior for data that was written without this feature enabled.
+type SharingPurpose string
 
-// Values of SharingSmbPurpose.
+// Values of SharingPurpose.
 const (
-	SharingSmbPurposeDEFAULTSHARE         SharingSmbPurpose = "DEFAULT_SHARE"
-	SharingSmbPurposeLEGACYSHARE          SharingSmbPurpose = "LEGACY_SHARE"
-	SharingSmbPurposeTIMEMACHINESHARE     SharingSmbPurpose = "TIMEMACHINE_SHARE"
-	SharingSmbPurposeMULTIPROTOCOLSHARE   SharingSmbPurpose = "MULTIPROTOCOL_SHARE"
-	SharingSmbPurposeTIMELOCKEDSHARE      SharingSmbPurpose = "TIME_LOCKED_SHARE"
-	SharingSmbPurposePRIVATEDATASETSSHARE SharingSmbPurpose = "PRIVATE_DATASETS_SHARE"
-	SharingSmbPurposeEXTERNALSHARE        SharingSmbPurpose = "EXTERNAL_SHARE"
-	SharingSmbPurposeVEEAMREPOSITORYSHARE SharingSmbPurpose = "VEEAM_REPOSITORY_SHARE"
-	SharingSmbPurposeFCPSHARE             SharingSmbPurpose = "FCP_SHARE"
+	SharingPurposeDEFAULTSHARE         SharingPurpose = "DEFAULT_SHARE"
+	SharingPurposeLEGACYSHARE          SharingPurpose = "LEGACY_SHARE"
+	SharingPurposeTIMEMACHINESHARE     SharingPurpose = "TIMEMACHINE_SHARE"
+	SharingPurposeMULTIPROTOCOLSHARE   SharingPurpose = "MULTIPROTOCOL_SHARE"
+	SharingPurposeTIMELOCKEDSHARE      SharingPurpose = "TIME_LOCKED_SHARE"
+	SharingPurposePRIVATEDATASETSSHARE SharingPurpose = "PRIVATE_DATASETS_SHARE"
+	SharingPurposeEXTERNALSHARE        SharingPurpose = "EXTERNAL_SHARE"
+	SharingPurposeVEEAMREPOSITORYSHARE SharingPurpose = "VEEAM_REPOSITORY_SHARE"
+	SharingPurposeFCPSHARE             SharingPurpose = "FCP_SHARE"
 )
 
-// PossibleValuesForSharingSmbPurpose returns every value of SharingSmbPurpose.
-func PossibleValuesForSharingSmbPurpose() []string {
+// PossibleValuesForSharingPurpose returns every value of SharingPurpose.
+func PossibleValuesForSharingPurpose() []string {
 	return []string{
-		string(SharingSmbPurposeDEFAULTSHARE),
-		string(SharingSmbPurposeLEGACYSHARE),
-		string(SharingSmbPurposeTIMEMACHINESHARE),
-		string(SharingSmbPurposeMULTIPROTOCOLSHARE),
-		string(SharingSmbPurposeTIMELOCKEDSHARE),
-		string(SharingSmbPurposePRIVATEDATASETSSHARE),
-		string(SharingSmbPurposeEXTERNALSHARE),
-		string(SharingSmbPurposeVEEAMREPOSITORYSHARE),
-		string(SharingSmbPurposeFCPSHARE),
+		string(SharingPurposeDEFAULTSHARE),
+		string(SharingPurposeLEGACYSHARE),
+		string(SharingPurposeTIMEMACHINESHARE),
+		string(SharingPurposeMULTIPROTOCOLSHARE),
+		string(SharingPurposeTIMELOCKEDSHARE),
+		string(SharingPurposePRIVATEDATASETSSHARE),
+		string(SharingPurposeEXTERNALSHARE),
+		string(SharingPurposeVEEAMREPOSITORYSHARE),
+		string(SharingPurposeFCPSHARE),
 	}
 }
 
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v SharingSmbPurpose) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForSharingSmbPurpose(), string(v))
-}
-
-// SmbShareQueryResultItemPurpose is the "SmbShareQueryResultItemPurpose" enum.
-//
-// This parameter sets the purpose of the SMB share. It controls how the SMB share behaves and what features are     available through options. The DEFAULT_SHARE setting is best for most applications, and should be used, unless     there is a specific reason to change it.
-//
-// * `DEFAULT_SHARE`: Set the SMB share for best compatibility with common SMB clients.
-//
-// * `LEGACY_SHARE`: Set the SMB share for compatibility with older TrueNAS versions. Automated backend migrations       use this to help the administrator move to better-supported share settings. It should not be used for new SMB       shares.
-//
-//   - `TIMEMACHINE_SHARE`: The SMB share is presented to MacOS clients as a time machine target.
-//     NOTE: `aapl_extensions` must be set in the global `smb.config`.
-//
-//   - `MULTIPROTOCOL_SHARE`: The SMB share is configured for multi-protocol access. Set this if the `path` is shared       through NFS, FTP, or used by containers or apps.
-//     NOTE: This setting can reduce SMB share performance because it turns off some SMB features for safer       interoperability with external processes.
-//
-//   - `TIME_LOCKED_SHARE`: The SMB share makes files read-only through the SMB protocol after the set grace_period       ends.
-//     WARNING: This setting does not work if the `path` is accessed locally or if another SMB share without the       `TIME_LOCKED_SHARE` purpose uses the same path.
-//     WARNING: This setting might not meet regulatory requirements for write-once storage.
-//
-// * `PRIVATE_DATASETS_SHARE`: The server uses the specified `dataset_naming_schema` in `options` to make a new ZFS       dataset when the client connects. The server uses this dataset as the share path during the SMB session.
-//
-// * `EXTERNAL_SHARE`: The SMB share is a DFS proxy to a share hosted on an external SMB server.
-//
-//   - `VEEAM_REPOSITORY_SHARE`: The SMB share is a repository for Veeam Backup & Replication and supports Fast Clone.
-//     NOTE: This feature is available only for TrueNAS Enterprise customers.
-//
-// * `FCP_SHARE`: The SMB share is a used for Final Cut Pro storage. This feature automatically configures the share       to provide storage according to Apple support guidelines described in https://support.apple.com/en-ca/101919.       NOTE: `aapl_extensions` must be set in the global `smb.config`.       WARNING: This feature forcibly enables `aapl_name_mangling` on the SMB share which may cause unexpected behavior       for data that was written without this feature enabled.
-type SmbShareQueryResultItemPurpose string
-
-// Values of SmbShareQueryResultItemPurpose.
-const (
-	SmbShareQueryResultItemPurposeDEFAULTSHARE         SmbShareQueryResultItemPurpose = "DEFAULT_SHARE"
-	SmbShareQueryResultItemPurposeLEGACYSHARE          SmbShareQueryResultItemPurpose = "LEGACY_SHARE"
-	SmbShareQueryResultItemPurposeTIMEMACHINESHARE     SmbShareQueryResultItemPurpose = "TIMEMACHINE_SHARE"
-	SmbShareQueryResultItemPurposeMULTIPROTOCOLSHARE   SmbShareQueryResultItemPurpose = "MULTIPROTOCOL_SHARE"
-	SmbShareQueryResultItemPurposeTIMELOCKEDSHARE      SmbShareQueryResultItemPurpose = "TIME_LOCKED_SHARE"
-	SmbShareQueryResultItemPurposePRIVATEDATASETSSHARE SmbShareQueryResultItemPurpose = "PRIVATE_DATASETS_SHARE"
-	SmbShareQueryResultItemPurposeEXTERNALSHARE        SmbShareQueryResultItemPurpose = "EXTERNAL_SHARE"
-	SmbShareQueryResultItemPurposeVEEAMREPOSITORYSHARE SmbShareQueryResultItemPurpose = "VEEAM_REPOSITORY_SHARE"
-	SmbShareQueryResultItemPurposeFCPSHARE             SmbShareQueryResultItemPurpose = "FCP_SHARE"
-)
-
-// PossibleValuesForSmbShareQueryResultItemPurpose returns every value of SmbShareQueryResultItemPurpose.
-func PossibleValuesForSmbShareQueryResultItemPurpose() []string {
-	return []string{
-		string(SmbShareQueryResultItemPurposeDEFAULTSHARE),
-		string(SmbShareQueryResultItemPurposeLEGACYSHARE),
-		string(SmbShareQueryResultItemPurposeTIMEMACHINESHARE),
-		string(SmbShareQueryResultItemPurposeMULTIPROTOCOLSHARE),
-		string(SmbShareQueryResultItemPurposeTIMELOCKEDSHARE),
-		string(SmbShareQueryResultItemPurposePRIVATEDATASETSSHARE),
-		string(SmbShareQueryResultItemPurposeEXTERNALSHARE),
-		string(SmbShareQueryResultItemPurposeVEEAMREPOSITORYSHARE),
-		string(SmbShareQueryResultItemPurposeFCPSHARE),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v SmbShareQueryResultItemPurpose) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForSmbShareQueryResultItemPurpose(), string(v))
+func (v SharingPurpose) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForSharingPurpose(), string(v))
 }

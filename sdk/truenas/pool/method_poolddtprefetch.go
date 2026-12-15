@@ -9,7 +9,7 @@ import (
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 )
 
-// DdtPrefetch calls pool.ddt_prefetch. Prefetch DDT entries in pool `pool_name`.
+// DdtPrefetch calls pool.ddt_prefetch. Prefetch DDT entries in pool “pool_name“.
 //
 // poolName: Name of the pool to prefetch deduplication table entries for.
 //

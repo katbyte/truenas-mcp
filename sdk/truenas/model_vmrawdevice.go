@@ -19,7 +19,7 @@ type VMRAWDevice struct {
 	// Logical sector size for the disk. `null` for default.
 	LogicalSectorsize any `json:"logical_sectorsize,omitempty"`
 
-	// Path must not contain "{", "}" characters.
+	// Filesystem path to the raw disk device or image file.
 	Path string `json:"path,omitempty"`
 
 	// Physical sector size for the disk. `null` for default.

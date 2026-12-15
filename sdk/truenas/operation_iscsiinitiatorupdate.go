@@ -6,25 +6,25 @@ import "errors"
 
 // IscsiInitiatorUpdateResponse is the result of IscsiInitiatorUpdate.
 //
-// Answer is the IscsiInitiatorQueryResultItem answered, nil when the server answered none (a 204), which
+// Answer is the IscsiInitiatorUpdateAnswer answered, nil when the server answered none (a 204), which
 // Answered tells. The same record is embedded, so res.Answer.Name may be read as
 // res.Name; when nothing was answered the embedded record is a zero one, so that
 // read is empty rather than a panic. Only the method sets the two; a response built
 // by hand sets both or neither.
 type IscsiInitiatorUpdateResponse struct {
-	Answer *IscsiInitiatorQueryResultItem
-	*IscsiInitiatorQueryResultItem
+	Answer *IscsiInitiatorUpdateAnswer
+	*IscsiInitiatorUpdateAnswer
 }
 
 // Answered reports whether the server answered and the answer was decoded:
 // false for a call that failed.
 func (r IscsiInitiatorUpdateResponse) Answered() bool { return r.Answer != nil }
 
-// Record is the IscsiInitiatorQueryResultItem answered, as a value to change and write back, or an
+// Record is the IscsiInitiatorUpdateAnswer answered, as a value to change and write back, or an
 // error when the server answered none.
-func (r IscsiInitiatorUpdateResponse) Record() (IscsiInitiatorQueryResultItem, error) {
+func (r IscsiInitiatorUpdateResponse) Record() (IscsiInitiatorUpdateAnswer, error) {
 	if r.Answer == nil {
-		return IscsiInitiatorQueryResultItem{}, errors.New("no IscsiInitiatorQueryResultItem answered by IscsiInitiatorUpdate")
+		return IscsiInitiatorUpdateAnswer{}, errors.New("no IscsiInitiatorUpdateAnswer answered by IscsiInitiatorUpdate")
 	}
 
 	return *r.Answer, nil

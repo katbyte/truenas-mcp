@@ -28,7 +28,7 @@ Run on the NAS, the address can be the NAS's own socket: `--server unix://`, or 
 
 **The key can come from a file** with `--token-file` (`TRUENAS_TOKEN_FILE`): the key on a line of its own, or a key file as TrueNAS hands one out. A key file that holds only the parts worked out of a key, and not the key, works with TrueNAS 26 and later.
 
-**Without a user name** the key is logged in the older way, which TrueNAS 27 removes.
+**Without a user name** the key is logged in the older way, by being sent over TLS. TrueNAS 27.0.0 still takes it.
 
 ## Logging
 

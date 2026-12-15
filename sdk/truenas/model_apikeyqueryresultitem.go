@@ -13,10 +13,10 @@ type ApiKeyQueryResultItem struct {
 	// Unique identifier for the API key.
 	Id int `json:"id,omitempty"`
 
-	// Hashed representation of the API key (masked for security).
-	Keyhash string `json:"keyhash,omitempty"`
+	// Number of iterations of PBKDF2-SHA512.
+	Iterations int `json:"iterations,omitempty"`
 
-	// Whether this API key is for local system use only.
+	// Whether the API key belongs to a local user account rather than a directory services one.
 	Local bool `json:"local"`
 
 	// Human-readable name for the API key.
@@ -27,6 +27,15 @@ type ApiKeyQueryResultItem struct {
 
 	// Reason for API key revocation or `null` if not revoked.
 	RevokedReason string `json:"revoked_reason,omitempty"`
+
+	// Base64 encoded salt for API key.
+	Salt string `json:"salt,omitempty"`
+
+	// SCRAM ServerKey for API key.
+	ServerKey string `json:"server_key,omitempty"`
+
+	// SCRAM StoredKey for API key.
+	StoredKey string `json:"stored_key,omitempty"`
 
 	// User ID (numeric) or SID (string) that owns this API key.
 	UserIdentifier any `json:"user_identifier,omitempty"`

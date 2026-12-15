@@ -7,21 +7,20 @@ import (
 	"testing"
 
 	"github.com/katbyte/pandorest/client"
-	"github.com/katbyte/truenas-mcp/sdk/truenas"
 )
 
 func TestOperationSystemFeatureEnabled(t *testing.T) {
 	t.Parallel()
 
 	c, r := newCallRecorder(t, "true", nil)
-	result, err := c.FeatureEnabled(t.Context(), truenas.SystemFeatureEnabledFeatureDEDUP)
+	result, err := c.FeatureEnabled(t.Context(), "v-Arg")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if r.method != "system.feature_enabled" {
 		t.Errorf("method = %q, want %q", r.method, "system.feature_enabled")
 	}
-	if want := []any{truenas.SystemFeatureEnabledFeatureDEDUP}; !reflect.DeepEqual(r.params, want) {
+	if want := []any{"v-Arg"}; !reflect.DeepEqual(r.params, want) {
 		t.Errorf("params = %#v, want %#v", r.params, want)
 	}
 	if result.Answer == nil || !result.Answered() {
@@ -30,13 +29,13 @@ func TestOperationSystemFeatureEnabled(t *testing.T) {
 
 	// an answer that does not decode is an error
 	c, _ = newCallRecorder(t, "<html>", nil)
-	if _, err = c.FeatureEnabled(t.Context(), truenas.SystemFeatureEnabledFeatureDEDUP); err == nil {
+	if _, err = c.FeatureEnabled(t.Context(), "v-Arg"); err == nil {
 		t.Error("an answer that does not decode succeeded")
 	}
 
 	// a call the server refuses is an error carrying what it said
 	c, _ = newCallRecorder(t, "", &client.CallError{Method: "system.feature_enabled", Code: -32001, Errno: 2, ErrName: "ENOENT", Reason: "not there"})
-	result, err = c.FeatureEnabled(t.Context(), truenas.SystemFeatureEnabledFeatureDEDUP)
+	result, err = c.FeatureEnabled(t.Context(), "v-Arg")
 	if !client.IsNotFound(err) || client.CallErrorOf(err) == nil || result.Answered() {
 		t.Errorf("a refused call = %v, answered %t", err, result.Answered())
 	}

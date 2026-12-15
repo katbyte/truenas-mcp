@@ -13,14 +13,14 @@ import (
 //
 // data: NFS share configuration data for the new share.
 func (c Client) Create(ctx context.Context, data truenas.SharingNfsCreateData) (result truenas.SharingNfsCreateResponse, err error) {
-	result.NfsShareQueryResultItem = &truenas.NfsShareQueryResultItem{}
+	result.SharingNFSQueryResultItem = &truenas.SharingNFSQueryResultItem{}
 	params := client.CallParams(1, data)
-	var answer truenas.NfsShareQueryResultItem
+	var answer truenas.SharingNFSQueryResultItem
 	if err := c.Caller.Call(ctx, "sharing.nfs.create", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.NfsShareQueryResultItem = result.Answer
+	result.SharingNFSQueryResultItem = result.Answer
 
 	return result, nil
 }

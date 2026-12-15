@@ -1,0 +1,407 @@
+{
+  "Name": "Failover",
+  "Tag": "failover",
+  "Operations": [
+    {
+      "Name": "FailoverBecomePassive",
+      "OperationId": "failover.become_passive",
+      "Method": "CALL",
+      "Path": "failover.become_passive",
+      "Description": "This method is only called manually by the end-user so we fully expect that they\nknow what they're doing. Furthermore, this method will only run if failover has NOT\nbeen administratively disabled. The reason why we only allow this in that scenario\nis because the failover logic (on the other node) will ignore any failover \"event\"\nthat comes in if failover has been administratively disabled. This immediately causes\nthe HA system to go into a \"faulted\" state because the other node will get the VIPs\nbut it will not import the zpool and it will not start ``fenced``. Only way out of that\nsituation is to manually fix things (import zpool, migrate VIPs, start ``fenced``, etc).\n\nNOTE: The only \"safe\" way to \"become passive\" is to use the **STCNITH** method, or \"Shoot The Current Node In\nThe Head\" (similar to **STONITH**).\n\nThis ensures that the current node gets out of the way *completely* so there is no chance\nof the zpool being imported at the same time on both nodes (which can ultimately end in data corruption).\n\nprepare_failover runs first: it syncs the pools and, with SMB stateful failover, keeps SMB durable\nhandles.",
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "failover.become_passive",
+        "Roles": [
+          "FAILOVER_WRITE"
+        ]
+      }
+    },
+    {
+      "Name": "FailoverConfig",
+      "OperationId": "failover.config",
+      "Method": "CALL",
+      "Path": "failover.config",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "FailoverConfigAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "failover.config",
+        "Read": true,
+        "Roles": [
+          "FAILOVER_READ",
+          "FAILOVER_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      }
+    },
+    {
+      "Name": "FailoverGetIps",
+      "OperationId": "failover.get_ips",
+      "Method": "CALL",
+      "Path": "failover.get_ips",
+      "Description": "Get a list of IPs for which the Web UI can be accessed.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "String"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "failover.get_ips",
+        "Read": true,
+        "Roles": [
+          "FAILOVER_READ",
+          "FAILOVER_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      }
+    },
+    {
+      "Name": "FailoverLicensed",
+      "OperationId": "failover.licensed",
+      "Method": "CALL",
+      "Path": "failover.licensed",
+      "Description": "Checks whether this instance is licensed as an HA unit.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Boolean"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "failover.licensed"
+      }
+    },
+    {
+      "Name": "FailoverNode",
+      "OperationId": "failover.node",
+      "Method": "CALL",
+      "Path": "failover.node",
+      "Description": "Returns the slot position in the chassis that\nthe controller is located.\n\n* \"A\" - First node\n* \"B\" - Seconde Node\n* \"MANUAL\" - Slot position in chassis could not be determined",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "String"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "failover.node",
+        "Read": true,
+        "Roles": [
+          "FAILOVER_READ",
+          "FAILOVER_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      }
+    },
+    {
+      "Name": "FailoverStatus",
+      "OperationId": "failover.status",
+      "Method": "CALL",
+      "Path": "failover.status",
+      "Description": "Get the current HA status.\n\nReturns one of:\n\n* \"MASTER\"\n* \"BACKUP\"\n* \"ELECTING\"\n* \"IMPORTING\"\n* \"ERROR\"\n* \"SINGLE\"",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "String"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "failover.status",
+        "Read": true,
+        "Roles": [
+          "FAILOVER_READ",
+          "FAILOVER_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      }
+    },
+    {
+      "Name": "FailoverSyncFromPeer",
+      "OperationId": "failover.sync_from_peer",
+      "Method": "CALL",
+      "Path": "failover.sync_from_peer",
+      "Description": "Sync database and files from the other controller.",
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "failover.sync_from_peer",
+        "Roles": [
+          "FAILOVER_WRITE"
+        ]
+      }
+    },
+    {
+      "Name": "FailoverSyncToPeer",
+      "OperationId": "failover.sync_to_peer",
+      "Method": "CALL",
+      "Path": "failover.sync_to_peer",
+      "Description": "Sync database and files to the other controller.",
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "failover.sync_to_peer",
+        "Roles": [
+          "FAILOVER_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "FailoverSyncToPeerOptions"
+          },
+          "Description": "Options for syncing configuration to the peer node."
+        }
+      ]
+    },
+    {
+      "Name": "FailoverUpdate",
+      "OperationId": "failover.update",
+      "Method": "CALL",
+      "Path": "failover.update",
+      "Description": "Update failover configuration.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "FailoverUpdateAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "failover.update",
+        "Roles": [
+          "FAILOVER_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "FailoverUpdateData"
+          },
+          "Required": true,
+          "Description": "Updated failover configuration data."
+        }
+      ]
+    },
+    {
+      "Name": "FailoverUpgrade",
+      "OperationId": "failover.upgrade",
+      "Method": "CALL",
+      "Path": "failover.upgrade",
+      "Description": "Upgrades both controllers. Files will be downloaded to the\nActive Controller and then transferred to the Standby Controller.\nUpgrade process will start concurrently on both nodes. Once both\nupgrades are applied, the Standby Controller will reboot. This\njob will wait for that job to complete before finalizing.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Boolean"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "failover.upgrade",
+        "Job": true,
+        "Roles": [
+          "FAILOVER_WRITE"
+        ],
+        "Uploadable": true
+      },
+      "Arguments": [
+        {
+          "Name": "failover_upgrade",
+          "Argument": "failoverUpgrade",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "FailoverUpgrade"
+          },
+          "Description": "Failover upgrade configuration options."
+        }
+      ]
+    }
+  ],
+  "Models": [
+    {
+      "Name": "FailoverConfigAnswer",
+      "SchemaName": "FailoverConfigAnswer",
+      "Fields": [
+        {
+          "Name": "Disabled",
+          "JsonName": "disabled",
+          "Description": "When true, HA will be administratively disabled.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Unique identifier for the failover configuration.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Master",
+          "JsonName": "master",
+          "Description": "Marks the particular node in the chassis as the master node. The standby node will have the opposite value.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Timeout",
+          "JsonName": "timeout",
+          "Description": "The time to WAIT (in seconds) until a failover occurs when a network event occurs on an interface that is marked critical for failover AND HA is enabled and working appropriately. The default time to wait is 2 seconds.\n\n**NOTE: This setting does NOT effect the `disabled` or `master` parameters.**",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "FailoverSyncToPeerOptions",
+      "SchemaName": "FailoverSyncToPeerOptions",
+      "Description": "Options for syncing configuration to the peer node.",
+      "Fields": [
+        {
+          "Name": "Reboot",
+          "JsonName": "reboot",
+          "Description": "Reboot the other controller.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "FailoverUpdateAnswer",
+      "SchemaName": "FailoverUpdateAnswer",
+      "Description": "The updated failover configuration.",
+      "Fields": [
+        {
+          "Name": "Disabled",
+          "JsonName": "disabled",
+          "Description": "When true, HA will be administratively disabled.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Unique identifier for the failover configuration.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Master",
+          "JsonName": "master",
+          "Description": "Marks the particular node in the chassis as the master node. The standby node will have the opposite value.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Timeout",
+          "JsonName": "timeout",
+          "Description": "The time to WAIT (in seconds) until a failover occurs when a network event occurs on an interface that is marked critical for failover AND HA is enabled and working appropriately. The default time to wait is 2 seconds.\n\n**NOTE: This setting does NOT effect the `disabled` or `master` parameters.**",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "FailoverUpdateData",
+      "SchemaName": "FailoverUpdateData",
+      "Description": "Updated failover configuration data.",
+      "Fields": [
+        {
+          "Name": "Disabled",
+          "JsonName": "disabled",
+          "Description": "When true, HA will be administratively disabled.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Master",
+          "JsonName": "master",
+          "Description": "Marks the particular node in the chassis as the master node. The standby node will have the opposite value.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Timeout",
+          "JsonName": "timeout",
+          "Description": "The time to WAIT (in seconds) until a failover occurs when a network event occurs on an interface that is marked critical for failover AND HA is enabled and working appropriately. The default time to wait is 2 seconds.\n\nMaximum is 120 seconds. This value is used to derive the VRRPv3 advertisement interval, which cannot exceed 40.95 seconds (RFC 5798 section 5.2.7).\n\n**NOTE: This setting does NOT effect the `disabled` or `master` parameters.**",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "FailoverUpgrade",
+      "SchemaName": "FailoverUpgrade",
+      "Description": "Failover upgrade configuration options.",
+      "Fields": [
+        {
+          "Name": "Resume",
+          "JsonName": "resume",
+          "Description": "Should be set to true if a previous call to this method returned a `CallError` with `errno=EAGAIN` meaning that an upgrade can be performed with a warning and that warning is accepted. In that case, you also have to set `resume_manual` to `true` if a previous call to this method was performed using update file upload.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ResumeManual",
+          "JsonName": "resume_manual",
+          "Description": "Whether to resume a manual upgrade operation.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Train",
+          "JsonName": "train",
+          "Description": "Update train to use for the upgrade or `null` for default.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Version",
+          "JsonName": "version",
+          "Description": "Specific version to upgrade to or `null` for latest.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        }
+      ]
+    }
+  ]
+}

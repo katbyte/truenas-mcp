@@ -14,7 +14,7 @@ import (
 // generalSettings: SystemGeneralUpdateArgs parameters.
 func (c Client) Update(ctx context.Context, generalSettings truenas.GeneralSettings) (result truenas.SystemGeneralUpdateResponse, err error) {
 	result.SystemGeneralUpdateAnswer = &truenas.SystemGeneralUpdateAnswer{}
-	params := client.CallParams(1, generalSettings)
+	params := client.CallParams(0, generalSettings)
 	var answer truenas.SystemGeneralUpdateAnswer
 	if err := c.Caller.Call(ctx, "system.general.update", params, &answer); err != nil {
 		return result, err

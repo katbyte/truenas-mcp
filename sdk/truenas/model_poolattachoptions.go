@@ -12,6 +12,6 @@ type PoolAttachOptions struct {
 	// Name of the new disk to attach.
 	NewDisk string `json:"new_disk,omitempty"`
 
-	// The GUID of the vdev where the disk needs to be attached. In the case of a STRIPED vdev, this is the STRIPED     disk GUID which will be converted into a mirror. If `target_vdev` is already a mirror, it will be converted into     an n-way mirror.
+	// GUID or device name of the target vdev to attach to.
 	TargetVdev string `json:"target_vdev,omitempty"`
 }

@@ -1,0 +1,222 @@
+{
+  "Name": "TruenasEntitlements",
+  "Tag": "truenas.entitlements",
+  "Operations": [
+    {
+      "Name": "TruenasEntitlementsCheck",
+      "OperationId": "truenas.entitlements.check",
+      "Method": "CALL",
+      "Path": "truenas.entitlements.check",
+      "Description": "Return the entitlement for `feature` computed from current system facts.\n\n`POLICY` is keyed by StrEnum members, so a plain feature name looks up the same rule.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "TruenasEntitlementsCheckAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "truenas.entitlements.check",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "SYSTEM_PRODUCT_READ",
+          "SYSTEM_PRODUCT_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "feature",
+          "Argument": "feature",
+          "Type": {
+            "Type": "String"
+          },
+          "Required": true,
+          "Description": "Feature identifier to evaluate. A feature this system does not gate is reported as `NOT_GATED`, the same as its absence from the `truenas.entitlements.info` map."
+        }
+      ]
+    },
+    {
+      "Name": "TruenasEntitlementsFacts",
+      "OperationId": "truenas.entitlements.facts",
+      "Method": "CALL",
+      "Path": "truenas.entitlements.facts",
+      "Description": "Return the hardware and license facts every entitlement decision is computed from.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "TruenasEntitlementsFactsAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "truenas.entitlements.facts",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "SYSTEM_PRODUCT_READ",
+          "SYSTEM_PRODUCT_WRITE"
+        ]
+      }
+    },
+    {
+      "Name": "TruenasEntitlementsInfo",
+      "OperationId": "truenas.entitlements.info",
+      "Method": "CALL",
+      "Path": "truenas.entitlements.info",
+      "Description": "Return the entitlement decision for every gated feature.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "TruenasEntitlementsInfoAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "truenas.entitlements.info",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "SYSTEM_PRODUCT_READ",
+          "SYSTEM_PRODUCT_WRITE"
+        ]
+      }
+    }
+  ],
+  "Models": [
+    {
+      "Name": "TruenasEntitlementsCheckAnswer",
+      "SchemaName": "TruenasEntitlementsCheckAnswer",
+      "Description": "Entitlement decision for the requested feature.",
+      "Fields": [
+        {
+          "Name": "Entitled",
+          "JsonName": "entitled",
+          "Description": "Whether this system is entitled to use the feature.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Message",
+          "JsonName": "message",
+          "Description": "Human-readable explanation of the decision. Empty when entitled.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Reason",
+          "JsonName": "reason",
+          "Description": "Machine-readable classification of the decision:\n\n* `ENTITLED`: the feature is available\n* `NO_LICENSE`: no license is installed and the feature requires one\n* `KEY_MISSING`: a license is installed but does not carry this feature\n* `WRONG_HARDWARE`: this hardware can never provide the feature\n* `TIER_INSUFFICIENT`: the support tier does not cover the feature\n* `WRONG_LICENSE_TYPE`: the license type does not cover the feature\n* `NOT_GATED`: nothing on this system restricts the feature\n\nNew values may be added; treat an unrecognized value as a generic denial.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "TruenasEntitlementsCheckAnswerReason"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "TruenasEntitlementsFactsAnswer",
+      "SchemaName": "TruenasEntitlementsFactsAnswer",
+      "Description": "Hardware and license facts for this system.",
+      "Fields": [
+        {
+          "Name": "HardwareType",
+          "JsonName": "hardware_type",
+          "Description": "Hardware this system runs on. `TRUENAS` for TrueNAS appliance hardware, `COMMUNITY` otherwise.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "TruenasEntitlementsFactsAnswerHardwareType"
+          }
+        },
+        {
+          "Name": "LicenseType",
+          "JsonName": "license_type",
+          "Description": "Type of the installed license, e.g. `COMMUNITY`, `ENTERPRISE` or `COMMERCIAL`. `null` when no license issued by TrueNAS is installed.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "TruenasEntitlementsInfoAnswer",
+      "SchemaName": "TruenasEntitlementsInfoAnswer",
+      "Description": "Entitlement decisions for all license-gated features on this system.",
+      "Fields": [
+        {
+          "Name": "Features",
+          "JsonName": "features",
+          "Description": "Entitlement decision for every license-gated feature known to this system, keyed by feature identifier. Identifiers are added over time: ignore keys you do not recognize, and treat an absent key as not gated.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "TruenasEntitlementsCheckAnswer"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "Constants": [
+    {
+      "Name": "TruenasEntitlementsCheckAnswerReason",
+      "SchemaName": "TruenasEntitlementsCheckAnswerReason",
+      "Description": "Machine-readable classification of the decision:\n\n* `ENTITLED`: the feature is available\n* `NO_LICENSE`: no license is installed and the feature requires one\n* `KEY_MISSING`: a license is installed but does not carry this feature\n* `WRONG_HARDWARE`: this hardware can never provide the feature\n* `TIER_INSUFFICIENT`: the support tier does not cover the feature\n* `WRONG_LICENSE_TYPE`: the license type does not cover the feature\n* `NOT_GATED`: nothing on this system restricts the feature\n\nNew values may be added; treat an unrecognized value as a generic denial.",
+      "Values": [
+        {
+          "Name": "TruenasEntitlementsCheckAnswerReasonENTITLED",
+          "Value": "ENTITLED"
+        },
+        {
+          "Name": "TruenasEntitlementsCheckAnswerReasonNOLICENSE",
+          "Value": "NO_LICENSE"
+        },
+        {
+          "Name": "TruenasEntitlementsCheckAnswerReasonKEYMISSING",
+          "Value": "KEY_MISSING"
+        },
+        {
+          "Name": "TruenasEntitlementsCheckAnswerReasonWRONGHARDWARE",
+          "Value": "WRONG_HARDWARE"
+        },
+        {
+          "Name": "TruenasEntitlementsCheckAnswerReasonTIERINSUFFICIENT",
+          "Value": "TIER_INSUFFICIENT"
+        },
+        {
+          "Name": "TruenasEntitlementsCheckAnswerReasonWRONGLICENSETYPE",
+          "Value": "WRONG_LICENSE_TYPE"
+        },
+        {
+          "Name": "TruenasEntitlementsCheckAnswerReasonNOTGATED",
+          "Value": "NOT_GATED"
+        }
+      ]
+    },
+    {
+      "Name": "TruenasEntitlementsFactsAnswerHardwareType",
+      "SchemaName": "TruenasEntitlementsFactsAnswerHardwareType",
+      "Description": "Hardware this system runs on. `TRUENAS` for TrueNAS appliance hardware, `COMMUNITY` otherwise.",
+      "Values": [
+        {
+          "Name": "TruenasEntitlementsFactsAnswerHardwareTypeTRUENAS",
+          "Value": "TRUENAS"
+        },
+        {
+          "Name": "TruenasEntitlementsFactsAnswerHardwareTypeCOMMUNITY",
+          "Value": "COMMUNITY"
+        }
+      ]
+    }
+  ]
+}

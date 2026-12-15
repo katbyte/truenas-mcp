@@ -8,7 +8,7 @@ import (
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 )
 
-// GetVmemoryInUse calls vm.get_vmemory_in_use. The total amount of virtual memory in MB used by guests.
+// GetVmemoryInUse calls vm.get_vmemory_in_use. The total amount of virtual memory in bytes used by guests.
 //
 // It changes nothing on the server.
 func (c Client) GetVmemoryInUse(ctx context.Context) (result truenas.VmGetVmemoryInUseResponse, err error) {

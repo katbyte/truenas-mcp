@@ -6,9 +6,6 @@ package truenas
 //
 // Formatting options for how template data is returned.
 type FilesystemAclFormatOptions struct {
-	// Whether to normalize and canonicalize ACL entries in the response.
-	Canonicalize *bool `json:"canonicalize,omitempty"`
-
 	// Whether to ensure built-in templates are included in the response.
 	EnsureBuiltins *bool `json:"ensure_builtins,omitempty"`
 

@@ -6,7 +6,7 @@ package truenas
 //
 // The updated SNMP service configuration.
 type SnmpUpdateAnswer struct {
-	// SNMP community string for v1/v2c access. Allows         letters and numbers: a-zA-Z0-9          special characters: !$%&()+-_={}[]<>,.?          and spaces. Notable excluded characters: # / \ @
+	// SNMP community string for v1/v2c access. Allows letters and numbers: a-zA-Z0-9 special characters: !$%&()+-_={}[]<>,.? and spaces. Notable excluded characters: # / \ @.
 	Community string `json:"community,omitempty"`
 
 	// Contact information for the system administrator (email or name).
@@ -21,7 +21,7 @@ type SnmpUpdateAnswer struct {
 	// Logging level for SNMP daemon (0=emergency to 7=debug).
 	Loglevel int `json:"loglevel,omitempty"`
 
-	// Additional SNMP daemon configuration options.     Manual settings should be used with caution as they may render the SNMP service non-functional.
+	// Additional SNMP daemon configuration options. Manual settings should be used with caution as they may render the SNMP service non-functional.
 	Options string `json:"options,omitempty"`
 
 	// Whether SNMP traps are enabled.
@@ -39,7 +39,7 @@ type SnmpUpdateAnswer struct {
 	// Privacy passphrase for SNMP version 3 encryption. This field is required when `privproto` is set.
 	V3Privpassphrase string `json:"v3_privpassphrase,omitempty"`
 
-	// Privacy protocol for SNMP version 3 encryption. `null` means no encryption.      If set, ['AES'|'DES'], a `privpassphrase` must be supplied.
+	// Privacy protocol for SNMP version 3 encryption. `null` means no encryption. If set, ['AES'|'DES'], a `privpassphrase` must be supplied.
 	V3Privproto SnmpV3Privproto `json:"v3_privproto,omitempty"`
 
 	// Username for SNMP version 3 authentication.

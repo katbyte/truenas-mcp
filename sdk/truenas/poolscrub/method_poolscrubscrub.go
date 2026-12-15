@@ -9,7 +9,7 @@ import (
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 )
 
-// Scrub calls pool.scrub.scrub. Start/Stop/Pause a scrub on pool `name`.
+// Scrub calls pool.scrub.scrub. Start, stop, or pause a scrub on pool “name“.
 //
 // name: Name of the pool to perform scrub action on.
 //

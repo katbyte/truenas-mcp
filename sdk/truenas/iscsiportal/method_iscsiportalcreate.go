@@ -13,14 +13,14 @@ import (
 //
 // iscsiPortalCreate: iSCSI portal configuration data for creation.
 func (c Client) Create(ctx context.Context, iscsiPortalCreate truenas.IscsiPortalCreate) (result truenas.IscsiPortalCreateResponse, err error) {
-	result.IscsiPortalQueryResultItem = &truenas.IscsiPortalQueryResultItem{}
+	result.ISCSIPortalQueryResultItem = &truenas.ISCSIPortalQueryResultItem{}
 	params := client.CallParams(1, iscsiPortalCreate)
-	var answer truenas.IscsiPortalQueryResultItem
+	var answer truenas.ISCSIPortalQueryResultItem
 	if err := c.Caller.Call(ctx, "iscsi.portal.create", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.IscsiPortalQueryResultItem = result.Answer
+	result.ISCSIPortalQueryResultItem = result.Answer
 
 	return result, nil
 }

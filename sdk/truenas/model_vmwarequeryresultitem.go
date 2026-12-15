@@ -22,7 +22,7 @@ type VMWareQueryResultItem struct {
 	Password string `json:"password,omitempty"`
 
 	// Current connection and synchronization state with the VMware host.
-	State map[string]any `json:"state,omitzero"`
+	State *State2 `json:"state,omitempty"`
 
 	// Credentials used to authorize access to the VMWare host.
 	Username string `json:"username,omitempty"`

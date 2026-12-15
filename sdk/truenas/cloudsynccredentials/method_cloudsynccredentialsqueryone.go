@@ -17,14 +17,14 @@ import (
 //
 // It changes nothing on the server.
 func (c Client) QueryOne(ctx context.Context, filters []any, options truenas.CloudsyncCredentialsQueryOptions) (result truenas.CloudsyncCredentialsQueryOneResponse, err error) {
-	result.CloudCredentialQueryResultItem = &truenas.CloudCredentialQueryResultItem{}
+	result.CredentialsQueryResultItem = &truenas.CredentialsQueryResultItem{}
 	params := client.CallParams(2, filters, client.Flagged{Record: options, Flag: "get"})
-	var answer truenas.CloudCredentialQueryResultItem
+	var answer truenas.CredentialsQueryResultItem
 	if err := c.Caller.Call(ctx, "cloudsync.credentials.query", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.CloudCredentialQueryResultItem = result.Answer
+	result.CredentialsQueryResultItem = result.Answer
 
 	return result, nil
 }

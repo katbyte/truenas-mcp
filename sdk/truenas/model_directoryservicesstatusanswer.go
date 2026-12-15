@@ -3,13 +3,11 @@
 package truenas
 
 // DirectoryservicesStatusAnswer is the "DirectoryservicesStatusAnswer" schema.
-//
-// DirectoryServicesStatusResult return fields.
 type DirectoryservicesStatusAnswer struct {
-	// This field shows the directory service status from the last health check. The status is null if directory     services are disabled.
+	// This field shows the directory service status from the last health check. The status is null if directory services are disabled.
 	Status DirectoryservicesStatusAnswerStatus `json:"status,omitempty"`
 
-	// This field shows the reason why the directory service is FAULTED after a failed health check. If the directory     service is not faulted, the field is null.
+	// This field shows the reason why the directory service is FAULTED after a failed health check. If the directory service is not faulted, the field is null.
 	StatusMsg string `json:"status_msg,omitempty"`
 
 	// The type of enabled directory service.

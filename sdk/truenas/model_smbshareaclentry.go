@@ -5,13 +5,12 @@ package truenas
 // SMBShareAclEntry is the "SMBShareAclEntry" schema.
 //
 // An SMB Share ACL Entry that grants or denies specific permissions to a principal.
-// You can identify the principal by a SID (`ae_who_sid`) or Unix ID (`ae_who_id`).
+// You can identify the principal by a SID (`ae_who_sid`), or Unix ID (`ae_who_id`).
 type SMBShareAclEntry struct {
-	// Permissions granted or denied to the principal.
+	// Permissions granted or denied to the principal. NOTE: this may appear as CUSTOM on read if user has manually edited the share ACL through unsupported means. In this case users will be required to set it to a supported value on update.
 	AePerm SMBShareAclEntryAePerm `json:"ae_perm,omitempty"`
 
-	// The type of SMB share ACL entry.
-	// This value determines whether the permissions (ae_perm) are granted (ALLOWED) or denied (DENIED).
+	// The type of SMB share ACL entry. This value determines whether the permissions (ae_perm) are granted (ALLOWED) or denied (DENIED).
 	AeType SMBShareAclEntryAeType `json:"ae_type,omitempty"`
 
 	// The Unix ID of the principal to whom this ACL entry applies.

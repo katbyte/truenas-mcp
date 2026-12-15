@@ -51,6 +51,9 @@ type SystemAdvancedUpdateAnswer struct {
 	// Message of the day displayed after login.
 	Motd string `json:"motd,omitempty"`
 
+	// Whether NVIDIA GPU support is enabled.
+	Nvidia bool `json:"nvidia"`
+
 	// Percentage of SSD overprovisioning to reserve for wear leveling.
 	Overprovision int `json:"overprovision,omitempty"`
 

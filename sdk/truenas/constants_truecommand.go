@@ -44,6 +44,7 @@ const (
 	TruecommandAnswerStatusReasonTruecommandServiceIsDisabled                        TruecommandAnswerStatusReason = "Truecommand service is disabled."
 	TruecommandAnswerStatusReasonTruecommandAPIKeyDisabledByIXPortal                 TruecommandAnswerStatusReason = "Truecommand API Key Disabled by iX Portal."
 	TruecommandAnswerStatusReasonWaitingForConnectionFromTruecommand                 TruecommandAnswerStatusReason = "Waiting for connection from Truecommand."
+	TruecommandAnswerStatusReasonTruecommandServiceIsDisabledOnStandbyController     TruecommandAnswerStatusReason = "Truecommand service is disabled on standby controller"
 )
 
 // PossibleValuesForTruecommandAnswerStatusReason returns every value of TruecommandAnswerStatusReason.
@@ -54,6 +55,7 @@ func PossibleValuesForTruecommandAnswerStatusReason() []string {
 		string(TruecommandAnswerStatusReasonTruecommandServiceIsDisabled),
 		string(TruecommandAnswerStatusReasonTruecommandAPIKeyDisabledByIXPortal),
 		string(TruecommandAnswerStatusReasonWaitingForConnectionFromTruecommand),
+		string(TruecommandAnswerStatusReasonTruecommandServiceIsDisabledOnStandbyController),
 	}
 }
 

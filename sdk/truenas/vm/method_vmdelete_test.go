@@ -13,8 +13,8 @@ import (
 func TestOperationVmDelete(t *testing.T) {
 	t.Parallel()
 
-	c, r := newCallRecorder(t, "true", nil)
-	result, err := c.Delete(t.Context(), 7, truenas.VmDeleteOptions{})
+	c, r := newCallRecorder(t, "", nil)
+	_, err := c.Delete(t.Context(), 7, truenas.VmDeleteOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -24,25 +24,15 @@ func TestOperationVmDelete(t *testing.T) {
 	if want := []any{7}; !reflect.DeepEqual(r.params, want) {
 		t.Errorf("params = %#v, want %#v", r.params, want)
 	}
-	if result.Answer == nil || !result.Answered() {
-		t.Error("the answer was not decoded")
-	}
-
-	// an answer that does not decode is an error
-	c, _ = newCallRecorder(t, "<html>", nil)
-	if _, err = c.Delete(t.Context(), 7, truenas.VmDeleteOptions{}); err == nil {
-		t.Error("an answer that does not decode succeeded")
-	}
 
 	// a call the server refuses is an error carrying what it said
 	c, _ = newCallRecorder(t, "", &client.CallError{Method: "vm.delete", Code: -32001, Errno: 2, ErrName: "ENOENT", Reason: "not there"})
-	result, err = c.Delete(t.Context(), 7, truenas.VmDeleteOptions{})
-	if !client.IsNotFound(err) || client.CallErrorOf(err) == nil || result.Answered() {
-		t.Errorf("a refused call = %v, answered %t", err, result.Answered())
+	if _, err = c.Delete(t.Context(), 7, truenas.VmDeleteOptions{}); !client.IsNotFound(err) || client.CallErrorOf(err) == nil {
+		t.Errorf("a refused call = %v", err)
 	}
 
 	// an argument the server does not insist on is left off the end when it is not set
-	c, r = newCallRecorder(t, "true", nil)
+	c, r = newCallRecorder(t, "", nil)
 	if _, err = c.Delete(t.Context(), 7, truenas.VmDeleteOptions{}); err != nil {
 		t.Fatal(err)
 	}

@@ -26,6 +26,9 @@ import (
 	"github.com/katbyte/truenas-mcp/sdk/truenas/cloudsync"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/cloudsynccredentials"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/config"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/containerdevice"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/containerimage"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/containers"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/core"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/cronjob"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/device"
@@ -34,9 +37,12 @@ import (
 	"github.com/katbyte/truenas-mcp/sdk/truenas/dns"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/docker"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/dockernetwork"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/enclosure2"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/enclosurelabel"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/failover"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/failoverdisabled"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/failoverreboot"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/fc"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/fcfchost"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/fcport"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/filesystem"
@@ -63,6 +69,7 @@ import (
 	"github.com/katbyte/truenas-mcp/sdk/truenas/kerberosrealm"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/keychaincredential"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/kmip"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/lxc"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/mail"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/netinterface"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/networkconfiguration"
@@ -82,15 +89,20 @@ import (
 	"github.com/katbyte/truenas-mcp/sdk/truenas/poolsnapshot"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/poolsnapshottask"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/privilege"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/rdma"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/replication"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/replicationconfig"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/reporting"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/reportingexporters"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/route"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/rsynctask"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/s3"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/s3accesskey"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/service"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/sharingnfs"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/sharings3"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/sharingsmb"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/sharingwebshare"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/smb"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/snmp"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/ssh"
@@ -107,19 +119,26 @@ import (
 	"github.com/katbyte/truenas-mcp/sdk/truenas/systemsecurityinfo"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/tnconnect"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/truecommand"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/truenasentitlements"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/truenaslicense"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/truenasservice"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/truesearch"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/tunable"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/update"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/ups"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/user"
-	"github.com/katbyte/truenas-mcp/sdk/truenas/virtdevice"
-	"github.com/katbyte/truenas-mcp/sdk/truenas/virtglobal"
-	"github.com/katbyte/truenas-mcp/sdk/truenas/virtinstance"
-	"github.com/katbyte/truenas-mcp/sdk/truenas/virtvolume"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/vm"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/vmdevice"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/vmware"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/webshare"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/webuicrypto"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/webuienclosure"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/webuimaindashboard"
 	"github.com/katbyte/truenas-mcp/sdk/truenas/zfsresource"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/zfsresourcesnapshot"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/zfstier"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/zpool"
+	"github.com/katbyte/truenas-mcp/sdk/truenas/zpoolscrub"
 )
 
 // Client is a client for truenas: the methods of each tag on a field of its own,
@@ -146,6 +165,9 @@ type Client struct {
 	Cloudsync              cloudsync.Client
 	CloudsyncCredentials   cloudsynccredentials.Client
 	Config                 config.Client
+	Container              containers.Client
+	ContainerDevice        containerdevice.Client
+	ContainerImage         containerimage.Client
 	Core                   core.Client
 	Cronjob                cronjob.Client
 	Device                 device.Client
@@ -154,9 +176,12 @@ type Client struct {
 	Dns                    dns.Client
 	Docker                 docker.Client
 	DockerNetwork          dockernetwork.Client
+	Enclosure2             enclosure2.Client
 	EnclosureLabel         enclosurelabel.Client
+	Failover               failover.Client
 	FailoverDisabled       failoverdisabled.Client
 	FailoverReboot         failoverreboot.Client
+	Fc                     fc.Client
 	FcFcHost               fcfchost.Client
 	Fcport                 fcport.Client
 	Filesystem             filesystem.Client
@@ -184,6 +209,7 @@ type Client struct {
 	KerberosRealm          kerberosrealm.Client
 	Keychaincredential     keychaincredential.Client
 	Kmip                   kmip.Client
+	Lxc                    lxc.Client
 	Mail                   mail.Client
 	NetworkConfiguration   networkconfiguration.Client
 	NetworkGeneral         networkgeneral.Client
@@ -202,15 +228,20 @@ type Client struct {
 	PoolSnapshot           poolsnapshot.Client
 	PoolSnapshottask       poolsnapshottask.Client
 	Privilege              privilege.Client
+	Rdma                   rdma.Client
 	Replication            replication.Client
 	ReplicationConfig      replicationconfig.Client
 	Reporting              reporting.Client
 	ReportingExporters     reportingexporters.Client
 	Route                  route.Client
 	Rsynctask              rsynctask.Client
+	S3                     s3.Client
+	S3Accesskey            s3accesskey.Client
 	Service                service.Client
 	SharingNfs             sharingnfs.Client
+	SharingS3              sharings3.Client
 	SharingSmb             sharingsmb.Client
+	SharingWebshare        sharingwebshare.Client
 	Smb                    smb.Client
 	Snmp                   snmp.Client
 	Ssh                    ssh.Client
@@ -228,18 +259,25 @@ type Client struct {
 	TnConnect              tnconnect.Client
 	Truecommand            truecommand.Client
 	Truenas                truenasservice.Client
+	TruenasEntitlements    truenasentitlements.Client
+	TruenasLicense         truenaslicense.Client
+	Truesearch             truesearch.Client
 	Tunable                tunable.Client
 	Update                 update.Client
 	Ups                    ups.Client
 	User                   user.Client
-	VirtDevice             virtdevice.Client
-	VirtGlobal             virtglobal.Client
-	VirtInstance           virtinstance.Client
-	VirtVolume             virtvolume.Client
 	Vm                     vm.Client
 	VmDevice               vmdevice.Client
 	Vmware                 vmware.Client
+	Webshare               webshare.Client
+	WebuiCrypto            webuicrypto.Client
+	WebuiEnclosure         webuienclosure.Client
+	WebuiMainDashboard     webuimaindashboard.Client
 	ZfsResource            zfsresource.Client
+	ZfsResourceSnapshot    zfsresourcesnapshot.Client
+	ZfsTier                zfstier.Client
+	Zpool                  zpool.Client
+	ZpoolScrub             zpoolscrub.Client
 }
 
 // New makes a Client of every tag's methods over a connection that is dialled and
@@ -271,6 +309,9 @@ func New(caller base.Caller) (*Client, error) {
 		Cloudsync:              cloudsync.NewClient(caller),
 		CloudsyncCredentials:   cloudsynccredentials.NewClient(caller),
 		Config:                 config.NewClient(caller),
+		Container:              containers.NewClient(caller),
+		ContainerDevice:        containerdevice.NewClient(caller),
+		ContainerImage:         containerimage.NewClient(caller),
 		Core:                   core.NewClient(caller),
 		Cronjob:                cronjob.NewClient(caller),
 		Device:                 device.NewClient(caller),
@@ -279,9 +320,12 @@ func New(caller base.Caller) (*Client, error) {
 		Dns:                    dns.NewClient(caller),
 		Docker:                 docker.NewClient(caller),
 		DockerNetwork:          dockernetwork.NewClient(caller),
+		Enclosure2:             enclosure2.NewClient(caller),
 		EnclosureLabel:         enclosurelabel.NewClient(caller),
+		Failover:               failover.NewClient(caller),
 		FailoverDisabled:       failoverdisabled.NewClient(caller),
 		FailoverReboot:         failoverreboot.NewClient(caller),
+		Fc:                     fc.NewClient(caller),
 		FcFcHost:               fcfchost.NewClient(caller),
 		Fcport:                 fcport.NewClient(caller),
 		Filesystem:             filesystem.NewClient(caller),
@@ -309,6 +353,7 @@ func New(caller base.Caller) (*Client, error) {
 		KerberosRealm:          kerberosrealm.NewClient(caller),
 		Keychaincredential:     keychaincredential.NewClient(caller),
 		Kmip:                   kmip.NewClient(caller),
+		Lxc:                    lxc.NewClient(caller),
 		Mail:                   mail.NewClient(caller),
 		NetworkConfiguration:   networkconfiguration.NewClient(caller),
 		NetworkGeneral:         networkgeneral.NewClient(caller),
@@ -327,15 +372,20 @@ func New(caller base.Caller) (*Client, error) {
 		PoolSnapshot:           poolsnapshot.NewClient(caller),
 		PoolSnapshottask:       poolsnapshottask.NewClient(caller),
 		Privilege:              privilege.NewClient(caller),
+		Rdma:                   rdma.NewClient(caller),
 		Replication:            replication.NewClient(caller),
 		ReplicationConfig:      replicationconfig.NewClient(caller),
 		Reporting:              reporting.NewClient(caller),
 		ReportingExporters:     reportingexporters.NewClient(caller),
 		Route:                  route.NewClient(caller),
 		Rsynctask:              rsynctask.NewClient(caller),
+		S3:                     s3.NewClient(caller),
+		S3Accesskey:            s3accesskey.NewClient(caller),
 		Service:                service.NewClient(caller),
 		SharingNfs:             sharingnfs.NewClient(caller),
+		SharingS3:              sharings3.NewClient(caller),
 		SharingSmb:             sharingsmb.NewClient(caller),
+		SharingWebshare:        sharingwebshare.NewClient(caller),
 		Smb:                    smb.NewClient(caller),
 		Snmp:                   snmp.NewClient(caller),
 		Ssh:                    ssh.NewClient(caller),
@@ -353,17 +403,24 @@ func New(caller base.Caller) (*Client, error) {
 		TnConnect:              tnconnect.NewClient(caller),
 		Truecommand:            truecommand.NewClient(caller),
 		Truenas:                truenasservice.NewClient(caller),
+		TruenasEntitlements:    truenasentitlements.NewClient(caller),
+		TruenasLicense:         truenaslicense.NewClient(caller),
+		Truesearch:             truesearch.NewClient(caller),
 		Tunable:                tunable.NewClient(caller),
 		Update:                 update.NewClient(caller),
 		Ups:                    ups.NewClient(caller),
 		User:                   user.NewClient(caller),
-		VirtDevice:             virtdevice.NewClient(caller),
-		VirtGlobal:             virtglobal.NewClient(caller),
-		VirtInstance:           virtinstance.NewClient(caller),
-		VirtVolume:             virtvolume.NewClient(caller),
 		Vm:                     vm.NewClient(caller),
 		VmDevice:               vmdevice.NewClient(caller),
 		Vmware:                 vmware.NewClient(caller),
+		Webshare:               webshare.NewClient(caller),
+		WebuiCrypto:            webuicrypto.NewClient(caller),
+		WebuiEnclosure:         webuienclosure.NewClient(caller),
+		WebuiMainDashboard:     webuimaindashboard.NewClient(caller),
 		ZfsResource:            zfsresource.NewClient(caller),
+		ZfsResourceSnapshot:    zfsresourcesnapshot.NewClient(caller),
+		ZfsTier:                zfstier.NewClient(caller),
+		Zpool:                  zpool.NewClient(caller),
+		ZpoolScrub:             zpoolscrub.NewClient(caller),
 	}, nil
 }

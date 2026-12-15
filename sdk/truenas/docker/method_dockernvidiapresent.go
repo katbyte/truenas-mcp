@@ -8,7 +8,7 @@ import (
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 )
 
-// NvidiaPresent calls docker.nvidia_present.
+// NvidiaPresent calls docker.nvidia_present. Returns whether a non-isolated NVIDIA GPU is present in the system.
 //
 // It changes nothing on the server.
 func (c Client) NvidiaPresent(ctx context.Context) (result truenas.DockerNvidiaPresentResponse, err error) {

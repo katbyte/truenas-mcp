@@ -52,6 +52,12 @@ type DiskQueryResultItem struct {
 	// Disk rotation speed in RPM or `null` for SSDs and unknown devices.
 	Rotationrate int `json:"rotationrate,omitempty"`
 
+	// Whether the disk is SED (Self-Encrypting Drive) capable. `null` if not yet determined.
+	Sed *bool `json:"sed,omitempty"`
+
+	// SED Status of the disk. `null` if not yet determined.
+	SedStatus string `json:"sed_status,omitempty"`
+
 	// Manufacturer serial number of the disk.
 	Serial string `json:"serial,omitempty"`
 

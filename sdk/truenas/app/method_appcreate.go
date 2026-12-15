@@ -16,14 +16,14 @@ import (
 // The server runs it as a job and answers when the job is done, on a connection that asked for that; one that did not is
 // answered the job's number instead.
 func (c Client) Create(ctx context.Context, appCreate truenas.AppCreate) (result truenas.AppCreateResponse, err error) {
-	result.AppQueryResultItem = &truenas.AppQueryResultItem{}
+	result.AppCreateAnswer = &truenas.AppCreateAnswer{}
 	params := client.CallParams(1, appCreate)
-	var answer truenas.AppQueryResultItem
+	var answer truenas.AppCreateAnswer
 	if err := c.Caller.Call(ctx, "app.create", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.AppQueryResultItem = result.Answer
+	result.AppCreateAnswer = result.Answer
 
 	return result, nil
 }

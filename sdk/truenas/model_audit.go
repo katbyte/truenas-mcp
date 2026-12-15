@@ -6,7 +6,7 @@ package truenas
 //
 // Audit configuration for monitoring SMB share access and operations.
 type Audit struct {
-	// Turn on auditing for the SMB share. SMB share auditing may not be enabled if `enable_smb1` is `true`     in the SMB service configuration.
+	// Turn on auditing for the SMB share. SMB share auditing may not be enabled if `minimum_protocol` is `SMB1` in the SMB service configuration.
 	Enable *bool `json:"enable,omitempty"`
 
 	// List of groups that will not be audited.

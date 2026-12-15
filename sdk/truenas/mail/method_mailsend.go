@@ -29,11 +29,7 @@ func (c Client) Send(ctx context.Context, message truenas.MailSendMessage, confi
 			return client.UploadWith(ctx, c.Caller, method, params, into, files...)
 		}
 	}
-	var answer bool
-	if err := send(ctx, "mail.send", params, &answer); err != nil {
-		return result, err
-	}
-	result.Answer = &answer
+	err = send(ctx, "mail.send", params, nil)
 
-	return result, nil
+	return result, err
 }

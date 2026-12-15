@@ -9,7 +9,7 @@ type RIDIdmap struct {
 	// Idmap backend type identifier for RID-based algorithmic mapping.
 	IdmapBackend RIDIdmapIdmapBackend `json:"idmap_backend,omitempty"`
 
-	// Short name for the domain. This should match the NetBIOS domain name for Active Directory domains.     It may be null if the domain is configured as the base idmap for Active Directory.
+	// Short name for the domain. This should match the NetBIOS domain name for Active Directory domains. It may be null if the domain is configured as the base idmap for Active Directory.
 	Name string `json:"name,omitempty"`
 
 	// The highest UID or GID that the idmap backend can assign.
@@ -18,6 +18,6 @@ type RIDIdmap struct {
 	// The lowest UID or GID that the idmap backend can assign.
 	RangeLow int `json:"range_low,omitempty"`
 
-	// Generate an idmap low range using the algorithm from SSSD. This works if the domain uses only a single SSSD     idmap slice, and is sufficient if the domain uses only a single SSSD idmap slice.
+	// Generate an idmap low range using the algorithm from SSSD. This works if the domain uses only a single SSSD idmap slice, and is sufficient if the domain uses only a single SSSD idmap slice.
 	SssdCompat *bool `json:"sssd_compat,omitempty"`
 }

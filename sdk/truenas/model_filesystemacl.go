@@ -16,5 +16,5 @@ type FilesystemAcl struct {
 	QueryFilters []any `json:"query-filters,omitzero"`
 
 	// Query options for pagination and ordering of results.
-	QueryOptions *QueryOptions `json:"query-options,omitempty"`
+	QueryOptions *FilesystemAclQueryOptions `json:"query-options,omitempty"`
 }

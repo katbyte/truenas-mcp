@@ -14,7 +14,7 @@ import (
 // truecommandUpdate: TruecommandUpdateArgs parameters.
 func (c Client) Update(ctx context.Context, truecommandUpdate truenas.TruecommandUpdate) (result truenas.TruecommandUpdateResponse, err error) {
 	result.TruecommandUpdateAnswer = &truenas.TruecommandUpdateAnswer{}
-	params := client.CallParams(1, truecommandUpdate)
+	params := client.CallParams(0, truecommandUpdate)
 	var answer truenas.TruecommandUpdateAnswer
 	if err := c.Caller.Call(ctx, "truecommand.update", params, &answer); err != nil {
 		return result, err

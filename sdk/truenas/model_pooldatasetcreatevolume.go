@@ -4,13 +4,13 @@ package truenas
 
 // PoolDatasetCreateVolume is the "PoolDatasetCreateVolume" schema.
 type PoolDatasetCreateVolume struct {
-	// Checksum algorithm to verify data integrity. Higher security algorithms like SHA256 provide better     protection but use more CPU.
+	// Checksum algorithm to verify data integrity. Higher security algorithms like SHA256 provide better protection but use more CPU.
 	Checksum PoolDatasetChecksum `json:"checksum,omitempty"`
 
 	// Comments or description for the dataset.
 	Comments string `json:"comments,omitempty"`
 
-	// Compression algorithm to use for the dataset. Higher numbered variants provide better compression     but use more CPU. 'INHERIT' uses the parent dataset's setting.
+	// Compression algorithm to use for the dataset. Higher numbered variants provide better compression but use more CPU. 'INHERIT' uses the parent dataset's setting.
 	Compression PoolDatasetCompression `json:"compression,omitempty"`
 
 	// Number of copies of data blocks to maintain for redundancy.
@@ -19,16 +19,16 @@ type PoolDatasetCreateVolume struct {
 	// Whether to create any missing parent datasets.
 	CreateAncestors *bool `json:"create_ancestors,omitempty"`
 
-	// Deduplication setting. 'ON' enables dedup, 'VERIFY' enables with checksum verification, 'OFF' disables.
+	// Deduplication setting. 'ON' enables dedup, 'VERIFY' enables with checksum verification, 'OFF' disables. While ZFS tiering is enabled, cannot be enabled on a dataset in the PERFORMANCE tier (data on the SPECIAL vdev) or on one with a PERFORMANCE-tier descendant that would inherit the setting.
 	Deduplication PoolDatasetDeduplication `json:"deduplication,omitempty"`
 
 	// Create a ZFS encrypted root dataset for `name` pool.
 	// There is 1 case where ZFS encryption is not allowed for a dataset:
-	// 1) If the parent dataset is encrypted with a passphrase and `name` is being created with a key for encrypting the        dataset.
+	// 1) If the parent dataset is encrypted with a passphrase and `name` is being created with a key for encrypting the dataset.
 	Encryption *bool `json:"encryption,omitempty"`
 
 	// Configuration for encryption of dataset for `name` pool.
-	EncryptionOptions *EncryptionOptions `json:"encryption_options,omitempty"`
+	EncryptionOptions *ZFSResourceCreateEncryption `json:"encryption_options,omitempty"`
 
 	// Whether files in this dataset can be executed.
 	Exec PoolDatasetCreateVolumeExec `json:"exec,omitempty"`
@@ -72,13 +72,13 @@ type PoolDatasetCreateVolume struct {
 	// Controls visibility of volume snapshots under /dev/zvol/.
 	Snapdev PoolDatasetSnapdev `json:"snapdev,omitempty"`
 
-	// Controls visibility of the `.zfs/snapshot` directory. 'DISABLED' hides snapshots, 'VISIBLE' shows them,     'HIDDEN' makes them accessible but not listed.
+	// Controls visibility of the `.zfs/snapshot` directory. 'DISABLED' hides snapshots, 'VISIBLE' shows them, 'HIDDEN' makes them accessible but not listed.
 	Snapdir PoolDatasetSnapdir `json:"snapdir,omitempty"`
 
 	// Whether to use sparse (thin) provisioning for the volume.
 	Sparse *bool `json:"sparse,omitempty"`
 
-	// Size threshold below which blocks are stored on special vdevs.
+	// Size threshold below which blocks are stored on special vdevs in bytes.
 	SpecialSmallBlockSize any `json:"special_small_block_size,omitempty"`
 
 	// Synchronous write behavior for the dataset.

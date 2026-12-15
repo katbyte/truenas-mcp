@@ -15,14 +15,14 @@ import (
 //
 // It changes nothing on the server.
 func (c Client) GetInstance(ctx context.Context, id int, options truenas.CloudsyncCredentialsGetInstanceOptions) (result truenas.CloudsyncCredentialsGetInstanceResponse, err error) {
-	result.CloudCredentialQueryResultItem = &truenas.CloudCredentialQueryResultItem{}
+	result.CredentialsQueryResultItem = &truenas.CredentialsQueryResultItem{}
 	params := client.CallParams(1, id, options)
-	var answer truenas.CloudCredentialQueryResultItem
+	var answer truenas.CredentialsQueryResultItem
 	if err := c.Caller.Call(ctx, "cloudsync.credentials.get_instance", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.CloudCredentialQueryResultItem = result.Answer
+	result.CredentialsQueryResultItem = result.Answer
 
 	return result, nil
 }

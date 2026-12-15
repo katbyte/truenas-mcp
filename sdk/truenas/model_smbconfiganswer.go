@@ -6,7 +6,7 @@ package truenas
 //
 // TrueNAS SMB server configuration.
 type SmbConfigAnswer struct {
-	// Enable support for SMB2/3 AAPL protocol extensions. This setting makes the TrueNAS server advertise support     for Apple protocol extensions as a MacOS server. Enabling this is required for Time Machine support.
+	// Enable support for SMB2/3 AAPL protocol extensions. This setting makes the TrueNAS server advertise support for Apple protocol extensions as a MacOS server. Enabling this is required for Time Machine support.
 	AaplExtensions bool `json:"aapl_extensions"`
 
 	// The selected group has full administrator privileges on TrueNAS via the SMB protocol.
@@ -15,7 +15,7 @@ type SmbConfigAnswer struct {
 	// List of IP addresses used by the TrueNAS SMB server.
 	Bindip []string `json:"bindip,omitzero"`
 
-	// Set SMB log levels to debug. Use this setting only when troubleshooting a specific SMB issue. Do not use it     in production environments.
+	// Set SMB log levels to debug. Use this setting only when troubleshooting a specific SMB issue. Do not use it in production environments.
 	Debug bool `json:"debug"`
 
 	// Description of the SMB server. SMB clients may see this description during some operations.
@@ -24,13 +24,10 @@ type SmbConfigAnswer struct {
 	// `smb.conf` directory mask. DEFAULT applies current server default which is 775.
 	Dirmask string `json:"dirmask,omitempty"`
 
-	// Enable SMB1 support on the server. WARNING: using the SMB1 protocol is not recommended.
-	EnableSmb1 bool `json:"enable_smb1"`
-
 	// SMB2/3 transport encryption setting for the TrueNAS SMB server.
 	//
 	// * `NEGOTIATE`: Enable negotiation of data encryption. Encrypt data only if the client explicitly requests it.
-	// * `DESIRED`: Enable negotiation of data encryption. Encrypt data on sessions and share connections for clients       that support it.
+	// * `DESIRED`: Enable negotiation of data encryption. Encrypt data on sessions and share connections for clients that support it.
 	// * `REQUIRED`: Require data encryption for sessions and share connections.
 	//   NOTE: Clients that do not support encryption cannot access SMB shares.
 	// * `DEFAULT`: Use the TrueNAS SMB server default encryption settings. Currently, this is the same as `NEGOTIATE`.
@@ -39,43 +36,50 @@ type SmbConfigAnswer struct {
 	// `smb.conf` create mask. DEFAULT applies current server default which is 664.
 	Filemask string `json:"filemask,omitempty"`
 
-	// SMB guest account username. This username provides access to legacy SMB shares with guest access enabled.     It must be a valid, existing local user account.
+	// SMB guest account username. This username provides access to legacy SMB shares with guest access enabled. It must be a valid, existing local user account.
 	Guest string `json:"guest,omitempty"`
 
 	// Unique identifier for the SMB service configuration.
 	Id int `json:"id,omitempty"`
 
-	// When set to `true` the NetBIOS name server in TrueNAS participates in elections for the local master browser.
-	// When set to `false` the NetBIOS name server does not attempt to become a local master browser on a subnet and     loses all browsing elections.
+	// When set to `true` the NetBIOS name server in TrueNAS participates in elections for the local master browser. When set to `false` the NetBIOS name server does not attempt to become a local master browser on a subnet and loses all browsing elections.
 	//
 	// NOTE: This parameter has no effect if the NetBIOS name server is disabled.
 	Localmaster bool `json:"localmaster"`
 
+	// Minimum SMB protocol version permitted for client connections. `SMB1` enables legacy client support (not recommended). `SMB2` is the default. `SMB3` restricts access to modern clients only. NOTE: SMB2 and SMB3 are dialects of the same protocol family; setting `SMB3` as the minimum may break access for networked embedded devices that only support SMB2.
+	MinimumProtocol SmbMinimumProtocol `json:"minimum_protocol,omitempty"`
+
 	// Enable SMB3 multi-channel support.
 	Multichannel bool `json:"multichannel"`
 
-	// Alternative netbios names of the TrueNAS server. These names are announced through NetBIOS name server and     registered in Active Directory when TrueNAS joins the domain.
+	// Alternative netbios names of the TrueNAS server. These names are announced through NetBIOS name server and registered in Active Directory when TrueNAS joins the domain.
 	Netbiosalias []string `json:"netbiosalias,omitzero"`
 
 	// The NetBIOS name of this server.
 	Netbiosname string `json:"netbiosname,omitempty"`
 
-	// Enable legacy and very insecure NTLMv1 authentication. This should never be done except     in extreme edge cases and may be against regulations in non-home environments.
+	// Enable legacy and very insecure NTLMv1 authentication. This should never be done except in extreme edge cases and may be against regulations in non-home environments.
 	Ntlmv1Auth bool `json:"ntlmv1_auth"`
 
-	// The unique identifier for the TrueNAS SMB server. It also serves as the domain SID for all local SMB user and     group accounts.
+	// List of enabled search protocols for the SMB server. Currently the only support search protocol is SPOTLIGHT for MacOS clients. When SPOTLIGHT search protocol support is enabled, MacOS clients can send spotlight protocol requests to the TrueNAS samba server and receive results from indexed paths.
+	SearchProtocols []SmbSearchProtocols `json:"search_protocols,omitzero"`
+
+	// The unique identifier for the TrueNAS SMB server. It also serves as the domain SID for all local SMB user and group accounts.
 	ServerSid string `json:"server_sid,omitempty"`
 
-	// Additional unvalidated and unsupported configuration options for the SMB server.
-	// WARNING: Using `smb_options` may produce unexpected server behavior.
+	// Additional unvalidated and unsupported configuration options for the SMB server. WARNING: Using `smb_options` may produce unexpected server behavior.
 	SmbOptions string `json:"smb_options,omitempty"`
 
-	// Send log messages to syslog. Enable this option if you want SMB server error logs to be included in     information sent to a remote syslog server. NOTE: This requires that remote syslog is globally configured on     TrueNAS.
+	// Enterprise feature to ensure SMB state consistency across HA failover events. This feature is incompatible with the following share purposes: MULTIPROTOCOL_SHARE, LEGACY_SHARE. This feature is also incompatible with `minimum_protocol` set to `SMB1`.
+	StatefulFailover bool `json:"stateful_failover"`
+
+	// Send log messages to syslog. Enable this option if you want SMB server error logs to be included in information sent to a remote syslog server. NOTE: This requires that remote syslog is globally configured on TrueNAS.
 	Syslog bool `json:"syslog"`
 
-	// Select character set for file names on local filesystem. Use this option only if you know the names are not     UTF-8.
+	// Select character set for file names on local filesystem. Use this option only if you know the names are not UTF-8.
 	Unixcharset SmbUnixcharset `json:"unixcharset,omitempty"`
 
-	// Workgroup name. When TrueNAS joins active directory, it automatically changes this value to match the NetBIOS     domain of the Active Directory domain.
+	// Workgroup name. When TrueNAS joins active directory, it automatically changes this value to match the NetBIOS domain of the Active Directory domain.
 	Workgroup string `json:"workgroup,omitempty"`
 }

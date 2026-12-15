@@ -6,25 +6,25 @@ import "errors"
 
 // IscsiPortalUpdateResponse is the result of IscsiPortalUpdate.
 //
-// Answer is the IscsiPortalQueryResultItem answered, nil when the server answered none (a 204), which
+// Answer is the ISCSIPortalQueryResultItem answered, nil when the server answered none (a 204), which
 // Answered tells. The same record is embedded, so res.Answer.Name may be read as
 // res.Name; when nothing was answered the embedded record is a zero one, so that
 // read is empty rather than a panic. Only the method sets the two; a response built
 // by hand sets both or neither.
 type IscsiPortalUpdateResponse struct {
-	Answer *IscsiPortalQueryResultItem
-	*IscsiPortalQueryResultItem
+	Answer *ISCSIPortalQueryResultItem
+	*ISCSIPortalQueryResultItem
 }
 
 // Answered reports whether the server answered and the answer was decoded:
 // false for a call that failed.
 func (r IscsiPortalUpdateResponse) Answered() bool { return r.Answer != nil }
 
-// Record is the IscsiPortalQueryResultItem answered, as a value to change and write back, or an
+// Record is the ISCSIPortalQueryResultItem answered, as a value to change and write back, or an
 // error when the server answered none.
-func (r IscsiPortalUpdateResponse) Record() (IscsiPortalQueryResultItem, error) {
+func (r IscsiPortalUpdateResponse) Record() (ISCSIPortalQueryResultItem, error) {
 	if r.Answer == nil {
-		return IscsiPortalQueryResultItem{}, errors.New("no IscsiPortalQueryResultItem answered by IscsiPortalUpdate")
+		return ISCSIPortalQueryResultItem{}, errors.New("no ISCSIPortalQueryResultItem answered by IscsiPortalUpdate")
 	}
 
 	return *r.Answer, nil

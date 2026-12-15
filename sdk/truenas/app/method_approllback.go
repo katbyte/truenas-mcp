@@ -18,14 +18,14 @@ import (
 // The server runs it as a job and answers when the job is done, on a connection that asked for that; one that did not is
 // answered the job's number instead.
 func (c Client) Rollback(ctx context.Context, appName string, options truenas.AppRollbackOptions) (result truenas.AppRollbackResponse, err error) {
-	result.AppQueryResultItem = &truenas.AppQueryResultItem{}
+	result.AppRollbackAnswer = &truenas.AppRollbackAnswer{}
 	params := client.CallParams(2, appName, options)
-	var answer truenas.AppQueryResultItem
+	var answer truenas.AppRollbackAnswer
 	if err := c.Caller.Call(ctx, "app.rollback", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.AppQueryResultItem = result.Answer
+	result.AppRollbackAnswer = result.Answer
 
 	return result, nil
 }

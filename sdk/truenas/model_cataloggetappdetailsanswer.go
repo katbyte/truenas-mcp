@@ -3,6 +3,8 @@
 package truenas
 
 // CatalogGetAppDetailsAnswer is the "CatalogGetAppDetailsAnswer" schema.
+//
+// Detailed information about the requested app, including all available versions.
 type CatalogGetAppDetailsAnswer struct {
 	// HTML content of the app README.
 	AppReadme string `json:"app_readme,omitempty"`
@@ -60,4 +62,7 @@ type CatalogGetAppDetailsAnswer struct {
 
 	// Title of the app.
 	Title string `json:"title,omitempty"`
+
+	// Mapping of version strings.
+	Versions map[string]any `json:"versions,omitzero"`
 }

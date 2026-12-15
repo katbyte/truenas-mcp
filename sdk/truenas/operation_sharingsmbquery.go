@@ -4,7 +4,7 @@ package truenas
 
 // SharingSmbQueryResponse is the result of SharingSmbQuery.
 type SharingSmbQueryResponse struct {
-	Answer []SmbShareQueryResultItem
+	Answer []SharingSMBQueryResultItem
 }
 
 // Answered reports whether the server answered and the answer was decoded:

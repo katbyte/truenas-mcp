@@ -14,14 +14,14 @@ func TestOperationUpsUpdate(t *testing.T) {
 	t.Parallel()
 
 	c, r := newCallRecorder(t, "{}", nil)
-	result, err := c.Update(t.Context(), truenas.UpsUpdate{})
+	result, err := c.Update(t.Context(), truenas.UpsUpdateData{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if r.method != "ups.update" {
 		t.Errorf("method = %q, want %q", r.method, "ups.update")
 	}
-	if want := []any{truenas.UpsUpdate{}}; !reflect.DeepEqual(r.params, want) {
+	if want := []any{truenas.UpsUpdateData{}}; !reflect.DeepEqual(r.params, want) {
 		t.Errorf("params = %#v, want %#v", r.params, want)
 	}
 	if result.Answer == nil || !result.Answered() {
@@ -36,13 +36,13 @@ func TestOperationUpsUpdate(t *testing.T) {
 
 	// an answer that does not decode is an error
 	c, _ = newCallRecorder(t, "<html>", nil)
-	if _, err = c.Update(t.Context(), truenas.UpsUpdate{}); err == nil {
+	if _, err = c.Update(t.Context(), truenas.UpsUpdateData{}); err == nil {
 		t.Error("an answer that does not decode succeeded")
 	}
 
 	// a call the server refuses is an error carrying what it said
 	c, _ = newCallRecorder(t, "", &client.CallError{Method: "ups.update", Code: -32001, Errno: 2, ErrName: "ENOENT", Reason: "not there"})
-	result, err = c.Update(t.Context(), truenas.UpsUpdate{})
+	result, err = c.Update(t.Context(), truenas.UpsUpdateData{})
 	if !client.IsNotFound(err) || client.CallErrorOf(err) == nil || result.Answered() {
 		t.Errorf("a refused call = %v, answered %t", err, result.Answered())
 	}

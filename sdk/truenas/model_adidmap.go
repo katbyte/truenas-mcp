@@ -11,7 +11,7 @@ type ADIdmap struct {
 	// Idmap backend type identifier for Active Directory RFC2307 schema integration.
 	IdmapBackend ADIdmapIdmapBackend `json:"idmap_backend,omitempty"`
 
-	// Short name for the domain. This should match the NetBIOS domain name for Active Directory domains.     It may be null if the domain is configured as the base idmap for Active Directory.
+	// Short name for the domain. This should match the NetBIOS domain name for Active Directory domains. It may be null if the domain is configured as the base idmap for Active Directory.
 	Name string `json:"name,omitempty"`
 
 	// The highest UID or GID that the idmap backend can assign.
@@ -20,12 +20,12 @@ type ADIdmap struct {
 	// The lowest UID or GID that the idmap backend can assign.
 	RangeLow int `json:"range_low,omitempty"`
 
-	// The schema mode the idmap backend uses to query Active Directory for user and group information. The RFC2307     schema applies to Windows Server 2003 R2 and newer. The Services for Unix (SFU) schema applies to versions before     Windows Server 2003 R2.
+	// The schema mode the idmap backend uses to query Active Directory for user and group information. The RFC2307 schema applies to Windows Server 2003 R2 and newer. The Services for Unix (SFU) schema applies to versions before Windows Server 2003 R2.
 	SchemaMode ADIdmapSchemaMode `json:"schema_mode,omitempty"`
 
-	// If True, the login shell and home directory are retrieved from LDAP attributes. If False, or if the Active     Directory LDAP entry lacks SFU attributes, the home directory defaults to `/var/empty`.
+	// If True, the login shell and home directory are retrieved from LDAP attributes. If False, or if the Active Directory LDAP entry lacks SFU attributes, the home directory defaults to `/var/empty`.
 	UnixNssInfo *bool `json:"unix_nss_info,omitempty"`
 
-	// Defines if the user's primary group is fetched from SFU attributes or the Active Directory primary group.     If True, the TrueNAS server uses the `gidNumber` LDAP attribute. If False, it uses the `primaryGroupID` LDAP     attribute.
+	// Defines if the user's primary group is fetched from SFU attributes or the Active Directory primary group. If True, the TrueNAS server uses the `gidNumber` LDAP attribute. If False, it uses the `primaryGroupID` LDAP attribute.
 	UnixPrimaryGroup *bool `json:"unix_primary_group,omitempty"`
 }

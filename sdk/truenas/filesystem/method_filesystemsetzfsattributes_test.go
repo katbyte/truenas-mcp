@@ -46,4 +46,9 @@ func TestOperationFilesystemSetZfsAttributes(t *testing.T) {
 	if !client.IsNotFound(err) || client.CallErrorOf(err) == nil || result.Answered() {
 		t.Errorf("a refused call = %v, answered %t", err, result.Answered())
 	}
+
+	// the call itself, for a connection that starts the job and follows it
+	if method, params := SetZfsAttributesCall(truenas.SetZfsFileAttributes{}); method != "filesystem.set_zfs_attributes" || !reflect.DeepEqual(params, []any{truenas.SetZfsFileAttributes{}}) {
+		t.Errorf("Call = %q, %#v", method, params)
+	}
 }

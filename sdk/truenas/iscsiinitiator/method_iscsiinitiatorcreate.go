@@ -13,14 +13,14 @@ import (
 //
 // iscsiInitiatorCreate: Authorized initiator group configuration data for creation.
 func (c Client) Create(ctx context.Context, iscsiInitiatorCreate truenas.IscsiInitiatorCreate) (result truenas.IscsiInitiatorCreateResponse, err error) {
-	result.IscsiInitiatorQueryResultItem = &truenas.IscsiInitiatorQueryResultItem{}
+	result.IscsiInitiatorCreateAnswer = &truenas.IscsiInitiatorCreateAnswer{}
 	params := client.CallParams(1, iscsiInitiatorCreate)
-	var answer truenas.IscsiInitiatorQueryResultItem
+	var answer truenas.IscsiInitiatorCreateAnswer
 	if err := c.Caller.Call(ctx, "iscsi.initiator.create", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.IscsiInitiatorQueryResultItem = result.Answer
+	result.IscsiInitiatorCreateAnswer = result.Answer
 
 	return result, nil
 }

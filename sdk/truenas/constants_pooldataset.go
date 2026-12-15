@@ -62,7 +62,7 @@ func (v PoolDatasetAcltype) Known() bool {
 
 // PoolDatasetChecksum is the "PoolDatasetChecksum" enum.
 //
-// Checksum algorithm to verify data integrity. Higher security algorithms like SHA256 provide better     protection but use more CPU.
+// Checksum algorithm to verify data integrity. Higher security algorithms like SHA256 provide better protection but use more CPU.
 type PoolDatasetChecksum string
 
 // Values of PoolDatasetChecksum.
@@ -262,7 +262,7 @@ func (v PoolDatasetChecksumChoicesAnswerSKEIN) Known() bool {
 
 // PoolDatasetCompression is the "PoolDatasetCompression" enum.
 //
-// Compression algorithm to use for the dataset. Higher numbered variants provide better compression     but use more CPU. 'INHERIT' uses the parent dataset's setting.
+// Compression algorithm to use for the dataset. Higher numbered variants provide better compression but use more CPU. 'INHERIT' uses the parent dataset's setting.
 type PoolDatasetCompression string
 
 // Values of PoolDatasetCompression.
@@ -384,7 +384,7 @@ func (v PoolDatasetCompression) Known() bool {
 
 // PoolDatasetDeduplication is the "PoolDatasetDeduplication" enum.
 //
-// Deduplication setting. 'ON' enables dedup, 'VERIFY' enables with checksum verification, 'OFF' disables.
+// Deduplication setting. 'ON' enables dedup, 'VERIFY' enables with checksum verification, 'OFF' disables. While ZFS tiering is enabled, cannot be enabled on a dataset in the PERFORMANCE tier (data on the SPECIAL vdev) or on one with a PERFORMANCE-tier descendant that would inherit the setting.
 type PoolDatasetDeduplication string
 
 // Values of PoolDatasetDeduplication.
@@ -408,126 +408,6 @@ func PossibleValuesForPoolDatasetDeduplication() []string {
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v PoolDatasetDeduplication) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForPoolDatasetDeduplication(), string(v))
-}
-
-// PoolDatasetEncryptionAlgorithmChoicesAnswerAES128CCM is the "PoolDatasetEncryptionAlgorithmChoicesAnswerAES128CCM" enum.
-type PoolDatasetEncryptionAlgorithmChoicesAnswerAES128CCM string
-
-// Values of PoolDatasetEncryptionAlgorithmChoicesAnswerAES128CCM.
-const (
-	PoolDatasetEncryptionAlgorithmChoicesAnswerAES128CCMAES128CCM PoolDatasetEncryptionAlgorithmChoicesAnswerAES128CCM = "AES-128-CCM"
-)
-
-// PossibleValuesForPoolDatasetEncryptionAlgorithmChoicesAnswerAES128CCM returns every value of PoolDatasetEncryptionAlgorithmChoicesAnswerAES128CCM.
-func PossibleValuesForPoolDatasetEncryptionAlgorithmChoicesAnswerAES128CCM() []string {
-	return []string{
-		string(PoolDatasetEncryptionAlgorithmChoicesAnswerAES128CCMAES128CCM),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v PoolDatasetEncryptionAlgorithmChoicesAnswerAES128CCM) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForPoolDatasetEncryptionAlgorithmChoicesAnswerAES128CCM(), string(v))
-}
-
-// PoolDatasetEncryptionAlgorithmChoicesAnswerAES128GCM is the "PoolDatasetEncryptionAlgorithmChoicesAnswerAES128GCM" enum.
-type PoolDatasetEncryptionAlgorithmChoicesAnswerAES128GCM string
-
-// Values of PoolDatasetEncryptionAlgorithmChoicesAnswerAES128GCM.
-const (
-	PoolDatasetEncryptionAlgorithmChoicesAnswerAES128GCMAES128GCM PoolDatasetEncryptionAlgorithmChoicesAnswerAES128GCM = "AES-128-GCM"
-)
-
-// PossibleValuesForPoolDatasetEncryptionAlgorithmChoicesAnswerAES128GCM returns every value of PoolDatasetEncryptionAlgorithmChoicesAnswerAES128GCM.
-func PossibleValuesForPoolDatasetEncryptionAlgorithmChoicesAnswerAES128GCM() []string {
-	return []string{
-		string(PoolDatasetEncryptionAlgorithmChoicesAnswerAES128GCMAES128GCM),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v PoolDatasetEncryptionAlgorithmChoicesAnswerAES128GCM) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForPoolDatasetEncryptionAlgorithmChoicesAnswerAES128GCM(), string(v))
-}
-
-// PoolDatasetEncryptionAlgorithmChoicesAnswerAES192CCM is the "PoolDatasetEncryptionAlgorithmChoicesAnswerAES192CCM" enum.
-type PoolDatasetEncryptionAlgorithmChoicesAnswerAES192CCM string
-
-// Values of PoolDatasetEncryptionAlgorithmChoicesAnswerAES192CCM.
-const (
-	PoolDatasetEncryptionAlgorithmChoicesAnswerAES192CCMAES192CCM PoolDatasetEncryptionAlgorithmChoicesAnswerAES192CCM = "AES-192-CCM"
-)
-
-// PossibleValuesForPoolDatasetEncryptionAlgorithmChoicesAnswerAES192CCM returns every value of PoolDatasetEncryptionAlgorithmChoicesAnswerAES192CCM.
-func PossibleValuesForPoolDatasetEncryptionAlgorithmChoicesAnswerAES192CCM() []string {
-	return []string{
-		string(PoolDatasetEncryptionAlgorithmChoicesAnswerAES192CCMAES192CCM),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v PoolDatasetEncryptionAlgorithmChoicesAnswerAES192CCM) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForPoolDatasetEncryptionAlgorithmChoicesAnswerAES192CCM(), string(v))
-}
-
-// PoolDatasetEncryptionAlgorithmChoicesAnswerAES192GCM is the "PoolDatasetEncryptionAlgorithmChoicesAnswerAES192GCM" enum.
-type PoolDatasetEncryptionAlgorithmChoicesAnswerAES192GCM string
-
-// Values of PoolDatasetEncryptionAlgorithmChoicesAnswerAES192GCM.
-const (
-	PoolDatasetEncryptionAlgorithmChoicesAnswerAES192GCMAES192GCM PoolDatasetEncryptionAlgorithmChoicesAnswerAES192GCM = "AES-192-GCM"
-)
-
-// PossibleValuesForPoolDatasetEncryptionAlgorithmChoicesAnswerAES192GCM returns every value of PoolDatasetEncryptionAlgorithmChoicesAnswerAES192GCM.
-func PossibleValuesForPoolDatasetEncryptionAlgorithmChoicesAnswerAES192GCM() []string {
-	return []string{
-		string(PoolDatasetEncryptionAlgorithmChoicesAnswerAES192GCMAES192GCM),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v PoolDatasetEncryptionAlgorithmChoicesAnswerAES192GCM) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForPoolDatasetEncryptionAlgorithmChoicesAnswerAES192GCM(), string(v))
-}
-
-// PoolDatasetEncryptionAlgorithmChoicesAnswerAES256CCM is the "PoolDatasetEncryptionAlgorithmChoicesAnswerAES256CCM" enum.
-type PoolDatasetEncryptionAlgorithmChoicesAnswerAES256CCM string
-
-// Values of PoolDatasetEncryptionAlgorithmChoicesAnswerAES256CCM.
-const (
-	PoolDatasetEncryptionAlgorithmChoicesAnswerAES256CCMAES256CCM PoolDatasetEncryptionAlgorithmChoicesAnswerAES256CCM = "AES-256-CCM"
-)
-
-// PossibleValuesForPoolDatasetEncryptionAlgorithmChoicesAnswerAES256CCM returns every value of PoolDatasetEncryptionAlgorithmChoicesAnswerAES256CCM.
-func PossibleValuesForPoolDatasetEncryptionAlgorithmChoicesAnswerAES256CCM() []string {
-	return []string{
-		string(PoolDatasetEncryptionAlgorithmChoicesAnswerAES256CCMAES256CCM),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v PoolDatasetEncryptionAlgorithmChoicesAnswerAES256CCM) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForPoolDatasetEncryptionAlgorithmChoicesAnswerAES256CCM(), string(v))
-}
-
-// PoolDatasetEncryptionAlgorithmChoicesAnswerAES256GCM is the "PoolDatasetEncryptionAlgorithmChoicesAnswerAES256GCM" enum.
-type PoolDatasetEncryptionAlgorithmChoicesAnswerAES256GCM string
-
-// Values of PoolDatasetEncryptionAlgorithmChoicesAnswerAES256GCM.
-const (
-	PoolDatasetEncryptionAlgorithmChoicesAnswerAES256GCMAES256GCM PoolDatasetEncryptionAlgorithmChoicesAnswerAES256GCM = "AES-256-GCM"
-)
-
-// PossibleValuesForPoolDatasetEncryptionAlgorithmChoicesAnswerAES256GCM returns every value of PoolDatasetEncryptionAlgorithmChoicesAnswerAES256GCM.
-func PossibleValuesForPoolDatasetEncryptionAlgorithmChoicesAnswerAES256GCM() []string {
-	return []string{
-		string(PoolDatasetEncryptionAlgorithmChoicesAnswerAES256GCMAES256GCM),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v PoolDatasetEncryptionAlgorithmChoicesAnswerAES256GCM) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForPoolDatasetEncryptionAlgorithmChoicesAnswerAES256GCM(), string(v))
 }
 
 // PoolDatasetGetQuotaQuotaType is the "PoolDatasetGetQuotaQuotaType" enum.
@@ -562,9 +442,9 @@ func (v PoolDatasetGetQuotaQuotaType) Known() bool {
 //
 // The type of quota to apply to the dataset. There are three over-arching types of quotas for ZFS datasets:
 //
-// * **Dataset quotas and refquotas.** If a `DATASET` quota type is specified in this API call, then the API acts as     a wrapper for `pool.dataset.update`.
-// * **User and group quotas.** These limit the amount of disk space consumed by files that are owned by the     specified users or groups. If the respective "object quota" type is specfied, then the quota limits the number     of objects that may be owned by the specified user or group.
-// * **Project quotas.** These limit the amount of disk space consumed by files that are owned by the specified     project. *Project quotas are not yet implemented.*
+// * **Dataset quotas and refquotas.** If a `DATASET` quota type is specified in this API call, then the API acts as a wrapper for `pool.dataset.update`.
+// * **User and group quotas.** These limit the amount of disk space consumed by files that are owned by the specified users or groups. If the respective "object quota" type is specfied, then the quota limits the number of objects that may be owned by the specified user or group.
+// * **Project quotas.** These limit the amount of disk space consumed by files that are owned by the specified project. *Project quotas are not yet implemented.*
 type PoolDatasetSetQuotaQuotaType string
 
 // Values of PoolDatasetSetQuotaQuotaType.
@@ -620,7 +500,7 @@ func (v PoolDatasetSnapdev) Known() bool {
 
 // PoolDatasetSnapdir is the "PoolDatasetSnapdir" enum.
 //
-// Controls visibility of the `.zfs/snapshot` directory. 'DISABLED' hides snapshots, 'VISIBLE' shows them,     'HIDDEN' makes them accessible but not listed.
+// Controls visibility of the `.zfs/snapshot` directory. 'DISABLED' hides snapshots, 'VISIBLE' shows them, 'HIDDEN' makes them accessible but not listed.
 type PoolDatasetSnapdir string
 
 // Values of PoolDatasetSnapdir.

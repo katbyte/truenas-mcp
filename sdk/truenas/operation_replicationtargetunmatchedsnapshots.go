@@ -4,7 +4,7 @@ package truenas
 
 // ReplicationTargetUnmatchedSnapshotsResponse is the result of ReplicationTargetUnmatchedSnapshots.
 type ReplicationTargetUnmatchedSnapshotsResponse struct {
-	Answer map[string]string
+	Answer map[string][]string
 }
 
 // Answered reports whether the server answered and the answer was decoded:

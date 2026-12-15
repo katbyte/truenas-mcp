@@ -15,14 +15,14 @@ import (
 //
 // It changes nothing on the server.
 func (c Client) GetInstance(ctx context.Context, id int, options truenas.AcmeDnsAuthenticatorGetInstanceOptions) (result truenas.AcmeDnsAuthenticatorGetInstanceResponse, err error) {
-	result.ACMEDNSAuthenticatorQueryResultItem = &truenas.ACMEDNSAuthenticatorQueryResultItem{}
+	result.DNSAuthenticatorQueryResultItem = &truenas.DNSAuthenticatorQueryResultItem{}
 	params := client.CallParams(1, id, options)
-	var answer truenas.ACMEDNSAuthenticatorQueryResultItem
+	var answer truenas.DNSAuthenticatorQueryResultItem
 	if err := c.Caller.Call(ctx, "acme.dns.authenticator.get_instance", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.ACMEDNSAuthenticatorQueryResultItem = result.Answer
+	result.DNSAuthenticatorQueryResultItem = result.Answer
 
 	return result, nil
 }

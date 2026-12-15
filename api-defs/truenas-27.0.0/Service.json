@@ -1,0 +1,25 @@
+{
+  "Name": "truenas",
+  "Package": "truenas",
+  "Title": "truenas",
+  "ApiVersion": "27.0.0",
+  "Source": "api-defs/truenas-methods-27.0.0.json",
+  "Auth": "",
+  "Workarounds": [
+    "truenas-pool-records",
+    "truenas-pool-shapes",
+    "truenas-vdev-lists",
+    "truenas-dataset-extras",
+    "truenas-keyed-records",
+    "truenas-task-records",
+    "truenas-task-shapes",
+    "truenas-secrets",
+    "truenas-guids",
+    "truenas-maybe-numbers",
+    "truenas-sets"
+  ],
+  "Dates": [
+    "$date",
+    "2006-01-02T15:04:05Z07:00"
+  ]
+}

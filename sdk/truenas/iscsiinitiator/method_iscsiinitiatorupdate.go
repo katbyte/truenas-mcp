@@ -14,15 +14,15 @@ import (
 // id: ID of the authorized initiator group to update.
 //
 // iscsiInitiatorUpdate: Updated authorized initiator group configuration data.
-func (c Client) Update(ctx context.Context, id int, iscsiInitiatorUpdate truenas.IscsiInitiatorQueryResultItem) (result truenas.IscsiInitiatorUpdateResponse, err error) {
-	result.IscsiInitiatorQueryResultItem = &truenas.IscsiInitiatorQueryResultItem{}
+func (c Client) Update(ctx context.Context, id int, iscsiInitiatorUpdate truenas.IscsiInitiatorUpdate) (result truenas.IscsiInitiatorUpdateResponse, err error) {
+	result.IscsiInitiatorUpdateAnswer = &truenas.IscsiInitiatorUpdateAnswer{}
 	params := client.CallParams(2, id, iscsiInitiatorUpdate)
-	var answer truenas.IscsiInitiatorQueryResultItem
+	var answer truenas.IscsiInitiatorUpdateAnswer
 	if err := c.Caller.Call(ctx, "iscsi.initiator.update", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.IscsiInitiatorQueryResultItem = result.Answer
+	result.IscsiInitiatorUpdateAnswer = result.Answer
 
 	return result, nil
 }

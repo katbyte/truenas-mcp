@@ -15,13 +15,10 @@ type SharingNfsUpdateData struct {
 	// Enable or disable the share.
 	Enabled *bool `json:"enabled,omitempty"`
 
-	// Enterprise feature to enable access to the ZFS snapshot directory for the export.
-	// Export path must be the root directory of a ZFS dataset.
+	// Enable access to the ZFS snapshot directory for the export. Requires a license carrying the NFS_SNAPSHOT feature, on any hardware. Export path must be the root directory of a ZFS dataset.
 	ExposeSnapshots *bool `json:"expose_snapshots,omitempty"`
 
-	// List of IP's/hostnames which are allowed to access the share. No quotes or spaces are allowed.
-	// Each entry must be unique. If empty, all IP's/hostnames are allowed.
-	// Excessively long lists should be avoided.
+	// List of IP's/hostnames which are allowed to access the share. No quotes or spaces are allowed. Each entry must be unique. If empty, all IP's/hostnames are allowed. Excessively long lists should be avoided.
 	Hosts []string `json:"hosts,omitzero"`
 
 	// Map all client groups to a specified group.
@@ -36,8 +33,7 @@ type SharingNfsUpdateData struct {
 	// Map root user client to a specified user.
 	MaprootUser string `json:"maproot_user,omitempty"`
 
-	// List of authorized networks that are allowed to access the share having format     "network/mask" CIDR notation. Each entry must be unique. If empty, all networks are allowed.
-	// Excessively long lists should be avoided.
+	// List of authorized networks that are allowed to access the share having format "network/mask" CIDR notation. Each entry must be unique. If empty, all networks are allowed. Excessively long lists should be avoided.
 	Networks []string `json:"networks,omitzero"`
 
 	// Local path to be exported.
@@ -47,5 +43,5 @@ type SharingNfsUpdateData struct {
 	Ro *bool `json:"ro,omitempty"`
 
 	// Specify the security schema.
-	Security []SharingNfsSecurity `json:"security,omitzero"`
+	Security []SharingSecurity `json:"security,omitzero"`
 }

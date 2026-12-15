@@ -3,6 +3,7 @@ package tools
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -17,7 +18,7 @@ type poolRow struct {
 	Name                 string  `json:"name"                    jsonschema:"the pool's name"`
 	Status               string  `json:"status"                  jsonschema:"ZFS's word for the pool as a whole: ONLINE, DEGRADED, FAULTED, OFFLINE, UNAVAIL or REMOVED. It stays ONLINE through damage ZFS can still read past"`
 	Healthy              bool    `json:"healthy"                 jsonschema:"false when anything is wrong with the pool, even while its status is ONLINE"`
-	Warning              bool    `json:"warning"                 jsonschema:"true when the NAS has a warning about the pool, such as an upgrade it is waiting for"`
+	Warning              bool    `json:"warning"                 jsonschema:"true when the pool only wants looking at: it is rebuilding onto a new disk, or can take newer ZFS features"`
 	StatusDetail         string  `json:"status_detail,omitempty" jsonschema:"what ZFS says is wrong, when something is"`
 	SizeBytes            int64   `json:"size_bytes"              jsonschema:"how big the pool is, in bytes"`
 	AllocatedBytes       int64   `json:"allocated_bytes"         jsonschema:"how much of it is used, in bytes"`
@@ -29,9 +30,28 @@ type poolRow struct {
 	ScrubErrors          int     `json:"scrub_errors"            jsonschema:"how many errors the last scrub or resilver found"`
 }
 
+// troubled are ZFS's codes for a pool that is damaged and still working: a disk gone, failing or giving back what was never written, and data
+// that is lost. noted are its codes for a pool that only wants looking at: one rebuilding onto a new disk, or able to take newer features.
+var (
+	troubled = []string{"MISSING_DEV_R", "CORRUPT_LABEL_R", "FAULTED_DEV_R", "CORRUPT_DATA", "BAD_LOG", "IO_FAILURE_WAIT", "IO_FAILURE_CONTINUE", "FAILING_DEV"}
+	noted    = []string{"RESILVERING", "VERSION_OLDER", "FEAT_DISABLED", "NON_NATIVE_ASHIFT"}
+)
+
+// healthOf is whether a pool is healthy, and whether it only wants looking at, read from ZFS's code for it as well as the NAS's word. A TrueNAS
+// 27 calls a pool healthy through a failing disk and through lost data, and warns of those where an older one warned of an upgrade; read this
+// way both words mean the same on either.
+func healthOf(p truenas.PoolQueryResultItem) (healthy, warning bool) {
+	if p.StatusCode == "" {
+		return p.Healthy, p.Warning
+	}
+
+	return p.Healthy && !slices.Contains(troubled, p.StatusCode), slices.Contains(noted, p.StatusCode)
+}
+
 // poolRowOf is a pool as a list says of it.
 func poolRowOf(p truenas.PoolQueryResultItem) poolRow {
-	row := poolRow{ID: p.Id, Name: p.Name, Status: p.Status, Healthy: p.Healthy, Warning: p.Warning, StatusDetail: p.StatusDetail}
+	row := poolRow{ID: p.Id, Name: p.Name, Status: p.Status, StatusDetail: p.StatusDetail}
+	row.Healthy, row.Warning = healthOf(p)
 	row.SizeBytes, row.AllocatedBytes, row.FreeBytes = int64(p.Size), int64(p.Allocated), int64(p.Free)
 	if p.Size > 0 {
 		row.UsedPercent = float64(p.Allocated) * 100 / float64(p.Size)
@@ -141,7 +161,7 @@ func scanOf(s *truenas.PoolScan) *scanRow {
 		return nil
 	}
 
-	return &scanRow{Function: s.Function, State: s.State, Paused: s.Pause != nil, Started: when(s.StartTime.Time), Ended: when(s.EndTime.Time), Percent: s.Percentage, Errors: s.Errors, SecondsLeft: s.TotalSecsLeft}
+	return &scanRow{Function: string(s.Function), State: string(s.State), Paused: !s.Pause.IsZero(), Started: when(s.StartTime.Time), Ended: when(s.EndTime.Time), Percent: s.Percentage, Errors: s.Errors, SecondsLeft: s.TotalSecsLeft}
 }
 
 func registerPoolTools(r *registry) {

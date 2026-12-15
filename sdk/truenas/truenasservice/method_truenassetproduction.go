@@ -18,10 +18,16 @@ import (
 // The server runs it as a job and answers when the job is done, on a connection that asked for that; one that did not is
 // answered the job's number instead.
 func (c Client) SetProduction(ctx context.Context, production, attachDebug bool) (result truenas.TruenasSetProductionResponse, err error) {
+	result.SupportNewTicket = &truenas.SupportNewTicket{}
 	params := client.CallParams(1, production, attachDebug)
-	err = c.Caller.Call(ctx, "truenas.set_production", params, &result.Answer)
+	var answer truenas.SupportNewTicket
+	if err := c.Caller.Call(ctx, "truenas.set_production", params, &answer); err != nil {
+		return result, err
+	}
+	result.Answer = &answer
+	result.SupportNewTicket = result.Answer
 
-	return result, err
+	return result, nil
 }
 
 // SetProductionCall is the call SetProduction makes, the method's name and its arguments as sent, for a connection that starts the job and

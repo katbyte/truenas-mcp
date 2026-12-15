@@ -6,13 +6,13 @@ package truenas
 //
 // The created certificate configuration.
 type CertificateQueryResultItem struct {
-	// PEM-encoded Certificate Signing Request (CSR) data. `null` for imported certificates or completed     ACME certificates.
+	// PEM-encoded Certificate Signing Request (CSR) data. `null` for imported certificates or completed ACME certificates.
 	CSR string `json:"CSR,omitempty"`
 
 	// Distinguished Name (DN) of the certificate subject in RFC 2253 format. `null` if certificate parsing failed.
 	DN string `json:"DN,omitempty"`
 
-	// ACME registration and account information used for certificate lifecycle management. `null` for     non-ACME certificates.
+	// ACME registration and account information used for certificate lifecycle management. `null` for non-ACME certificates.
 	Acme map[string]any `json:"acme,omitzero"`
 
 	// ACME directory server URI used for automated certificate management. `null` for non-ACME certificates.
@@ -33,7 +33,7 @@ type CertificateQueryResultItem struct {
 	// Whether this is an existing certificate (imported or generated).
 	CertTypeExisting bool `json:"cert_type_existing"`
 
-	// PEM-encoded X.509 certificate data. `null` for certificate signing requests (CSR) that have not yet     been signed.
+	// PEM-encoded X.509 certificate data. `null` for certificate signing requests (CSR) that have not yet been signed.
 	Certificate string `json:"certificate,omitempty"`
 
 	// Filesystem path to the certificate file (.crt). `null` if no certificate is available.
@@ -60,7 +60,7 @@ type CertificateQueryResultItem struct {
 	// Cryptographic hash algorithm used for certificate signing (e.g., 'SHA256'). `null` if unavailable.
 	DigestAlgorithm string `json:"digest_algorithm,omitempty"`
 
-	// Mapping of domain names to ACME DNS authenticator IDs for domain validation. `null` for non-ACME     certificates.
+	// Mapping of domain names to ACME DNS authenticator IDs for domain validation. `null` for non-ACME certificates.
 	DomainsAuthenticators map[string]any `json:"domains_authenticators,omitzero"`
 
 	// Email address from the certificate subject. `null` if not specified.
@@ -90,7 +90,7 @@ type CertificateQueryResultItem struct {
 	// Certificate validity period in seconds. `null` if certificate parsing failed.
 	Lifetime int `json:"lifetime,omitempty"`
 
-	// Human-readable name for this certificate. Must be unique and contain only alphanumeric characters,     dashes, and underscores.
+	// Human-readable name for this certificate. Must be unique and contain only alphanumeric characters, dashes, and underscores.
 	Name string `json:"name,omitempty"`
 
 	// Organization name from the certificate subject. `null` if not specified.
@@ -102,13 +102,13 @@ type CertificateQueryResultItem struct {
 	// Whether the certificate data was successfully parsed and validated.
 	Parsed bool `json:"parsed"`
 
-	// PEM-encoded private key corresponding to the certificate. `null` if no private key is available or for     imported certificates without keys.
+	// PEM-encoded private key corresponding to the certificate. `null` if no private key is available or for imported certificates without keys.
 	Privatekey string `json:"privatekey,omitempty"`
 
 	// Filesystem path to the private key file (.key). `null` if no private key is available.
 	PrivatekeyPath string `json:"privatekey_path,omitempty"`
 
-	// Number of days before expiration to attempt automatic renewal. Only applicable for ACME certificates.     `null` for non-renewable certificates.
+	// Number of days before expiration to attempt automatic renewal. Only applicable for ACME certificates. `null` for non-renewable certificates.
 	RenewDays int `json:"renew_days,omitempty"`
 
 	// Filesystem path where certificate-related files are stored.

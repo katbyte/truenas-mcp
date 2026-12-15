@@ -4,7 +4,7 @@ package truenas
 
 // IscsiGlobalSessionsResponse is the result of IscsiGlobalSessions.
 type IscsiGlobalSessionsResponse struct {
-	Answer []IscsiSession
+	Answer []ISCSIGlobalSessionsItemQueryResultItem
 }
 
 // Answered reports whether the server answered and the answer was decoded:

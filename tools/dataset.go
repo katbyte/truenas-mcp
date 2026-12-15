@@ -39,19 +39,13 @@ func datasetRowOf(d truenas.PoolDatasetQueryResultItem) datasetRow {
 	return row
 }
 
-// commentsOf is what someone wrote about a dataset. The description has a NAS answer it beside the other properties, and a 25.10 answers it among
-// the user properties instead, so it is read from wherever it is.
+// commentsOf is what someone wrote about a dataset, which a NAS keeps among the dataset's user properties.
 func commentsOf(d *truenas.PoolDatasetQueryResultItem) string {
-	if c := property(d.Comments); c != "" {
-		return c
-	}
-	if c, ok := d.UserProperties["comments"].(map[string]any); ok {
-		if value, ok := c["value"].(string); ok {
-			return value
-		}
+	if d.UserProperties == nil || d.UserProperties.Comments == nil {
+		return ""
 	}
 
-	return ""
+	return d.UserProperties.Comments.Value
 }
 
 // flat asks for a list of datasets as rows alone: each with no copy of everything under it, which the NAS otherwise nests in every row. Asked this way

@@ -21,7 +21,7 @@ func TestOperationDirectoryservicesUpdate(t *testing.T) {
 	if r.method != "directoryservices.update" {
 		t.Errorf("method = %q, want %q", r.method, "directoryservices.update")
 	}
-	if want := []any{truenas.DirectoryservicesUpdate{}}; !reflect.DeepEqual(r.params, want) {
+	if want := []any(nil); !reflect.DeepEqual(r.params, want) {
 		t.Errorf("params = %#v, want %#v", r.params, want)
 	}
 	if result.Answer == nil || !result.Answered() {
@@ -47,8 +47,17 @@ func TestOperationDirectoryservicesUpdate(t *testing.T) {
 		t.Errorf("a refused call = %v, answered %t", err, result.Answered())
 	}
 
+	// an argument the server does not insist on is left off the end when it is not set
+	c, r = newCallRecorder(t, "{}", nil)
+	if _, err = c.Update(t.Context(), truenas.DirectoryservicesUpdate{}); err != nil {
+		t.Fatal(err)
+	}
+	if want := []any(nil); !reflect.DeepEqual(r.params, want) {
+		t.Errorf("params = %#v, want %#v", r.params, want)
+	}
+
 	// the call itself, for a connection that starts the job and follows it
-	if method, params := UpdateCall(truenas.DirectoryservicesUpdate{}); method != "directoryservices.update" || !reflect.DeepEqual(params, []any{truenas.DirectoryservicesUpdate{}}) {
+	if method, params := UpdateCall(truenas.DirectoryservicesUpdate{}); method != "directoryservices.update" || !reflect.DeepEqual(params, []any(nil)) {
 		t.Errorf("Call = %q, %#v", method, params)
 	}
 }

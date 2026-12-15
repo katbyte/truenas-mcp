@@ -6,25 +6,25 @@ import "errors"
 
 // ReportingExportersUpdateResponse is the result of ReportingExportersUpdate.
 //
-// Answer is the ReportingExporterQueryResultItem answered, nil when the server answered none (a 204), which
+// Answer is the ReportingExportsQueryResultItem answered, nil when the server answered none (a 204), which
 // Answered tells. The same record is embedded, so res.Answer.Name may be read as
 // res.Name; when nothing was answered the embedded record is a zero one, so that
 // read is empty rather than a panic. Only the method sets the two; a response built
 // by hand sets both or neither.
 type ReportingExportersUpdateResponse struct {
-	Answer *ReportingExporterQueryResultItem
-	*ReportingExporterQueryResultItem
+	Answer *ReportingExportsQueryResultItem
+	*ReportingExportsQueryResultItem
 }
 
 // Answered reports whether the server answered and the answer was decoded:
 // false for a call that failed.
 func (r ReportingExportersUpdateResponse) Answered() bool { return r.Answer != nil }
 
-// Record is the ReportingExporterQueryResultItem answered, as a value to change and write back, or an
+// Record is the ReportingExportsQueryResultItem answered, as a value to change and write back, or an
 // error when the server answered none.
-func (r ReportingExportersUpdateResponse) Record() (ReportingExporterQueryResultItem, error) {
+func (r ReportingExportersUpdateResponse) Record() (ReportingExportsQueryResultItem, error) {
 	if r.Answer == nil {
-		return ReportingExporterQueryResultItem{}, errors.New("no ReportingExporterQueryResultItem answered by ReportingExportersUpdate")
+		return ReportingExportsQueryResultItem{}, errors.New("no ReportingExportsQueryResultItem answered by ReportingExportersUpdate")
 	}
 
 	return *r.Answer, nil

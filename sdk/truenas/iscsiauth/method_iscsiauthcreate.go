@@ -13,14 +13,14 @@ import (
 //
 // data: iSCSI authentication credential configuration data for creation.
 func (c Client) Create(ctx context.Context, data truenas.IscsiAuthCreateData) (result truenas.IscsiAuthCreateResponse, err error) {
-	result.IscsiAuthQueryResultItem = &truenas.IscsiAuthQueryResultItem{}
+	result.IscsiAuthCreateAnswer = &truenas.IscsiAuthCreateAnswer{}
 	params := client.CallParams(1, data)
-	var answer truenas.IscsiAuthQueryResultItem
+	var answer truenas.IscsiAuthCreateAnswer
 	if err := c.Caller.Call(ctx, "iscsi.auth.create", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.IscsiAuthQueryResultItem = result.Answer
+	result.IscsiAuthCreateAnswer = result.Answer
 
 	return result, nil
 }

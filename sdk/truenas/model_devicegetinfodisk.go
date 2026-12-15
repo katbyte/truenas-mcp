@@ -4,8 +4,7 @@ package truenas
 
 // DeviceGetInfoDisk is the "DeviceGetInfoDisk" schema.
 type DeviceGetInfoDisk struct {
-	// If set, query partition information for the disks.
-	// **NOTE: This can be expensive on systems with a large number of disks present.**
+	// If set, query partition information for the disks. **NOTE: This can be expensive on systems with a large number of disks present.**
 	GetPartitions *bool `json:"get_partitions,omitempty"`
 
 	// If set, query _ONLY_ serial information for the disks (overrides `get_partitions`).

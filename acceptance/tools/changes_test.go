@@ -196,7 +196,7 @@ func TestASnapshotTaskIsMadeRunChangedAndRemovedThroughTheTools(t *testing.T) {
 	}
 
 	suite.Call(t, "snapshottask_run", map[string]any{"id": id})
-	if !eventually(time.Minute, func() bool {
+	if !eventually(2*time.Minute, func() bool {
 		rows := listed(t, "snapshot_list", "snapshots", map[string]any{"dataset": dataset})
 		return len(rows) == 1 && strings.HasPrefix(acctest.Str(rows[0]["snapshot"]), "tools-")
 	}) {

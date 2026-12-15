@@ -14,7 +14,7 @@ import (
 // iscsiUpdate: ISCSIGlobalUpdateArgs parameters.
 func (c Client) Update(ctx context.Context, iscsiUpdate truenas.IscsiUpdate) (result truenas.IscsiGlobalUpdateResponse, err error) {
 	result.IscsiGlobalUpdateAnswer = &truenas.IscsiGlobalUpdateAnswer{}
-	params := client.CallParams(1, iscsiUpdate)
+	params := client.CallParams(0, iscsiUpdate)
 	var answer truenas.IscsiGlobalUpdateAnswer
 	if err := c.Caller.Call(ctx, "iscsi.global.update", params, &answer); err != nil {
 		return result, err

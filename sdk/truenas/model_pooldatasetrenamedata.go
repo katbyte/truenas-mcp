@@ -6,7 +6,7 @@ package truenas
 //
 // The rename operation options including the new name and safety flags.
 type PoolDatasetRenameData struct {
-	// This operation does not check whether the dataset is currently in use. Renaming an active dataset may disrupt     SMB shares, iSCSI targets, snapshots, replication, and other services.
+	// This operation does not check whether the dataset is currently in use. Renaming an active dataset may disrupt SMB shares, iSCSI targets, snapshots, replication, and other services.
 	//
 	// Set Force only if you understand and accept the risks.
 	Force *bool `json:"force,omitempty"`
@@ -14,6 +14,6 @@ type PoolDatasetRenameData struct {
 	// The new name for the dataset.
 	NewName string `json:"new_name,omitempty"`
 
-	// Whether to recursively rename child datasets.
+	// Whether to recursively rename snapshots.
 	Recursive *bool `json:"recursive,omitempty"`
 }

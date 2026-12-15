@@ -27,7 +27,7 @@ type KeyUsage struct {
 	// Whether the public key may only be used for encryption when `key_agreement` is also set.
 	EncipherOnly *bool `json:"encipher_only,omitempty"`
 
-	// Whether the Key Usage extension is marked as critical. If `true`, applications that do not understand     this extension must reject the certificate.
+	// Whether the Key Usage extension is marked as critical. If `true`, applications that do not understand this extension must reject the certificate.
 	ExtensionCritical *bool `json:"extension_critical,omitempty"`
 
 	// Whether the certificate's public key may be used for key agreement protocols (e.g., Diffie-Hellman).

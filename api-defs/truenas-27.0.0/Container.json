@@ -1,0 +1,1934 @@
+{
+  "Name": "Container",
+  "Tag": "container",
+  "Operations": [
+    {
+      "Name": "ContainerCreate",
+      "OperationId": "container.create",
+      "Method": "CALL",
+      "Path": "container.create",
+      "Description": "Create a Container.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "ContainerCreateAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.create",
+        "Job": true,
+        "Roles": [
+          "CONTAINER_DEVICE_WRITE",
+          "CONTAINER_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "container_create",
+          "Argument": "containerCreate",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerCreate"
+          },
+          "Required": true,
+          "Description": "ContainerCreateArgs parameters."
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDelete",
+      "OperationId": "container.delete",
+      "Method": "CALL",
+      "Path": "container.delete",
+      "Description": "Delete a Container.\n\nA container whose dataset has child datasets or snapshots is refused unless ``recursive`` is\nset, which destroys them along with any clones of those snapshots - data that cannot be\nrecovered afterwards.",
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.delete",
+        "Job": true,
+        "Roles": [
+          "CONTAINER_DEVICE_WRITE",
+          "CONTAINER_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "id",
+          "Argument": "id",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Required": true,
+          "Description": "Container ID."
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "DeleteOptions2"
+          },
+          "Description": "Container deletion options."
+        }
+      ]
+    },
+    {
+      "Name": "ContainerGetInstance",
+      "OperationId": "container.get_instance",
+      "Method": "CALL",
+      "Path": "container.get_instance",
+      "Description": "Returns instance matching `id`. If `id` is not found, Validation error is raised.\n\nPlease see `query` method documentation for `options`.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "ContainerGetInstanceAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.get_instance",
+        "Read": true,
+        "Roles": [
+          "CONTAINER_DEVICE_READ",
+          "CONTAINER_DEVICE_WRITE",
+          "CONTAINER_READ",
+          "CONTAINER_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "id",
+          "Argument": "id",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Required": true
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerGetInstanceOptions"
+          },
+          "Description": "Query options customize the results returned by a query method. More complete documentation with examples     are covered in the \"Query methods\" section of the TrueNAS API documentation."
+        }
+      ]
+    },
+    {
+      "Name": "ContainerMigrate",
+      "OperationId": "container.migrate",
+      "Method": "CALL",
+      "Path": "container.migrate",
+      "Description": "Migrate incus containers to new API.",
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.migrate",
+        "Job": true,
+        "Roles": [
+          "CONTAINER_DEVICE_WRITE",
+          "CONTAINER_WRITE"
+        ]
+      }
+    },
+    {
+      "Name": "ContainerPoolChoices",
+      "OperationId": "container.pool_choices",
+      "Method": "CALL",
+      "Path": "container.pool_choices",
+      "Description": "Pool choices for container creation.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Dictionary",
+          "NestedItem": {
+            "Type": "String"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.pool_choices",
+        "Read": true,
+        "Roles": [
+          "CONTAINER_DEVICE_READ",
+          "CONTAINER_DEVICE_WRITE",
+          "CONTAINER_READ",
+          "CONTAINER_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      }
+    },
+    {
+      "Name": "ContainerQuery",
+      "OperationId": "container.query",
+      "Method": "CALL",
+      "Path": "container.query",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerQueryResultItem"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.query",
+        "Filterable": true,
+        "Read": true,
+        "Roles": [
+          "CONTAINER_DEVICE_READ",
+          "CONTAINER_DEVICE_WRITE",
+          "CONTAINER_READ",
+          "CONTAINER_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "filters",
+          "Argument": "filters",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Description": "List of filters for query results. See API documentation for \"Query Methods\" for more guidance."
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerQueryOptions"
+          },
+          "Description": "Query options including pagination, ordering, and additional parameters."
+        }
+      ]
+    },
+    {
+      "Name": "ContainerQueryCount",
+      "OperationId": "container.query#count",
+      "Method": "CALL",
+      "Path": "container.query#count",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Integer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.query",
+        "Filterable": true,
+        "Form": "count",
+        "Read": true,
+        "Roles": [
+          "CONTAINER_DEVICE_READ",
+          "CONTAINER_DEVICE_WRITE",
+          "CONTAINER_READ",
+          "CONTAINER_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "filters",
+          "Argument": "filters",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Description": "List of filters for query results. See API documentation for \"Query Methods\" for more guidance."
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerQueryOptions"
+          },
+          "Required": true,
+          "Description": "Query options including pagination, ordering, and additional parameters."
+        }
+      ]
+    },
+    {
+      "Name": "ContainerQueryOne",
+      "OperationId": "container.query#get",
+      "Method": "CALL",
+      "Path": "container.query#get",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "ContainerQueryResultItem"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.query",
+        "Filterable": true,
+        "Form": "get",
+        "Read": true,
+        "Roles": [
+          "CONTAINER_DEVICE_READ",
+          "CONTAINER_DEVICE_WRITE",
+          "CONTAINER_READ",
+          "CONTAINER_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "filters",
+          "Argument": "filters",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Description": "List of filters for query results. See API documentation for \"Query Methods\" for more guidance."
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerQueryOptions"
+          },
+          "Required": true,
+          "Description": "Query options including pagination, ordering, and additional parameters."
+        }
+      ]
+    },
+    {
+      "Name": "ContainerStart",
+      "OperationId": "container.start",
+      "Method": "CALL",
+      "Path": "container.start",
+      "Description": "Start container.",
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.start",
+        "Roles": [
+          "CONTAINER_DEVICE_WRITE",
+          "CONTAINER_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "id",
+          "Argument": "id",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Required": true,
+          "Description": "Container ID."
+        }
+      ]
+    },
+    {
+      "Name": "ContainerStop",
+      "OperationId": "container.stop",
+      "Method": "CALL",
+      "Path": "container.stop",
+      "Description": "Stop `id` container.",
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.stop",
+        "Job": true,
+        "Roles": [
+          "CONTAINER_DEVICE_WRITE",
+          "CONTAINER_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "id",
+          "Argument": "id",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Required": true,
+          "Description": "Container ID."
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "StopOptions"
+          },
+          "Description": "Container stop options."
+        }
+      ]
+    },
+    {
+      "Name": "ContainerUpdate",
+      "OperationId": "container.update",
+      "Method": "CALL",
+      "Path": "container.update",
+      "Description": "Update a Container.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "ContainerUpdateAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.update",
+        "Roles": [
+          "CONTAINER_DEVICE_WRITE",
+          "CONTAINER_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "id",
+          "Argument": "id",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Required": true,
+          "Description": "Container ID."
+        },
+        {
+          "Name": "container_update",
+          "Argument": "containerUpdate",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerUpdate"
+          },
+          "Required": true,
+          "Description": "New container parameters."
+        }
+      ]
+    }
+  ],
+  "Models": [
+    {
+      "Name": "ContainerCreate",
+      "SchemaName": "ContainerCreate",
+      "Description": "ContainerCreateArgs parameters.",
+      "Fields": [
+        {
+          "Name": "Autostart",
+          "JsonName": "autostart",
+          "Description": "Automatically start the container on boot.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "CapabilitiesPolicy",
+          "JsonName": "capabilities_policy",
+          "Description": "Default rules for capabilities: either keep the default behavior that is dropping the following capabilities: sys_module, sys_time, mknod, audit_control, mac_admin. Or keep all capabilities, or drop all capabilities.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerCapabilitiesPolicy"
+          }
+        },
+        {
+          "Name": "CapabilitiesState",
+          "JsonName": "capabilities_state",
+          "Description": "Enable or disable specific capabilities.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Boolean"
+            }
+          }
+        },
+        {
+          "Name": "Cpuset",
+          "JsonName": "cpuset",
+          "Description": "List of physical CPU numbers that domain process and virtual CPUs can be pinned to by default.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Description",
+          "JsonName": "description",
+          "Description": "Container description.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Idmap",
+          "JsonName": "idmap",
+          "Description": "Idmap configuration for the container There are three two possible values: DEFAULT: This applies the standard TrueNAS idmap namespace configuration. It changes user ID (UID) 0 (root) in the container to UID 2147000001 (truenas_container_unpriv_root). It offsets the other container UIDs by the same amount. For example, UID 1000 in the container becomes UID 2147001001 in the host. ISOLATED: Same as `DEFAULT`, but UID will be calculated as `2147000001 + 65536 * slice`. This will ensure unique ID for each container (provided that the `slice` is also unique). None: The container does not apply any idmap namespace. Container UIDs map directly to host UIDs. For example, UID 0 in the container is UID 0 in the host. WARNING: For security, use the DEFAULT value. Security best practice is to run containers with idmap namespaces.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerCreateIdmap"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Image",
+          "JsonName": "image",
+          "Description": "Image to use for container creation.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerCreateImage"
+          }
+        },
+        {
+          "Name": "Init",
+          "JsonName": "init",
+          "Description": "\"init\" process commandline.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Initdir",
+          "JsonName": "initdir",
+          "Description": "\"init\" process working dir.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Initenv",
+          "JsonName": "initenv",
+          "Description": "\"init\" process environment variables.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Initgroup",
+          "JsonName": "initgroup",
+          "Description": "\"init\" process group.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Inituser",
+          "JsonName": "inituser",
+          "Description": "\"init\" process username.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Memory",
+          "JsonName": "memory",
+          "Description": "Hard memory limit for the container in mebibytes (MiB), also reported as its total memory. `null` means no limit: the container sees the host's physical memory. Changes take effect the next time the container starts.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Container name.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Pool",
+          "JsonName": "pool",
+          "Description": "Pool to use for this container. Leave it null to use container preferred pool instead.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ShutdownTimeout",
+          "JsonName": "shutdown_timeout",
+          "Description": "How many seconds to wait for container to shut down before killing it.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Time",
+          "JsonName": "time",
+          "Description": "Whether container time should be local time or UTC time.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerTime"
+          }
+        },
+        {
+          "Name": "Uuid",
+          "JsonName": "uuid",
+          "Description": "Container UUID (for libvirt). Auto-generated if not provided. Normalized to lowercase hyphenated form.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "ContainerCreateAnswer",
+      "SchemaName": "ContainerCreateAnswer",
+      "Description": "Newly created container.",
+      "Fields": [
+        {
+          "Name": "Autostart",
+          "JsonName": "autostart",
+          "Description": "Automatically start the container on boot.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "CapabilitiesPolicy",
+          "JsonName": "capabilities_policy",
+          "Description": "Default rules for capabilities: either keep the default behavior that is dropping the following capabilities: sys_module, sys_time, mknod, audit_control, mac_admin. Or keep all capabilities, or drop all capabilities.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerCapabilitiesPolicy"
+          }
+        },
+        {
+          "Name": "CapabilitiesState",
+          "JsonName": "capabilities_state",
+          "Description": "Enable or disable specific capabilities.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Boolean"
+            }
+          }
+        },
+        {
+          "Name": "Cpuset",
+          "JsonName": "cpuset",
+          "Description": "List of physical CPU numbers that domain process and virtual CPUs can be pinned to by default.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "Which dataset to use as the container root filesystem.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "DefaultNetwork",
+          "JsonName": "default_network",
+          "Description": "Deprecated and always `null`. A container no longer gets a NIC implicitly, so its network is only what its NIC devices in the `devices` list configure.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Description",
+          "JsonName": "description",
+          "Description": "Container description.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Devices",
+          "JsonName": "devices",
+          "Description": "Container's devices.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "ContainerDeviceEntry"
+            }
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Container ID.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Idmap",
+          "JsonName": "idmap",
+          "Description": "Idmap configuration for the container There are three two possible values: DEFAULT: This applies the standard TrueNAS idmap namespace configuration. It changes user ID (UID) 0 (root) in the container to UID 2147000001 (truenas_container_unpriv_root). It offsets the other container UIDs by the same amount. For example, UID 1000 in the container becomes UID 2147001001 in the host. ISOLATED: Same as `DEFAULT`, but UID will be calculated as `2147000001 + 65536 * slice`. This will ensure unique ID for each container (provided that the `slice` is also unique). None: The container does not apply any idmap namespace. Container UIDs map directly to host UIDs. For example, UID 0 in the container is UID 0 in the host. WARNING: For security, use the DEFAULT value. Security best practice is to run containers with idmap namespaces.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerCreateAnswerIdmap"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Init",
+          "JsonName": "init",
+          "Description": "\"init\" process commandline.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Initdir",
+          "JsonName": "initdir",
+          "Description": "\"init\" process working dir.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Initenv",
+          "JsonName": "initenv",
+          "Description": "\"init\" process environment variables.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Initgroup",
+          "JsonName": "initgroup",
+          "Description": "\"init\" process group.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Inituser",
+          "JsonName": "inituser",
+          "Description": "\"init\" process username.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Memory",
+          "JsonName": "memory",
+          "Description": "Hard memory limit for the container in mebibytes (MiB), also reported as its total memory. `null` means no limit: the container sees the host's physical memory. Changes take effect the next time the container starts.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Container name.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ShutdownTimeout",
+          "JsonName": "shutdown_timeout",
+          "Description": "How many seconds to wait for container to shut down before killing it.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Status",
+          "JsonName": "status",
+          "Description": "Container state.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "Status"
+          }
+        },
+        {
+          "Name": "Time",
+          "JsonName": "time",
+          "Description": "Whether container time should be local time or UTC time.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerTime"
+          }
+        },
+        {
+          "Name": "Uuid",
+          "JsonName": "uuid",
+          "Description": "Container UUID (for libvirt).",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ContainerCreateAnswerIdmap",
+      "Description": "Idmap configuration for the container There are three two possible values: DEFAULT: This applies the standard TrueNAS idmap namespace configuration. It changes user ID (UID) 0 (root) in the container to UID 2147000001 (truenas_container_unpriv_root). It offsets the other container UIDs by the same amount. For example, UID 1000 in the container becomes UID 2147001001 in the host. ISOLATED: Same as `DEFAULT`, but UID will be calculated as `2147000001 + 65536 * slice`. This will ensure unique ID for each container (provided that the `slice` is also unique). None: The container does not apply any idmap namespace. Container UIDs map directly to host UIDs. For example, UID 0 in the container is UID 0 in the host. WARNING: For security, use the DEFAULT value. Security best practice is to run containers with idmap namespaces.",
+      "Union": [
+        "DefaultIdmapConfiguration",
+        "IsolatedIdmapConfiguration"
+      ],
+      "Discriminator": "type",
+      "Members": [
+        {
+          "Model": "DefaultIdmapConfiguration",
+          "Kinds": [
+            "DEFAULT"
+          ]
+        },
+        {
+          "Model": "IsolatedIdmapConfiguration",
+          "Kinds": [
+            "ISOLATED"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "ContainerCreateIdmap",
+      "Description": "Idmap configuration for the container There are three two possible values: DEFAULT: This applies the standard TrueNAS idmap namespace configuration. It changes user ID (UID) 0 (root) in the container to UID 2147000001 (truenas_container_unpriv_root). It offsets the other container UIDs by the same amount. For example, UID 1000 in the container becomes UID 2147001001 in the host. ISOLATED: Same as `DEFAULT`, but UID will be calculated as `2147000001 + 65536 * slice`. This will ensure unique ID for each container (provided that the `slice` is also unique). None: The container does not apply any idmap namespace. Container UIDs map directly to host UIDs. For example, UID 0 in the container is UID 0 in the host. WARNING: For security, use the DEFAULT value. Security best practice is to run containers with idmap namespaces.",
+      "Union": [
+        "DefaultIdmapConfiguration",
+        "IsolatedIdmapConfiguration"
+      ],
+      "Discriminator": "type",
+      "Members": [
+        {
+          "Model": "DefaultIdmapConfiguration",
+          "Kinds": [
+            "DEFAULT"
+          ]
+        },
+        {
+          "Model": "IsolatedIdmapConfiguration",
+          "Kinds": [
+            "ISOLATED"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "ContainerCreateImage",
+      "SchemaName": "ContainerCreateImage",
+      "Description": "Image to use for container creation.",
+      "Fields": [
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Image name. Use `container.image.query_registry` to list all available images.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Version",
+          "JsonName": "version",
+          "Description": "Image version. Use `container.image.query_registry` to list all available images.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceEntry",
+      "SchemaName": "ContainerDeviceEntry",
+      "Fields": [
+        {
+          "Name": "Attributes",
+          "JsonName": "attributes",
+          "Description": "Device-specific configuration attributes.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerDeviceEntryAttributes"
+          }
+        },
+        {
+          "Name": "Container",
+          "JsonName": "container",
+          "Description": "ID of the container this device belongs to.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Unique identifier for the containers device.",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceEntryAttributes",
+      "Description": "Device-specific configuration attributes.",
+      "Union": [
+        "ContainerFilesystemDevice",
+        "ContainerGPUDevice",
+        "ContainerNICDevice",
+        "ContainerUSBDevice"
+      ],
+      "Discriminator": "dtype",
+      "Members": [
+        {
+          "Model": "ContainerFilesystemDevice",
+          "Kinds": [
+            "FILESYSTEM"
+          ]
+        },
+        {
+          "Model": "ContainerGPUDevice",
+          "Kinds": [
+            "GPU"
+          ]
+        },
+        {
+          "Model": "ContainerNICDevice",
+          "Kinds": [
+            "NIC"
+          ]
+        },
+        {
+          "Model": "ContainerUSBDevice",
+          "Kinds": [
+            "USB"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "ContainerGetInstanceAnswer",
+      "SchemaName": "ContainerGetInstanceAnswer",
+      "Fields": [
+        {
+          "Name": "Autostart",
+          "JsonName": "autostart",
+          "Description": "Automatically start the container on boot.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "CapabilitiesPolicy",
+          "JsonName": "capabilities_policy",
+          "Description": "Default rules for capabilities: either keep the default behavior that is dropping the following capabilities: sys_module, sys_time, mknod, audit_control, mac_admin. Or keep all capabilities, or drop all capabilities.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerCapabilitiesPolicy"
+          }
+        },
+        {
+          "Name": "CapabilitiesState",
+          "JsonName": "capabilities_state",
+          "Description": "Enable or disable specific capabilities.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Boolean"
+            }
+          }
+        },
+        {
+          "Name": "Cpuset",
+          "JsonName": "cpuset",
+          "Description": "List of physical CPU numbers that domain process and virtual CPUs can be pinned to by default.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "Which dataset to use as the container root filesystem.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "DefaultNetwork",
+          "JsonName": "default_network",
+          "Description": "Deprecated and always `null`. A container no longer gets a NIC implicitly, so its network is only what its NIC devices in the `devices` list configure.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Description",
+          "JsonName": "description",
+          "Description": "Container description.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Devices",
+          "JsonName": "devices",
+          "Description": "Container's devices.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "ContainerDeviceEntry"
+            }
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Container ID.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Idmap",
+          "JsonName": "idmap",
+          "Description": "Idmap configuration for the container There are three two possible values: DEFAULT: This applies the standard TrueNAS idmap namespace configuration. It changes user ID (UID) 0 (root) in the container to UID 2147000001 (truenas_container_unpriv_root). It offsets the other container UIDs by the same amount. For example, UID 1000 in the container becomes UID 2147001001 in the host. ISOLATED: Same as `DEFAULT`, but UID will be calculated as `2147000001 + 65536 * slice`. This will ensure unique ID for each container (provided that the `slice` is also unique). None: The container does not apply any idmap namespace. Container UIDs map directly to host UIDs. For example, UID 0 in the container is UID 0 in the host. WARNING: For security, use the DEFAULT value. Security best practice is to run containers with idmap namespaces.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerGetInstanceAnswerIdmap"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Init",
+          "JsonName": "init",
+          "Description": "\"init\" process commandline.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Initdir",
+          "JsonName": "initdir",
+          "Description": "\"init\" process working dir.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Initenv",
+          "JsonName": "initenv",
+          "Description": "\"init\" process environment variables.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Initgroup",
+          "JsonName": "initgroup",
+          "Description": "\"init\" process group.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Inituser",
+          "JsonName": "inituser",
+          "Description": "\"init\" process username.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Memory",
+          "JsonName": "memory",
+          "Description": "Hard memory limit for the container in mebibytes (MiB), also reported as its total memory. `null` means no limit: the container sees the host's physical memory. Changes take effect the next time the container starts.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Container name.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ShutdownTimeout",
+          "JsonName": "shutdown_timeout",
+          "Description": "How many seconds to wait for container to shut down before killing it.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Status",
+          "JsonName": "status",
+          "Description": "Container state.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "Status"
+          }
+        },
+        {
+          "Name": "Time",
+          "JsonName": "time",
+          "Description": "Whether container time should be local time or UTC time.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerTime"
+          }
+        },
+        {
+          "Name": "Uuid",
+          "JsonName": "uuid",
+          "Description": "Container UUID (for libvirt).",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ContainerGetInstanceAnswerIdmap",
+      "Description": "Idmap configuration for the container There are three two possible values: DEFAULT: This applies the standard TrueNAS idmap namespace configuration. It changes user ID (UID) 0 (root) in the container to UID 2147000001 (truenas_container_unpriv_root). It offsets the other container UIDs by the same amount. For example, UID 1000 in the container becomes UID 2147001001 in the host. ISOLATED: Same as `DEFAULT`, but UID will be calculated as `2147000001 + 65536 * slice`. This will ensure unique ID for each container (provided that the `slice` is also unique). None: The container does not apply any idmap namespace. Container UIDs map directly to host UIDs. For example, UID 0 in the container is UID 0 in the host. WARNING: For security, use the DEFAULT value. Security best practice is to run containers with idmap namespaces.",
+      "Union": [
+        "DefaultIdmapConfiguration",
+        "IsolatedIdmapConfiguration"
+      ],
+      "Discriminator": "type",
+      "Members": [
+        {
+          "Model": "DefaultIdmapConfiguration",
+          "Kinds": [
+            "DEFAULT"
+          ]
+        },
+        {
+          "Model": "IsolatedIdmapConfiguration",
+          "Kinds": [
+            "ISOLATED"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "ContainerGetInstanceOptions",
+      "SchemaName": "ContainerGetInstanceOptions",
+      "Description": "Query options customize the results returned by a query method. More complete documentation with examples     are covered in the \"Query methods\" section of the TrueNAS API documentation.",
+      "Fields": [
+        {
+          "Name": "Extra",
+          "JsonName": "extra",
+          "Description": "Extra options are defined on a per-endpoint basis and are described in the documentation for the associated query method.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "ForceSqlFilters",
+          "JsonName": "force_sql_filters",
+          "Description": "Force use of SQL for result filtering to reduce response time. May not work for all methods.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Limit",
+          "JsonName": "limit",
+          "Description": "This specifies the maximum number of results matching the specified `query-filters` to return. When combined wtih the `offset` query-option it may be used to implement pagination of large results arrays.\n\nWARNING: Some query methods provide volatile results and the onus is on the developer to understand whether pagination is appropriate for a particular query API method.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Offset",
+          "JsonName": "offset",
+          "Description": "This specifies the beginning offset of the results array. When combined with the `limit` query-option it may be used to implement pagination of large results arrays. WARNING: some query methods provide volatile results and the onus is on the developer to understand whether pagination is appropriate for a particular query API method.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "OrderBy",
+          "JsonName": "order_by",
+          "Description": "An array of field names describing the manner in which query results should be ordered. The field names may also have one of more of the following special prefixes: `-` (reverse sort direction), `nulls_first:` (place any null values at the head of the results list), `nulls_last:` (place any null values at the tail of the results list).",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Select",
+          "JsonName": "select",
+          "Description": "An array of field names specifying the exact fields to include in the query return. The dot character `.` may be used to explicitly select only subkeys of the query result.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ContainerQueryOptions",
+      "SchemaName": "ContainerQueryOptions",
+      "Description": "Query options including pagination, ordering, and additional parameters.",
+      "Fields": [
+        {
+          "Name": "Extra",
+          "JsonName": "extra",
+          "Description": "Extra options are defined on a per-endpoint basis and are described in the documentation for the associated query method.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "ForceSqlFilters",
+          "JsonName": "force_sql_filters",
+          "Description": "Force use of SQL for result filtering to reduce response time. May not work for all methods.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Limit",
+          "JsonName": "limit",
+          "Description": "This specifies the maximum number of results matching the specified `query-filters` to return. When combined wtih the `offset` query-option it may be used to implement pagination of large results arrays.\n\nWARNING: Some query methods provide volatile results and the onus is on the developer to understand whether pagination is appropriate for a particular query API method.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Offset",
+          "JsonName": "offset",
+          "Description": "This specifies the beginning offset of the results array. When combined with the `limit` query-option it may be used to implement pagination of large results arrays. WARNING: some query methods provide volatile results and the onus is on the developer to understand whether pagination is appropriate for a particular query API method.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "OrderBy",
+          "JsonName": "order_by",
+          "Description": "An array of field names describing the manner in which query results should be ordered. The field names may also have one of more of the following special prefixes: `-` (reverse sort direction), `nulls_first:` (place any null values at the head of the results list), `nulls_last:` (place any null values at the tail of the results list).",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Select",
+          "JsonName": "select",
+          "Description": "An array of field names specifying the exact fields to include in the query return. The dot character `.` may be used to explicitly select only subkeys of the query result.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ContainerQueryResultItem",
+      "SchemaName": "ContainerQueryResultItem",
+      "Fields": [
+        {
+          "Name": "Autostart",
+          "JsonName": "autostart",
+          "Description": "Automatically start the container on boot.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "CapabilitiesPolicy",
+          "JsonName": "capabilities_policy",
+          "Description": "Default rules for capabilities: either keep the default behavior that is dropping the following capabilities: sys_module, sys_time, mknod, audit_control, mac_admin. Or keep all capabilities, or drop all capabilities.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerCapabilitiesPolicy"
+          }
+        },
+        {
+          "Name": "CapabilitiesState",
+          "JsonName": "capabilities_state",
+          "Description": "Enable or disable specific capabilities.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Boolean"
+            }
+          }
+        },
+        {
+          "Name": "Cpuset",
+          "JsonName": "cpuset",
+          "Description": "List of physical CPU numbers that domain process and virtual CPUs can be pinned to by default.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "Which dataset to use as the container root filesystem.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "DefaultNetwork",
+          "JsonName": "default_network",
+          "Description": "Deprecated and always `null`. A container no longer gets a NIC implicitly, so its network is only what its NIC devices in the `devices` list configure.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Description",
+          "JsonName": "description",
+          "Description": "Container description.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Devices",
+          "JsonName": "devices",
+          "Description": "Container's devices.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "ContainerDeviceEntry"
+            }
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Container ID.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Idmap",
+          "JsonName": "idmap",
+          "Description": "Idmap configuration for the container There are three two possible values: DEFAULT: This applies the standard TrueNAS idmap namespace configuration. It changes user ID (UID) 0 (root) in the container to UID 2147000001 (truenas_container_unpriv_root). It offsets the other container UIDs by the same amount. For example, UID 1000 in the container becomes UID 2147001001 in the host. ISOLATED: Same as `DEFAULT`, but UID will be calculated as `2147000001 + 65536 * slice`. This will ensure unique ID for each container (provided that the `slice` is also unique). None: The container does not apply any idmap namespace. Container UIDs map directly to host UIDs. For example, UID 0 in the container is UID 0 in the host. WARNING: For security, use the DEFAULT value. Security best practice is to run containers with idmap namespaces.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerQueryResultItemIdmap"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Init",
+          "JsonName": "init",
+          "Description": "\"init\" process commandline.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Initdir",
+          "JsonName": "initdir",
+          "Description": "\"init\" process working dir.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Initenv",
+          "JsonName": "initenv",
+          "Description": "\"init\" process environment variables.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Initgroup",
+          "JsonName": "initgroup",
+          "Description": "\"init\" process group.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Inituser",
+          "JsonName": "inituser",
+          "Description": "\"init\" process username.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Memory",
+          "JsonName": "memory",
+          "Description": "Hard memory limit for the container in mebibytes (MiB), also reported as its total memory. `null` means no limit: the container sees the host's physical memory. Changes take effect the next time the container starts.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Container name.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ShutdownTimeout",
+          "JsonName": "shutdown_timeout",
+          "Description": "How many seconds to wait for container to shut down before killing it.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Status",
+          "JsonName": "status",
+          "Description": "Container state.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "Status"
+          }
+        },
+        {
+          "Name": "Time",
+          "JsonName": "time",
+          "Description": "Whether container time should be local time or UTC time.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerTime"
+          }
+        },
+        {
+          "Name": "Uuid",
+          "JsonName": "uuid",
+          "Description": "Container UUID (for libvirt).",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ContainerQueryResultItemIdmap",
+      "Description": "Idmap configuration for the container There are three two possible values: DEFAULT: This applies the standard TrueNAS idmap namespace configuration. It changes user ID (UID) 0 (root) in the container to UID 2147000001 (truenas_container_unpriv_root). It offsets the other container UIDs by the same amount. For example, UID 1000 in the container becomes UID 2147001001 in the host. ISOLATED: Same as `DEFAULT`, but UID will be calculated as `2147000001 + 65536 * slice`. This will ensure unique ID for each container (provided that the `slice` is also unique). None: The container does not apply any idmap namespace. Container UIDs map directly to host UIDs. For example, UID 0 in the container is UID 0 in the host. WARNING: For security, use the DEFAULT value. Security best practice is to run containers with idmap namespaces.",
+      "Union": [
+        "DefaultIdmapConfiguration",
+        "IsolatedIdmapConfiguration"
+      ],
+      "Discriminator": "type",
+      "Members": [
+        {
+          "Model": "DefaultIdmapConfiguration",
+          "Kinds": [
+            "DEFAULT"
+          ]
+        },
+        {
+          "Model": "IsolatedIdmapConfiguration",
+          "Kinds": [
+            "ISOLATED"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "ContainerUpdate",
+      "SchemaName": "ContainerUpdate",
+      "Description": "New container parameters.",
+      "Fields": [
+        {
+          "Name": "Autostart",
+          "JsonName": "autostart",
+          "Description": "Automatically start the container on boot.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "CapabilitiesPolicy",
+          "JsonName": "capabilities_policy",
+          "Description": "Default rules for capabilities: either keep the default behavior that is dropping the following capabilities: sys_module, sys_time, mknod, audit_control, mac_admin. Or keep all capabilities, or drop all capabilities.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerCapabilitiesPolicy"
+          }
+        },
+        {
+          "Name": "CapabilitiesState",
+          "JsonName": "capabilities_state",
+          "Description": "Enable or disable specific capabilities.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Boolean"
+            }
+          }
+        },
+        {
+          "Name": "Cpuset",
+          "JsonName": "cpuset",
+          "Description": "List of physical CPU numbers that domain process and virtual CPUs can be pinned to by default.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Description",
+          "JsonName": "description",
+          "Description": "Container description.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Init",
+          "JsonName": "init",
+          "Description": "\"init\" process commandline.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Initdir",
+          "JsonName": "initdir",
+          "Description": "\"init\" process working dir.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Initenv",
+          "JsonName": "initenv",
+          "Description": "\"init\" process environment variables.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Initgroup",
+          "JsonName": "initgroup",
+          "Description": "\"init\" process group.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Inituser",
+          "JsonName": "inituser",
+          "Description": "\"init\" process username.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Memory",
+          "JsonName": "memory",
+          "Description": "Hard memory limit for the container in mebibytes (MiB), also reported as its total memory. `null` means no limit: the container sees the host's physical memory. Changes take effect the next time the container starts.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Container name.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ShutdownTimeout",
+          "JsonName": "shutdown_timeout",
+          "Description": "How many seconds to wait for container to shut down before killing it.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Time",
+          "JsonName": "time",
+          "Description": "Whether container time should be local time or UTC time.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerTime"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ContainerUpdateAnswer",
+      "SchemaName": "ContainerUpdateAnswer",
+      "Description": "Updated container.",
+      "Fields": [
+        {
+          "Name": "Autostart",
+          "JsonName": "autostart",
+          "Description": "Automatically start the container on boot.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "CapabilitiesPolicy",
+          "JsonName": "capabilities_policy",
+          "Description": "Default rules for capabilities: either keep the default behavior that is dropping the following capabilities: sys_module, sys_time, mknod, audit_control, mac_admin. Or keep all capabilities, or drop all capabilities.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerCapabilitiesPolicy"
+          }
+        },
+        {
+          "Name": "CapabilitiesState",
+          "JsonName": "capabilities_state",
+          "Description": "Enable or disable specific capabilities.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Boolean"
+            }
+          }
+        },
+        {
+          "Name": "Cpuset",
+          "JsonName": "cpuset",
+          "Description": "List of physical CPU numbers that domain process and virtual CPUs can be pinned to by default.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "Which dataset to use as the container root filesystem.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "DefaultNetwork",
+          "JsonName": "default_network",
+          "Description": "Deprecated and always `null`. A container no longer gets a NIC implicitly, so its network is only what its NIC devices in the `devices` list configure.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Description",
+          "JsonName": "description",
+          "Description": "Container description.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Devices",
+          "JsonName": "devices",
+          "Description": "Container's devices.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "ContainerDeviceEntry"
+            }
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Container ID.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Idmap",
+          "JsonName": "idmap",
+          "Description": "Idmap configuration for the container There are three two possible values: DEFAULT: This applies the standard TrueNAS idmap namespace configuration. It changes user ID (UID) 0 (root) in the container to UID 2147000001 (truenas_container_unpriv_root). It offsets the other container UIDs by the same amount. For example, UID 1000 in the container becomes UID 2147001001 in the host. ISOLATED: Same as `DEFAULT`, but UID will be calculated as `2147000001 + 65536 * slice`. This will ensure unique ID for each container (provided that the `slice` is also unique). None: The container does not apply any idmap namespace. Container UIDs map directly to host UIDs. For example, UID 0 in the container is UID 0 in the host. WARNING: For security, use the DEFAULT value. Security best practice is to run containers with idmap namespaces.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerUpdateAnswerIdmap"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Init",
+          "JsonName": "init",
+          "Description": "\"init\" process commandline.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Initdir",
+          "JsonName": "initdir",
+          "Description": "\"init\" process working dir.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Initenv",
+          "JsonName": "initenv",
+          "Description": "\"init\" process environment variables.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Initgroup",
+          "JsonName": "initgroup",
+          "Description": "\"init\" process group.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Inituser",
+          "JsonName": "inituser",
+          "Description": "\"init\" process username.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Memory",
+          "JsonName": "memory",
+          "Description": "Hard memory limit for the container in mebibytes (MiB), also reported as its total memory. `null` means no limit: the container sees the host's physical memory. Changes take effect the next time the container starts.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Container name.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ShutdownTimeout",
+          "JsonName": "shutdown_timeout",
+          "Description": "How many seconds to wait for container to shut down before killing it.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Status",
+          "JsonName": "status",
+          "Description": "Container state.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "Status"
+          }
+        },
+        {
+          "Name": "Time",
+          "JsonName": "time",
+          "Description": "Whether container time should be local time or UTC time.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerTime"
+          }
+        },
+        {
+          "Name": "Uuid",
+          "JsonName": "uuid",
+          "Description": "Container UUID (for libvirt).",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ContainerUpdateAnswerIdmap",
+      "Description": "Idmap configuration for the container There are three two possible values: DEFAULT: This applies the standard TrueNAS idmap namespace configuration. It changes user ID (UID) 0 (root) in the container to UID 2147000001 (truenas_container_unpriv_root). It offsets the other container UIDs by the same amount. For example, UID 1000 in the container becomes UID 2147001001 in the host. ISOLATED: Same as `DEFAULT`, but UID will be calculated as `2147000001 + 65536 * slice`. This will ensure unique ID for each container (provided that the `slice` is also unique). None: The container does not apply any idmap namespace. Container UIDs map directly to host UIDs. For example, UID 0 in the container is UID 0 in the host. WARNING: For security, use the DEFAULT value. Security best practice is to run containers with idmap namespaces.",
+      "Union": [
+        "DefaultIdmapConfiguration",
+        "IsolatedIdmapConfiguration"
+      ],
+      "Discriminator": "type",
+      "Members": [
+        {
+          "Model": "DefaultIdmapConfiguration",
+          "Kinds": [
+            "DEFAULT"
+          ]
+        },
+        {
+          "Model": "IsolatedIdmapConfiguration",
+          "Kinds": [
+            "ISOLATED"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Status",
+      "SchemaName": "Status",
+      "Description": "Container state.",
+      "Fields": [
+        {
+          "Name": "DomainState",
+          "JsonName": "domain_state",
+          "Description": "Domain state reported by libvirt.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Pid",
+          "JsonName": "pid",
+          "Description": "Container host PID (if running). Informational only do not rely on this value to identify the container's init process.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "State",
+          "JsonName": "state",
+          "Description": "Container state.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "StatusState"
+          }
+        }
+      ]
+    }
+  ],
+  "Constants": [
+    {
+      "Name": "ContainerCapabilitiesPolicy",
+      "SchemaName": "ContainerCapabilitiesPolicy",
+      "Description": "Default rules for capabilities: either keep the default behavior that is dropping the following capabilities: sys_module, sys_time, mknod, audit_control, mac_admin. Or keep all capabilities, or drop all capabilities.",
+      "Values": [
+        {
+          "Name": "ContainerCapabilitiesPolicyDEFAULT",
+          "Value": "DEFAULT"
+        },
+        {
+          "Name": "ContainerCapabilitiesPolicyALLOW",
+          "Value": "ALLOW"
+        },
+        {
+          "Name": "ContainerCapabilitiesPolicyDENY",
+          "Value": "DENY"
+        }
+      ]
+    },
+    {
+      "Name": "ContainerTime",
+      "SchemaName": "ContainerTime",
+      "Description": "Whether container time should be local time or UTC time.",
+      "Values": [
+        {
+          "Name": "ContainerTimeLOCAL",
+          "Value": "LOCAL"
+        },
+        {
+          "Name": "ContainerTimeUTC",
+          "Value": "UTC"
+        }
+      ]
+    },
+    {
+      "Name": "StatusState",
+      "SchemaName": "StatusState",
+      "Description": "Container state.",
+      "Values": [
+        {
+          "Name": "StatusStateRUNNING",
+          "Value": "RUNNING"
+        },
+        {
+          "Name": "StatusStateSTOPPED",
+          "Value": "STOPPED"
+        },
+        {
+          "Name": "StatusStateSUSPENDED",
+          "Value": "SUSPENDED"
+        }
+      ]
+    }
+  ]
+}

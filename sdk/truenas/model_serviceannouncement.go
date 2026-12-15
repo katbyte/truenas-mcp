@@ -9,7 +9,7 @@ type ServiceAnnouncement struct {
 	// Enable multicast DNS service announcements for enabled services.
 	Mdns *bool `json:"mdns,omitempty"`
 
-	// Enable the NetBIOS name server (NBNS) which starts concurrently with the SMB service. SMB clients will only     perform NBNS lookups if SMB1 is enabled. NBNS may be required for legacy SMB clients.
+	// Enable the NetBIOS name server (NBNS) which starts concurrently with the SMB service. SMB clients will only perform NBNS lookups if SMB1 is enabled. NBNS may be required for legacy SMB clients.
 	Netbios *bool `json:"netbios,omitempty"`
 
 	// Enable Web Service Discovery support.

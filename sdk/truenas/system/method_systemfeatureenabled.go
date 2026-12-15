@@ -14,7 +14,7 @@ import (
 // feature: Feature to check for availability on this system.
 //
 // It changes nothing on the server.
-func (c Client) FeatureEnabled(ctx context.Context, feature truenas.SystemFeatureEnabledFeature) (result truenas.SystemFeatureEnabledResponse, err error) {
+func (c Client) FeatureEnabled(ctx context.Context, feature string) (result truenas.SystemFeatureEnabledResponse, err error) {
 	params := client.CallParams(1, feature)
 	var answer bool
 	if err := c.Caller.Call(ctx, "system.feature_enabled", params, &answer); err != nil {

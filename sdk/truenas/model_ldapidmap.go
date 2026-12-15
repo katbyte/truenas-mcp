@@ -21,7 +21,7 @@ type LDAPIdmap struct {
 	// Secret to use for authenticating the user specified by `ldap_user_dn`.
 	LdapUserDnPassword string `json:"ldap_user_dn_password,omitempty"`
 
-	// Short name for the domain. This should match the NetBIOS domain name for Active Directory domains.     It may be null if the domain is configured as the base idmap for Active Directory.
+	// Short name for the domain. This should match the NetBIOS domain name for Active Directory domains. It may be null if the domain is configured as the base idmap for Active Directory.
 	Name string `json:"name,omitempty"`
 
 	// The highest UID or GID that the idmap backend can assign.
@@ -33,6 +33,6 @@ type LDAPIdmap struct {
 	// If readonly is set to True then TrueNAS will not attempt to write new idmap entries.
 	Readonly *bool `json:"readonly,omitempty"`
 
-	// If False, TrueNAS does not validate certificates from the remote LDAP server. It is better to use valid     certificates or import them into the TrueNAS server's trusted certificate store.
+	// If False, TrueNAS does not validate certificates from the remote LDAP server. It is better to use valid certificates or import them into the TrueNAS server's trusted certificate store.
 	ValidateCertificates *bool `json:"validate_certificates,omitempty"`
 }

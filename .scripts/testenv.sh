@@ -35,13 +35,21 @@
 
 set -euo pipefail
 
-VERSION="${TRUENAS_TEST_VERSION:-25.10.7}"
-ISO_URL="${TRUENAS_TEST_ISO_URL:-https://download.sys.truenas.net/TrueNAS-SCALE-Goldeye/${VERSION}/TrueNAS-SCALE-${VERSION}.iso}"
+VERSION="${TRUENAS_TEST_VERSION:-27.0.0}"
+# where TrueNAS keeps a version's disc: under its number from 27 on, and under its release's name before
+case "$VERSION" in
+  25.10.*) ISO_KEPT="https://download.sys.truenas.net/TrueNAS-SCALE-Goldeye/${VERSION}/TrueNAS-SCALE-${VERSION}.iso" ;;
+  *) ISO_KEPT="https://download.sys.truenas.net/TrueNAS-${VERSION%%.*}/${VERSION}/TrueNAS-${VERSION}.iso" ;;
+esac
+ISO_URL="${TRUENAS_TEST_ISO_URL:-$ISO_KEPT}"
 # what TrueNAS publishes beside the disc, so that what is installed is what
 # TrueNAS released. A different version needs its own given.
 ISO_SHA256="${TRUENAS_TEST_ISO_SHA256:-}"
-if [ -z "$ISO_SHA256" ] && [ "$VERSION" = "25.10.7" ]; then
-  ISO_SHA256="54ce9441ce66966a392e28f63604ca3c2c083d0bec4db7bb5af2f74f7a007c8e"
+if [ -z "$ISO_SHA256" ]; then
+  case "$VERSION" in
+    27.0.0) ISO_SHA256="82654bb3c0b86fd548c7e38ae4cfbdf74f3d47311c9d33c7ecac7e6d20ff6a06" ;;
+    25.10.7) ISO_SHA256="54ce9441ce66966a392e28f63604ca3c2c083d0bec4db7bb5af2f74f7a007c8e" ;;
+  esac
 fi
 
 DATA="${TRUENAS_TEST_DATA:-${HOME}/.cache/truenas-mcp/testenv}"

@@ -4,6 +4,39 @@ package truenas
 
 import "slices"
 
+// State2State is the "State2State" enum.
+//
+// VMware host state.
+//
+// * `PENDING`: No snapshot operation on the host was performed yet
+// * `SUCCESS`: The last snapshot operation on the host was successful
+// * `ERROR`: The last snapshot operation on the host failed
+// * `BLOCKED`: Network activity is blocked
+type State2State string
+
+// Values of State2State.
+const (
+	State2StatePENDING State2State = "PENDING"
+	State2StateSUCCESS State2State = "SUCCESS"
+	State2StateERROR   State2State = "ERROR"
+	State2StateBLOCKED State2State = "BLOCKED"
+)
+
+// PossibleValuesForState2State returns every value of State2State.
+func PossibleValuesForState2State() []string {
+	return []string{
+		string(State2StatePENDING),
+		string(State2StateSUCCESS),
+		string(State2StateERROR),
+		string(State2StateBLOCKED),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v State2State) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForState2State(), string(v))
+}
+
 // VMWareMatchDatastoresWithDatasetsResultFilesystemType is the "VMWareMatchDatastoresWithDatasetsResultFilesystemType" enum.
 //
 // Type of storage - FILESYSTEM for ZFS datasets, VOLUME for ZFS volumes.

@@ -15,7 +15,7 @@ type State struct {
 	// List of IP address aliases configured on the interface.
 	Aliases []InterfaceEntryStateAlias `json:"aliases,omitzero"`
 
-	// List of hardware capabilities supported by the interface. Common capabilities include VLAN_MTU, JUMBO_MTU,     VLAN_HWTAGGING, VLAN_HWCSUM, and TSO4.
+	// List of hardware capabilities supported by the interface. Common capabilities include VLAN_MTU, JUMBO_MTU, VLAN_HWTAGGING, VLAN_HWCSUM, and TSO4.
 	Capabilities []any `json:"capabilities,omitzero"`
 
 	// Whether the interface is a cloned/virtual interface.
@@ -24,13 +24,23 @@ type State struct {
 	// Human-readable description of the network interface.
 	Description string `json:"description,omitempty"`
 
-	// List of interface flags indicating various states and capabilities. Common flags include UP, DOWN, RUNNING,     MULTICAST, BROADCAST, LOOPBACK, and POINTOPOINT.
+	// Currently active Forward Error Correction mode from the hardware. Only present for physical interfaces.
+	//
+	// * "AUTO": Selects the best FEC mode based on cable/port capabilities
+	// * "RS": RS-FEC (Reed-Solomon), often used for 25GbE/100GbE+ NICs
+	// * "BASER": BaseR-FEC (FireCode)
+	// * "OFF": Disables FEC
+	// * "LLRS": Low Latency Reed-Solomon FEC, used for 25GBASE-KR/CR
+	// * `null`: FEC not supported or mode cannot be determined
+	FecMode StateFecMode `json:"fec_mode,omitempty"`
+
+	// List of interface flags indicating various states and capabilities. Common flags include UP, DOWN, RUNNING, MULTICAST, BROADCAST, LOOPBACK, and POINTOPOINT.
 	Flags []string `json:"flags,omitzero"`
 
 	// Hardware MAC address of the interface.
 	HardwareLinkAddress string `json:"hardware_link_address,omitempty"`
 
-	// LACP data unit transmission rate. SLOW sends LACPDUs every 30 seconds, FAST sends every 1 second for     quicker link failure detection.
+	// LACP data unit transmission rate. SLOW sends LACPDUs every 30 seconds, FAST sends every 1 second for quicker link failure detection.
 	LacpduRate string `json:"lacpdu_rate,omitempty"`
 
 	// MAC address of the interface.
@@ -39,7 +49,7 @@ type State struct {
 	// Current link state of the interface (up, down, etc.).
 	LinkState string `json:"link_state,omitempty"`
 
-	// Available media options for the interface. Options may include 'full-duplex', 'half-duplex', 'flowcontrol',     or 'rxpause'.
+	// Available media options for the interface. Options may include 'full-duplex', 'half-duplex', 'flowcontrol', or 'rxpause'.
 	MediaOptions []any `json:"media_options,omitzero"`
 
 	// Subtype of media/connection for the interface. Examples include 1000baseT, 100baseTX, or autoselect.
@@ -54,7 +64,7 @@ type State struct {
 	// Current name of the network interface.
 	Name string `json:"name,omitempty"`
 
-	// IPv6 neighbor discovery flags. These control IPv6 autoconfiguration behavior and include flags like     AUTO_LINKLOCAL, ACCEPT_RTADV, and PERFORMNUD.
+	// IPv6 neighbor discovery flags. These control IPv6 autoconfiguration behavior and include flags like AUTO_LINKLOCAL, ACCEPT_RTADV, and PERFORMNUD.
 	Nd6Flags []any `json:"nd6_flags,omitzero"`
 
 	// Original name of the network interface before any renaming.
@@ -63,7 +73,7 @@ type State struct {
 	// Parent interface for VLAN configuration.
 	Parent string `json:"parent,omitempty"`
 
-	// Priority Code Point for VLAN traffic prioritization. Values 0-7 map to different QoS priority levels,     with 0 being lowest and 7 highest priority.
+	// Priority Code Point for VLAN traffic prioritization. Values 0-7 map to different QoS priority levels, with 0 being lowest and 7 highest priority.
 	Pcp int `json:"pcp,omitempty"`
 
 	// Permanent MAC address of the interface if different from current.
@@ -78,7 +88,7 @@ type State struct {
 	// Number of receive queues configured for the interface.
 	RxQueues int `json:"rx_queues,omitempty"`
 
-	// List of supported media types for the interface. Contains media descriptors like '1000baseT <full-duplex>'     or 'autoselect'.
+	// List of supported media types for the interface. Contains media descriptors like '1000baseT <full-duplex>' or 'autoselect'.
 	SupportedMedia []any `json:"supported_media,omitzero"`
 
 	// VLAN tag number.
@@ -90,6 +100,6 @@ type State struct {
 	// VRRP (Virtual Router Redundancy Protocol) configuration for the interface.
 	VrrpConfig []any `json:"vrrp_config,omitzero"`
 
-	// Transmit hash policy for load balancing in link aggregation. LAYER2 uses MAC addresses, LAYER2+3 adds IP     addresses, and LAYER3+4 includes TCP/UDP ports for distribution.
+	// Transmit hash policy for load balancing in link aggregation. LAYER2 uses MAC addresses, LAYER2+3 adds IP addresses, and LAYER3+4 includes TCP/UDP ports for distribution.
 	XmitHashPolicy string `json:"xmit_hash_policy,omitempty"`
 }

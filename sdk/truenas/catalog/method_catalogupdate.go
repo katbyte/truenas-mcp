@@ -11,10 +11,10 @@ import (
 
 // Update calls catalog.update. Update catalog preferences.
 //
-// catalogUpdate: CatalogUpdateArgs parameters.
-func (c Client) Update(ctx context.Context, catalogUpdate truenas.CatalogUpdate) (result truenas.CatalogUpdateResponse, err error) {
+// data: Catalog update parameters.
+func (c Client) Update(ctx context.Context, data truenas.CatalogUpdateData) (result truenas.CatalogUpdateResponse, err error) {
 	result.CatalogUpdateAnswer = &truenas.CatalogUpdateAnswer{}
-	params := client.CallParams(1, catalogUpdate)
+	params := client.CallParams(1, data)
 	var answer truenas.CatalogUpdateAnswer
 	if err := c.Caller.Call(ctx, "catalog.update", params, &answer); err != nil {
 		return result, err

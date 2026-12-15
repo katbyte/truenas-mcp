@@ -15,14 +15,14 @@ import (
 //
 // data: Updated SMB share configuration data.
 func (c Client) Update(ctx context.Context, id int, data truenas.SharingSmbUpdateData) (result truenas.SharingSmbUpdateResponse, err error) {
-	result.SmbShareQueryResultItem = &truenas.SmbShareQueryResultItem{}
+	result.SharingSMBQueryResultItem = &truenas.SharingSMBQueryResultItem{}
 	params := client.CallParams(2, id, data)
-	var answer truenas.SmbShareQueryResultItem
+	var answer truenas.SharingSMBQueryResultItem
 	if err := c.Caller.Call(ctx, "sharing.smb.update", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.SmbShareQueryResultItem = result.Answer
+	result.SharingSMBQueryResultItem = result.Answer
 
 	return result, nil
 }

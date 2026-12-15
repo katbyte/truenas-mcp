@@ -4,16 +4,19 @@ package truenas
 
 // IscsiGlobalConfigAnswer is the "IscsiGlobalConfigAnswer" schema.
 type IscsiGlobalConfigAnswer struct {
-	// Whether Asymmetric Logical Unit Access (ALUA) is enabled. Enabling is limited to TrueNAS Enterprise-licensed     high availability systems. ALUA only works when configured on both the client and server.
+	// Whether Asymmetric Logical Unit Access (ALUA) is enabled. Enabling is limited to TrueNAS Enterprise-licensed high availability systems. ALUA only works when configured on both the client and server.
 	Alua bool `json:"alua"`
 
 	// Base name prefix for iSCSI target IQNs.
 	Basename string `json:"basename,omitempty"`
 
+	// Whether configuration is written into the kernel directly by middlewared.
+	DirectConfig *bool `json:"direct_config,omitempty"`
+
 	// Unique identifier for the global iSCSI configuration.
 	Id int `json:"id,omitempty"`
 
-	// Whether iSCSI Extensions for RDMA (iSER) are enabled. Enabling is limited to TrueNAS Enterprise-licensed     systems and requires the system and network environment have Remote Direct Memory Access (RDMA)-capable hardware.
+	// Whether iSCSI Extensions for RDMA (iSER) are enabled. Enabling is limited to TrueNAS Enterprise-licensed systems and requires the system and network environment have Remote Direct Memory Access (RDMA)-capable hardware.
 	Iser bool `json:"iser"`
 
 	// Array of iSNS (Internet Storage Name Service) server addresses.
@@ -21,6 +24,9 @@ type IscsiGlobalConfigAnswer struct {
 
 	// TCP port number for iSCSI connections.
 	ListenPort int `json:"listen_port,omitempty"`
+
+	// Internal iSCSI operational mode.
+	Mode int `json:"mode,omitempty"`
 
 	// Pool available space threshold percentage or `null` to disable.
 	PoolAvailThreshold int `json:"pool_avail_threshold,omitempty"`

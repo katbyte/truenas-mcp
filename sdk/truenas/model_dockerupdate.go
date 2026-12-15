@@ -15,18 +15,12 @@ type DockerUpdate struct {
 	// Whether automatic Docker image updates are enabled.
 	EnableImageUpdates *bool `json:"enable_image_updates,omitempty"`
 
-	// Array of insecure (HTTP) registry mirror URLs.
-	InsecureRegistryMirrors []string `json:"insecure_registry_mirrors,omitzero"`
-
 	// Whether to migrate existing applications when changing pools.
 	MigrateApplications *bool `json:"migrate_applications,omitempty"`
-
-	// Whether NVIDIA GPU support is enabled for containers.
-	Nvidia *bool `json:"nvidia,omitempty"`
 
 	// Storage pool used for Docker or `null` if not configured.
 	Pool string `json:"pool,omitempty"`
 
-	// Array of secure (HTTPS) registry mirror URLs.
-	SecureRegistryMirrors []string `json:"secure_registry_mirrors,omitzero"`
+	// Array of registry mirrors.
+	RegistryMirrors []RegistryMirror `json:"registry_mirrors,omitzero"`
 }

@@ -14,14 +14,14 @@ func TestOperationCatalogApps(t *testing.T) {
 	t.Parallel()
 
 	c, r := newCallRecorder(t, "{}", nil)
-	result, err := c.Apps(t.Context(), truenas.CatalogAppsOptions{})
+	result, err := c.Apps(t.Context(), truenas.CatalogAppsData{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if r.method != "catalog.apps" {
 		t.Errorf("method = %q, want %q", r.method, "catalog.apps")
 	}
-	if want := []any{truenas.CatalogAppsOptions{}}; !reflect.DeepEqual(r.params, want) {
+	if want := []any{truenas.CatalogAppsData{}}; !reflect.DeepEqual(r.params, want) {
 		t.Errorf("params = %#v, want %#v", r.params, want)
 	}
 	if result.Answer == nil || !result.Answered() {
@@ -30,13 +30,13 @@ func TestOperationCatalogApps(t *testing.T) {
 
 	// an answer that does not decode is an error
 	c, _ = newCallRecorder(t, "<html>", nil)
-	if _, err = c.Apps(t.Context(), truenas.CatalogAppsOptions{}); err == nil {
+	if _, err = c.Apps(t.Context(), truenas.CatalogAppsData{}); err == nil {
 		t.Error("an answer that does not decode succeeded")
 	}
 
 	// a call the server refuses is an error carrying what it said
 	c, _ = newCallRecorder(t, "", &client.CallError{Method: "catalog.apps", Code: -32001, Errno: 2, ErrName: "ENOENT", Reason: "not there"})
-	result, err = c.Apps(t.Context(), truenas.CatalogAppsOptions{})
+	result, err = c.Apps(t.Context(), truenas.CatalogAppsData{})
 	if !client.IsNotFound(err) || client.CallErrorOf(err) == nil || result.Answered() {
 		t.Errorf("a refused call = %v, answered %t", err, result.Answered())
 	}

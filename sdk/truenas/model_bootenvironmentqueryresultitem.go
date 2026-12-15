@@ -24,7 +24,7 @@ type BootEnvironmentQueryResultItem struct {
 	// The name of the boot environment referenced by the boot environment tool.
 	Id string `json:"id,omitempty"`
 
-	// When set to false, this makes the boot environment subject to     automatic deletion if the TrueNAS updater needs space for an update.     Otherwise, the updater will not delete this boot environment if it is     set to true.
+	// When set to false, this makes the boot environment subject to automatic deletion if the TrueNAS updater needs space for an update. Otherwise, the updater will not delete this boot environment if it is set to true.
 	Keep bool `json:"keep"`
 
 	// The boot environment's used space in human readable format.

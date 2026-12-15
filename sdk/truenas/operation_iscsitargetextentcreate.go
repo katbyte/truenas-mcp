@@ -6,25 +6,25 @@ import "errors"
 
 // IscsiTargetextentCreateResponse is the result of IscsiTargetextentCreate.
 //
-// Answer is the IscsiTargetToExtentQueryResultItem answered, nil when the server answered none (a 204), which
+// Answer is the IscsiTargetextentCreateAnswer answered, nil when the server answered none (a 204), which
 // Answered tells. The same record is embedded, so res.Answer.Name may be read as
 // res.Name; when nothing was answered the embedded record is a zero one, so that
 // read is empty rather than a panic. Only the method sets the two; a response built
 // by hand sets both or neither.
 type IscsiTargetextentCreateResponse struct {
-	Answer *IscsiTargetToExtentQueryResultItem
-	*IscsiTargetToExtentQueryResultItem
+	Answer *IscsiTargetextentCreateAnswer
+	*IscsiTargetextentCreateAnswer
 }
 
 // Answered reports whether the server answered and the answer was decoded:
 // false for a call that failed.
 func (r IscsiTargetextentCreateResponse) Answered() bool { return r.Answer != nil }
 
-// Record is the IscsiTargetToExtentQueryResultItem answered, as a value to change and write back, or an
+// Record is the IscsiTargetextentCreateAnswer answered, as a value to change and write back, or an
 // error when the server answered none.
-func (r IscsiTargetextentCreateResponse) Record() (IscsiTargetToExtentQueryResultItem, error) {
+func (r IscsiTargetextentCreateResponse) Record() (IscsiTargetextentCreateAnswer, error) {
 	if r.Answer == nil {
-		return IscsiTargetToExtentQueryResultItem{}, errors.New("no IscsiTargetToExtentQueryResultItem answered by IscsiTargetextentCreate")
+		return IscsiTargetextentCreateAnswer{}, errors.New("no IscsiTargetextentCreateAnswer answered by IscsiTargetextentCreate")
 	}
 
 	return *r.Answer, nil

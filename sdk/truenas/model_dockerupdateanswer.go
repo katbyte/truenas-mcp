@@ -21,15 +21,9 @@ type DockerUpdateAnswer struct {
 	// Unique identifier for the Docker configuration.
 	Id int `json:"id,omitempty"`
 
-	// Array of insecure (HTTP) registry mirror URLs.
-	InsecureRegistryMirrors []string `json:"insecure_registry_mirrors,omitzero"`
-
-	// Whether NVIDIA GPU support is enabled for containers.
-	Nvidia bool `json:"nvidia"`
-
 	// Storage pool used for Docker or `null` if not configured.
 	Pool string `json:"pool,omitempty"`
 
-	// Array of secure (HTTPS) registry mirror URLs.
-	SecureRegistryMirrors []string `json:"secure_registry_mirrors,omitzero"`
+	// Array of registry mirrors.
+	RegistryMirrors []RegistryMirror `json:"registry_mirrors,omitzero"`
 }

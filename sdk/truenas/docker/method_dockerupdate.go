@@ -17,7 +17,7 @@ import (
 // answered the job's number instead.
 func (c Client) Update(ctx context.Context, dockerUpdate truenas.DockerUpdate) (result truenas.DockerUpdateResponse, err error) {
 	result.DockerUpdateAnswer = &truenas.DockerUpdateAnswer{}
-	params := client.CallParams(1, dockerUpdate)
+	params := client.CallParams(0, dockerUpdate)
 	var answer truenas.DockerUpdateAnswer
 	if err := c.Caller.Call(ctx, "docker.update", params, &answer); err != nil {
 		return result, err
@@ -31,5 +31,5 @@ func (c Client) Update(ctx context.Context, dockerUpdate truenas.DockerUpdate) (
 // UpdateCall is the call Update makes, the method's name and its arguments as sent, for a connection that starts the job and
 // follows it rather than waiting for it.
 func UpdateCall(dockerUpdate truenas.DockerUpdate) (call string, params []any) {
-	return "docker.update", client.CallParams(1, dockerUpdate)
+	return "docker.update", client.CallParams(0, dockerUpdate)
 }

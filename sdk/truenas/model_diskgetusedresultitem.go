@@ -26,6 +26,8 @@ type DiskGetUsedResultItem struct {
 	Parts           []any          `json:"parts,omitzero"`
 	Rotationrate    any            `json:"rotationrate,omitempty"`
 	Sectorsize      int            `json:"sectorsize,omitempty"`
+	Sed             any            `json:"sed,omitempty"`
+	SedStatus       any            `json:"sed_status,omitempty"`
 	Serial          string         `json:"serial,omitempty"`
 	SerialLunid     string         `json:"serial_lunid,omitempty"`
 	Size            int            `json:"size,omitempty"`

@@ -9,9 +9,6 @@ type AppDeleteOptions struct {
 	// Force removal of custom applications that might have important data or configurations.
 	ForceRemoveCustomApp *bool `json:"force_remove_custom_app,omitempty"`
 
-	// Force removal of TrueNAS-managed volumes even if they contain data.
-	ForceRemoveIxVolumes *bool `json:"force_remove_ix_volumes,omitempty"`
-
 	// Whether to remove Docker images associated with the application.
 	RemoveImages *bool `json:"remove_images,omitempty"`
 

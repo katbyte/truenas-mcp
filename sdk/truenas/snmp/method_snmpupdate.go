@@ -14,7 +14,7 @@ import (
 // snmpUpdate: SNMPUpdateArgs parameters.
 func (c Client) Update(ctx context.Context, snmpUpdate truenas.SnmpUpdate) (result truenas.SnmpUpdateResponse, err error) {
 	result.SnmpUpdateAnswer = &truenas.SnmpUpdateAnswer{}
-	params := client.CallParams(1, snmpUpdate)
+	params := client.CallParams(0, snmpUpdate)
 	var answer truenas.SnmpUpdateAnswer
 	if err := c.Caller.Call(ctx, "snmp.update", params, &answer); err != nil {
 		return result, err

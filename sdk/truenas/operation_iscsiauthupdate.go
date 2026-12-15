@@ -6,25 +6,25 @@ import "errors"
 
 // IscsiAuthUpdateResponse is the result of IscsiAuthUpdate.
 //
-// Answer is the IscsiAuthQueryResultItem answered, nil when the server answered none (a 204), which
+// Answer is the IscsiAuthUpdateAnswer answered, nil when the server answered none (a 204), which
 // Answered tells. The same record is embedded, so res.Answer.Name may be read as
 // res.Name; when nothing was answered the embedded record is a zero one, so that
 // read is empty rather than a panic. Only the method sets the two; a response built
 // by hand sets both or neither.
 type IscsiAuthUpdateResponse struct {
-	Answer *IscsiAuthQueryResultItem
-	*IscsiAuthQueryResultItem
+	Answer *IscsiAuthUpdateAnswer
+	*IscsiAuthUpdateAnswer
 }
 
 // Answered reports whether the server answered and the answer was decoded:
 // false for a call that failed.
 func (r IscsiAuthUpdateResponse) Answered() bool { return r.Answer != nil }
 
-// Record is the IscsiAuthQueryResultItem answered, as a value to change and write back, or an
+// Record is the IscsiAuthUpdateAnswer answered, as a value to change and write back, or an
 // error when the server answered none.
-func (r IscsiAuthUpdateResponse) Record() (IscsiAuthQueryResultItem, error) {
+func (r IscsiAuthUpdateResponse) Record() (IscsiAuthUpdateAnswer, error) {
 	if r.Answer == nil {
-		return IscsiAuthQueryResultItem{}, errors.New("no IscsiAuthQueryResultItem answered by IscsiAuthUpdate")
+		return IscsiAuthUpdateAnswer{}, errors.New("no IscsiAuthUpdateAnswer answered by IscsiAuthUpdate")
 	}
 
 	return *r.Answer, nil

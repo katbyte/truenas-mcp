@@ -340,7 +340,7 @@ func TestWhatCannotBeTrustedIsNamedAndFailsTheRun(t *testing.T) {
 func TestTheSecretsCommandSaysHowItIsRun(t *testing.T) {
 	t.Parallel()
 
-	if err := secrets(t.Context(), t.TempDir(), nil, &strings.Builder{}); err == nil || !strings.Contains(err.Error(), "go run ./sdk/pandorest secrets ../middleware 25.10.7") {
+	if err := secrets(t.Context(), t.TempDir(), nil, &strings.Builder{}); err == nil || !strings.Contains(err.Error(), "go run ./sdk/pandorest secrets ../middleware 27.0.0") {
 		t.Errorf("run with nothing, it fails with %v; want how it is run", err)
 	}
 }

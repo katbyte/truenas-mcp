@@ -48,7 +48,7 @@ type CloudBackup struct {
 	// A Bash script to run immediately before every backup.
 	PreScript string `json:"pre_script,omitempty"`
 
-	// Maximum upload/download rate in KiB/s. Passed to `restic --limit-upload` on `cloud_backup.sync` and     `restic --limit-download` on `cloud_backup.restore`. `null` indicates no rate limit will be imposed.
+	// Maximum upload/download rate in KiB/s. Passed to `restic --limit-upload` on `cloud_backup.sync` and `restic --limit-download` on `cloud_backup.restore`. `null` indicates no rate limit will be imposed.
 	//
 	// Can be overridden on a sync or restore call.
 	RateLimit int `json:"rate_limit,omitempty"`

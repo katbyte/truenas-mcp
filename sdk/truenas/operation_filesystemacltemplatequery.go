@@ -4,7 +4,7 @@ package truenas
 
 // FilesystemAcltemplateQueryResponse is the result of FilesystemAcltemplateQuery.
 type FilesystemAcltemplateQueryResponse struct {
-	Answer []AclTemplateQueryResultItem
+	Answer []ACLTemplateQueryResultItem
 }
 
 // Answered reports whether the server answered and the answer was decoded:

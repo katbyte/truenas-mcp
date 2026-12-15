@@ -22,5 +22,5 @@ type DataTopology struct {
 	Spares []string `json:"spares,omitzero"`
 
 	// Array of special vdev configurations for metadata storage.
-	Special []PoolCreateTopologySpecialVdev `json:"special,omitzero"`
+	Special []DataTopologySpecial `json:"special,omitzero"`
 }

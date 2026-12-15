@@ -8,24 +8,12 @@ import (
 	"github.com/katbyte/pandorest/openapi"
 )
 
-// A pool's scrub, its expansion, its auto-trim setting and its disk layout are described as values of no shape, and a NAS writes each the same way
-// every time: these are those shapes, as the TrueNAS source writes them (plugins/pool_/topology.py, api/v25_10_5/pool.py) and a real NAS answered.
+// A pool's expansion, its auto-trim setting and its disk layout are described as values of no shape, and a NAS writes each the same way every
+// time: these are those shapes, as the TrueNAS source writes them (plugins/pool_/topology.py, api/v27_0_0/pool.py) and a real NAS answered. Its
+// scrub was among them until TrueNAS 27 described it.
 
 // poolShapes are the records declared for them, which the places that leave them open are pointed at.
 var poolShapes = map[string]*openapi.Schema{
-	"PoolScan": record("A scrub or resilver: the last one, or the one running.", map[string]*openapi.Schema{
-		"function":         said(text(), "SCRUB or RESILVER"),
-		"state":            said(text(), "SCANNING while it runs, then FINISHED or CANCELED"),
-		"start_time":       said(moment(), "when it started"),
-		"end_time":         said(moment(), "when it ended; none while it runs"),
-		"percentage":       said(number(), "how far it has got"),
-		"bytes_to_process": said(integer(), "how much it has to read, in bytes"),
-		"bytes_processed":  said(integer(), "how much it has read, in bytes"),
-		"bytes_issued":     said(integer(), "how much it has asked the disks for, in bytes"),
-		"pause":            said(&openapi.Schema{}, "when it was paused, while it is"),
-		"errors":           said(integer(), "how many errors it found"),
-		"total_secs_left":  said(integer(), "how long it expects to go on, in seconds; none when it cannot tell"),
-	}),
 	"PoolExpand": record("A RAIDZ expansion: the last one, or the one running.", map[string]*openapi.Schema{
 		"state":                said(text(), "EXPANDING while it runs, then FINISHED"),
 		"expanding_vdev":       said(integer(), "which vdev is being widened"),
@@ -77,10 +65,8 @@ var poolShapes = map[string]*openapi.Schema{
 
 // poolFields are the places that leave the shapes open, and the shape each takes.
 var poolFields = map[string]*openapi.Schema{
-	"PoolQueryResultItem.scan":     ref("PoolScan"),
 	"PoolQueryResultItem.expand":   ref("PoolExpand"),
 	"PoolQueryResultItem.autotrim": ref("PoolAutotrim"),
-	"BootGetStateAnswer.scan":      ref("PoolScan"),
 	"BootGetStateAnswer.expand":    ref("PoolExpand"),
 	"BootGetStateAnswer.autotrim":  ref("PoolAutotrim"),
 }

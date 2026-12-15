@@ -9,7 +9,7 @@ type NvmetSubsysCreate struct {
 	// Any host can access the storage associated with this subsystem (i.e. no access control).
 	AllowAnyHost *bool `json:"allow_any_host,omitempty"`
 
-	// If set to either `True` or `False`, then *override* the global `ana` setting from `nvmet.global.config` for this     subsystem only.
+	// If set to either `True` or `False`, then *override* the global `ana` setting from `nvmet.global.config` for this subsystem only.
 	//
 	// If `null`, then the global `ana` setting will take effect.
 	Ana *bool `json:"ana,omitempty"`
@@ -19,7 +19,7 @@ type NvmetSubsysCreate struct {
 
 	// Human readable name for the subsystem.
 	//
-	// If `subnqn` is not provided on creation, then this name will be appended to the `basenqn` from     `nvmet.global.config` to generate a subnqn.
+	// If `subnqn` is not provided on creation, then this name will be appended to the `basenqn` from `nvmet.global.config` to generate a subnqn.
 	Name string `json:"name,omitempty"`
 
 	// Enable Protection Information (PI) for data integrity checking.

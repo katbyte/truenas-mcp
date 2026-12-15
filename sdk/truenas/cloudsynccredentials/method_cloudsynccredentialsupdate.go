@@ -15,14 +15,14 @@ import (
 //
 // cloudSyncCredentialsUpdate: Updated cloud credential configuration data.
 func (c Client) Update(ctx context.Context, id int, cloudSyncCredentialsUpdate truenas.CloudSyncCredentialsUpdate) (result truenas.CloudsyncCredentialsUpdateResponse, err error) {
-	result.CloudCredentialQueryResultItem = &truenas.CloudCredentialQueryResultItem{}
+	result.CredentialsQueryResultItem = &truenas.CredentialsQueryResultItem{}
 	params := client.CallParams(2, id, cloudSyncCredentialsUpdate)
-	var answer truenas.CloudCredentialQueryResultItem
+	var answer truenas.CredentialsQueryResultItem
 	if err := c.Caller.Call(ctx, "cloudsync.credentials.update", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.CloudCredentialQueryResultItem = result.Answer
+	result.CredentialsQueryResultItem = result.Answer
 
 	return result, nil
 }

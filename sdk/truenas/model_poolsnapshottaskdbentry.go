@@ -33,7 +33,5 @@ type PoolSnapshotTaskDBEntry struct {
 
 	// Cron schedule for when snapshots should be taken.
 	Schedule *ReplicationTimeCronModel `json:"schedule,omitempty"`
-
-	// Current state of the task.
-	State string `json:"state,omitempty"`
+	State    string                    `json:"state,omitempty"`
 }

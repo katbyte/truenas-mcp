@@ -15,7 +15,7 @@ import (
 //
 // It changes nothing on the server.
 func (c Client) SharePrecheck(ctx context.Context, smbSharePrecheck truenas.SmbSharePrecheck) (result truenas.SharingSmbSharePrecheckResponse, err error) {
-	params := client.CallParams(1, smbSharePrecheck)
+	params := client.CallParams(0, smbSharePrecheck)
 	err = c.Caller.Call(ctx, "sharing.smb.share_precheck", params, nil)
 
 	return result, err

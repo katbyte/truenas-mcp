@@ -5,14 +5,17 @@ package alert
 import (
 	"context"
 
+	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 )
 
 // ListCategories calls alert.list_categories. List all types of alerts which the system can issue.
 //
+// options: List options.
+//
 // It changes nothing on the server.
-func (c Client) ListCategories(ctx context.Context) (result truenas.AlertListCategoriesResponse, err error) {
-	var params []any
+func (c Client) ListCategories(ctx context.Context, options truenas.AlertListCategoriesOptions) (result truenas.AlertListCategoriesResponse, err error) {
+	params := client.CallParams(0, options)
 	err = c.Caller.Call(ctx, "alert.list_categories", params, &result.Answer)
 
 	return result, err

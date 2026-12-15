@@ -203,9 +203,9 @@ func TestASnapshotTaskIsChangedSaysWhatAChangeWouldRemoveAndItsSnapshotsGoAtOnce
 		t.Errorf("the most snapshots a dataset may have is said to be %d", most)
 	}
 
-	var removed []string
-	if err := conn.Call(ctx, "pool.dataset.destroy_snapshots", []any{dataset, map[string]any{"all": true}}, &removed); err != nil || len(removed) != 1 {
-		t.Errorf("removing every snapshot of the dataset removed %v (%v), want the one", removed, err)
+	var removed any
+	if err := conn.Call(ctx, "zfs.resource.snapshot.destroy", []any{map[string]any{"path": dataset, "all_snapshots": true}}, &removed); err != nil {
+		t.Errorf("removing every snapshot of the dataset: %v", err)
 	}
 	if left := snapshotsOf(ctx, t, conn, dataset); len(left) != 0 {
 		t.Errorf("every snapshot removed, the dataset has %v", left)

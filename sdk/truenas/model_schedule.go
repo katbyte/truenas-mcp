@@ -6,16 +6,16 @@ package truenas
 //
 // Cron schedule dictating when the task should run.
 type Schedule struct {
-	// "1" - "31"
+	// "1" - "31".
 	Dom string `json:"dom,omitempty"`
 
-	// "1" (Monday) - "7" (Sunday)
+	// "1" (Monday) - "7" (Sunday).
 	Dow string `json:"dow,omitempty"`
 
-	// "00" - "23"
+	// "00" - "23".
 	Hour   string `json:"hour,omitempty"`
 	Minute string `json:"minute,omitempty"`
 
-	// "1" (January) - "12" (December)
+	// "1" (January) - "12" (December).
 	Month string `json:"month,omitempty"`
 }

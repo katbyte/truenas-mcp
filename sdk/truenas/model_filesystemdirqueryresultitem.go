@@ -6,7 +6,7 @@ package truenas
 //
 // Information about the created directory.
 type FilesystemDirQueryResultItem struct {
-	// Specifies whether ACL is present on the entry. If this is the case then file permission     bits as reported in `mode` may not be representative of the actual permissions.
+	// Specifies whether ACL is present on the entry. If this is the case then file permission bits as reported in `mode` may not be representative of the actual permissions.
 	Acl bool `json:"acl"`
 
 	// Allocated size of file. Calculated by multiplying stx_blocks by 512.
@@ -27,7 +27,7 @@ type FilesystemDirQueryResultItem struct {
 	// Entry's mode including file type information and file permission bits. This corresponds with stx_mode.
 	Mode int `json:"mode,omitempty"`
 
-	// The mount ID of the mount containing the entry. This corresponds to the number in first     field of /proc/self/mountinfo and stx_mnt_id.
+	// The mount ID of the mount containing the entry. This corresponds to the number in first field of /proc/self/mountinfo and stx_mnt_id.
 	MountId int `json:"mount_id,omitempty"`
 
 	// Entry's base name.
@@ -39,7 +39,7 @@ type FilesystemDirQueryResultItem struct {
 	// Canonical path of the entry, eliminating any symbolic links.
 	Realpath string `json:"realpath,omitempty"`
 
-	// Size of the file in bytes. For directories, this may not represent total content size. Corresonds with     stx_size.
+	// Size of the file in bytes. For directories, this may not represent total content size. Corresonds with stx_size.
 	Size int `json:"size,omitempty"`
 
 	// Type of filesystem entry.

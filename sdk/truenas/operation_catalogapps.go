@@ -4,7 +4,7 @@ package truenas
 
 // CatalogAppsResponse is the result of CatalogApps.
 type CatalogAppsResponse struct {
-	Answer map[string]map[string]CatalogGetAppDetailsAnswer
+	Answer map[string]map[string]CatalogAppInfo
 }
 
 // Answered reports whether the server answered and the answer was decoded:

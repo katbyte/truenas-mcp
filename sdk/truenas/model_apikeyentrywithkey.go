@@ -6,6 +6,9 @@ package truenas
 //
 // The created API key with the actual key value.
 type ApiKeyEntryWithKey struct {
+	// Pre-computed SCRAM ClientKey.
+	ClientKey string `json:"client_key,omitempty"`
+
 	// Timestamp when the API key was created.
 	CreatedAt Time `json:"created_at,omitzero"`
 
@@ -15,13 +18,13 @@ type ApiKeyEntryWithKey struct {
 	// Unique identifier for the API key.
 	Id int `json:"id,omitempty"`
 
+	// Number of iterations of PBKDF2-SHA512.
+	Iterations int `json:"iterations,omitempty"`
+
 	// The actual API key value (only returned on creation).
 	Key string `json:"key,omitempty"`
 
-	// Hashed representation of the API key (masked for security).
-	Keyhash string `json:"keyhash,omitempty"`
-
-	// Whether this API key is for local system use only.
+	// Whether the API key belongs to a local user account rather than a directory services one.
 	Local bool `json:"local"`
 
 	// Human-readable name for the API key.
@@ -32,6 +35,15 @@ type ApiKeyEntryWithKey struct {
 
 	// Reason for API key revocation or `null` if not revoked.
 	RevokedReason string `json:"revoked_reason,omitempty"`
+
+	// Base64 encoded salt for API key.
+	Salt string `json:"salt,omitempty"`
+
+	// SCRAM ServerKey for API key.
+	ServerKey string `json:"server_key,omitempty"`
+
+	// SCRAM StoredKey for API key.
+	StoredKey string `json:"stored_key,omitempty"`
 
 	// User ID (numeric) or SID (string) that owns this API key.
 	UserIdentifier any `json:"user_identifier,omitempty"`

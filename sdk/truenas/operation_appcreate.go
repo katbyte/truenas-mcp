@@ -6,25 +6,25 @@ import "errors"
 
 // AppCreateResponse is the result of AppCreate.
 //
-// Answer is the AppQueryResultItem answered, nil when the server answered none (a 204), which
+// Answer is the AppCreateAnswer answered, nil when the server answered none (a 204), which
 // Answered tells. The same record is embedded, so res.Answer.Name may be read as
 // res.Name; when nothing was answered the embedded record is a zero one, so that
 // read is empty rather than a panic. Only the method sets the two; a response built
 // by hand sets both or neither.
 type AppCreateResponse struct {
-	Answer *AppQueryResultItem
-	*AppQueryResultItem
+	Answer *AppCreateAnswer
+	*AppCreateAnswer
 }
 
 // Answered reports whether the server answered and the answer was decoded:
 // false for a call that failed.
 func (r AppCreateResponse) Answered() bool { return r.Answer != nil }
 
-// Record is the AppQueryResultItem answered, as a value to change and write back, or an
+// Record is the AppCreateAnswer answered, as a value to change and write back, or an
 // error when the server answered none.
-func (r AppCreateResponse) Record() (AppQueryResultItem, error) {
+func (r AppCreateResponse) Record() (AppCreateAnswer, error) {
 	if r.Answer == nil {
-		return AppQueryResultItem{}, errors.New("no AppQueryResultItem answered by AppCreate")
+		return AppCreateAnswer{}, errors.New("no AppCreateAnswer answered by AppCreate")
 	}
 
 	return *r.Answer, nil

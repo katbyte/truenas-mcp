@@ -142,7 +142,7 @@ func TestADatasetIsMadeChangedRenamedAndRemoved(t *testing.T) {
 
 	// asked to take what is under it along, it refuses: that is for renaming a snapshot of every dataset at once
 	err = conn.Call(ctx, "pool.dataset.rename", []any{name, map[string]any{"new_name": renamed, "recursive": true, "force": true}}, nil)
-	if err == nil || !strings.Contains(err.Error(), "recursive rename must be a snapshot") {
+	if !truenasrpc.IsInvalid(err) || !strings.Contains(err.Error(), "recursive is only valid for snapshots") {
 		t.Errorf("a rename of a dataset said to be recursive was answered: %v", err)
 	}
 

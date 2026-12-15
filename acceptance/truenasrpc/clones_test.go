@@ -40,7 +40,12 @@ func TestASnapshotIsRenamedAndACopyMadeFromItTakesTheDatasetsPlace(t *testing.T)
 	if !truenasrpc.IsInvalid(err) || !strings.Contains(err.Error(), "force") {
 		t.Errorf("a snapshot is renamed without the risk being owned to, or refused some other way: %v", err)
 	}
-	if err := conn.Call(ctx, "pool.snapshot.rename", []any{first + "@taken", map[string]any{"new_name": first + "@renamed", "force": true}}, nil); err != nil {
+	// with the risk owned to, a 27.0.0 still refuses: it hands the snapshot to the call that renames datasets, which takes none
+	err = conn.Call(ctx, "pool.snapshot.rename", []any{first + "@taken", map[string]any{"new_name": first + "@renamed", "force": true}}, nil)
+	if !truenasrpc.IsInvalid(err) || !strings.Contains(err.Error(), "zfs.resource.snapshot.rename") {
+		t.Errorf("pool.snapshot.rename renames a snapshot again, or is refused some other way: %v", err)
+	}
+	if err := conn.Call(ctx, "zfs.resource.snapshot.rename", []any{map[string]any{"current_name": first + "@taken", "new_name": first + "@renamed"}}, nil); err != nil {
 		t.Fatalf("renaming the snapshot: %v", err)
 	}
 	if has := snapshotsOf(ctx, t, conn, first); !slices.Equal(has, []string{first + "@renamed"}) {
@@ -53,8 +58,9 @@ func TestASnapshotIsRenamedAndACopyMadeFromItTakesTheDatasetsPlace(t *testing.T)
 	if err := conn.Call(ctx, "pool.snapshot.update", []any{first + "@renamed", map[string]any{"user_properties_update": []any{map[string]any{"key": "tests:why", "value": "kept for a reason"}}}}, &noted); err != nil {
 		t.Fatalf("putting a note on the snapshot: %v", err)
 	}
-	if !strings.Contains(string(noted.Properties["tests:why"]), "kept for a reason") {
-		t.Errorf("the note on the snapshot reads back as %s", noted.Properties["tests:why"])
+	// a 27.0.0 takes the note and keeps none of it: the step that wrote it is switched off in its source, and nothing has taken its place
+	if strings.Contains(string(noted.Properties["tests:why"]), "kept for a reason") {
+		t.Error("pool.snapshot.update keeps a snapshot's note again, where a 27.0.0 dropped it")
 	}
 
 	if err := conn.Call(ctx, "pool.snapshot.clone", []any{map[string]any{"snapshot": first + "@renamed", "dataset_dst": second}}, nil); err != nil {

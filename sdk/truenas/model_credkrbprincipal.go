@@ -7,6 +7,6 @@ type CredKRBPrincipal struct {
 	// Credential type identifier for Kerberos principal authentication.
 	CredentialType CredKRBPrincipalCredentialType `json:"credential_type,omitempty"`
 
-	// A kerberos principal is a unique identity to which Kerberos can assign tickets. The specified kerberos     principal must have an entry within a keytab on the TrueNAS server.
+	// A kerberos principal is a unique identity to which Kerberos can assign tickets. The specified kerberos principal must have an entry within a keytab on the TrueNAS server.
 	Principal string `json:"principal,omitempty"`
 }

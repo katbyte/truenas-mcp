@@ -6,7 +6,7 @@ package truenas
 //
 // Options for committing interface changes.
 type InterfaceCommitOptions struct {
-	// Number of seconds to wait for the checkin call to acknowledge the interface changes happened as planned from     the user. If checkin does not happen within this period of time, the changes will get reverted.
+	// Number of seconds to wait for the checkin call to acknowledge the interface changes happened as planned from the user. If checkin does not happen within this period of time, the changes will get reverted.
 	CheckinTimeout int `json:"checkin_timeout,omitempty"`
 
 	// Roll back changes in case they fail to apply.

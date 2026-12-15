@@ -13,8 +13,6 @@ import (
 //
 // filters: List of filters for query results.
 //
-// options: Query options including pagination, ordering, and additional parameters.
-//
 // It changes nothing on the server.
 func (c Client) Status(ctx context.Context, filters []any, options truenas.FcportStatusOptions) (result truenas.FcportStatusResponse, err error) {
 	params := client.CallParams(0, filters, options)

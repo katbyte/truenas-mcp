@@ -3,8 +3,6 @@
 package truenas
 
 // IscsiExtentQueryResultItem is the "IscsiExtentQueryResultItem" schema.
-//
-// The created iSCSI extent configuration.
 type IscsiExtentQueryResultItem struct {
 	// Available space threshold percentage or `null` to disable.
 	AvailThreshold int `json:"avail_threshold,omitempty"`
@@ -14,6 +12,9 @@ type IscsiExtentQueryResultItem struct {
 
 	// Optional comment describing the extent.
 	Comment string `json:"comment,omitempty"`
+
+	// The ZFS dataset containing the file-based extent (e.g., 'tank/iscsi'). Returns `null` for non-FILE extent types (DISK, ZVOL) or if the FILE path cannot be resolved yet (encrypted dataset not unlocked, etc.). This is a read-only field automatically populated from "path".
+	Dataset string `json:"dataset,omitempty"`
 
 	// Disk device to use for the extent or `null` if using a file.
 	Disk string `json:"disk,omitempty"`
@@ -51,6 +52,9 @@ type IscsiExtentQueryResultItem struct {
 
 	// Product ID string for the extent or `null` for default.
 	ProductId string `json:"product_id,omitempty"`
+
+	// The path of the file-based extent relative to the dataset mountpoint (e.g., 'extents/lun0.img'). An empty string indicates the file is at the dataset root. Returns `null` for non-FILE types or if the path cannot be resolved yet. This is a read-only field automatically populated from "path".
+	RelativePath string `json:"relative_path,omitempty"`
 
 	// Whether the extent is read-only.
 	Ro bool `json:"ro"`

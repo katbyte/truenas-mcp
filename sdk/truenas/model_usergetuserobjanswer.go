@@ -6,7 +6,7 @@ package truenas
 //
 // User account information in Unix passwd format.
 type UserGetUserObjAnswer struct {
-	// Optional array of group IDs for groups of which this account is a member. If `get_groups` is not specified,     this value will be `null`.
+	// Optional array of group IDs for groups of which this account is a member. If `get_groups` is not specified, this value will be `null`.
 	Grouplist []int `json:"grouplist,omitzero"`
 
 	// The account is local to TrueNAS or provided by a directory service.

@@ -87,14 +87,13 @@ func TestACertificateSaysWhenItRunsOutAndOneThatHasIsNotTakenForTheNASItself(t *
 	ctx := within(t, 10*time.Minute)
 
 	// the certificate the NAS shows its own pages with, to put back if a test of what it refuses is not refused, and the time zone it keeps
+	// a NAS before 27 answered the whole certificate here, and a 27 its number alone
 	var shown struct {
-		Certificate struct {
-			ID int64 `json:"id"`
-		} `json:"ui_certificate"`
-		Zone string `json:"timezone"`
+		Certificate int64  `json:"ui_certificate"`
+		Zone        string `json:"timezone"`
 	}
-	if err := conn.Call(ctx, "system.general.config", nil, &shown); err != nil || shown.Certificate.ID == 0 {
-		t.Fatalf("reading which certificate the NAS shows its pages with: %d, %v", shown.Certificate.ID, err)
+	if err := conn.Call(ctx, "system.general.config", nil, &shown); err != nil || shown.Certificate == 0 {
+		t.Fatalf("reading which certificate the NAS shows its pages with: %d, %v", shown.Certificate, err)
 	}
 	zone, err := time.LoadLocation(shown.Zone)
 	if err != nil {
@@ -163,7 +162,7 @@ func TestACertificateSaysWhenItRunsOutAndOneThatHasIsNotTakenForTheNASItself(t *
 		if err == nil {
 			t.Error("a certificate that has run out is taken as the NAS's own")
 
-			if err := conn.Call(ctx, "system.general.update", []any{map[string]any{"ui_certificate": shown.Certificate.ID}}, nil); err != nil {
+			if err := conn.Call(ctx, "system.general.update", []any{map[string]any{"ui_certificate": shown.Certificate}}, nil); err != nil {
 				t.Fatalf("putting the NAS's own certificate back: %v", err)
 			}
 		} else if !truenasrpc.IsInvalid(err) || !strings.Contains(err.Error(), "expired") {

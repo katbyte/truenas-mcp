@@ -9,7 +9,7 @@ import "slices"
 // SMB2/3 transport encryption setting for the TrueNAS SMB server.
 //
 //   - `NEGOTIATE`: Enable negotiation of data encryption. Encrypt data only if the client explicitly requests it.
-//   - `DESIRED`: Enable negotiation of data encryption. Encrypt data on sessions and share connections for clients       that support it.
+//   - `DESIRED`: Enable negotiation of data encryption. Encrypt data on sessions and share connections for clients that support it.
 //   - `REQUIRED`: Require data encryption for sessions and share connections.
 //     NOTE: Clients that do not support encryption cannot access SMB shares.
 //   - `DEFAULT`: Use the TrueNAS SMB server default encryption settings. Currently, this is the same as `NEGOTIATE`.
@@ -38,9 +38,87 @@ func (v SmbEncryption) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForSmbEncryption(), string(v))
 }
 
+// SmbMinimumProtocol is the "SmbMinimumProtocol" enum.
+//
+// Minimum SMB protocol version permitted for client connections. `SMB1` enables legacy client support (not recommended). `SMB2` is the default. `SMB3` restricts access to modern clients only. NOTE: SMB2 and SMB3 are dialects of the same protocol family; setting `SMB3` as the minimum may break access for networked embedded devices that only support SMB2.
+type SmbMinimumProtocol string
+
+// Values of SmbMinimumProtocol.
+const (
+	SmbMinimumProtocolSMB1 SmbMinimumProtocol = "SMB1"
+	SmbMinimumProtocolSMB2 SmbMinimumProtocol = "SMB2"
+	SmbMinimumProtocolSMB3 SmbMinimumProtocol = "SMB3"
+)
+
+// PossibleValuesForSmbMinimumProtocol returns every value of SmbMinimumProtocol.
+func PossibleValuesForSmbMinimumProtocol() []string {
+	return []string{
+		string(SmbMinimumProtocolSMB1),
+		string(SmbMinimumProtocolSMB2),
+		string(SmbMinimumProtocolSMB3),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v SmbMinimumProtocol) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForSmbMinimumProtocol(), string(v))
+}
+
+// SmbSearchProtocols is the "SmbSearchProtocols" enum.
+type SmbSearchProtocols string
+
+// Values of SmbSearchProtocols.
+const (
+	SmbSearchProtocolsSPOTLIGHT SmbSearchProtocols = "SPOTLIGHT"
+)
+
+// PossibleValuesForSmbSearchProtocols returns every value of SmbSearchProtocols.
+func PossibleValuesForSmbSearchProtocols() []string {
+	return []string{
+		string(SmbSearchProtocolsSPOTLIGHT),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v SmbSearchProtocols) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForSmbSearchProtocols(), string(v))
+}
+
+// SmbStatusInfoLevel is the "SmbStatusInfoLevel" enum.
+//
+// Type of information requests. Defaults to "ALL".
+type SmbStatusInfoLevel string
+
+// Values of SmbStatusInfoLevel.
+const (
+	SmbStatusInfoLevelALL           SmbStatusInfoLevel = "ALL"
+	SmbStatusInfoLevelSESSIONS      SmbStatusInfoLevel = "SESSIONS"
+	SmbStatusInfoLevelSHARES        SmbStatusInfoLevel = "SHARES"
+	SmbStatusInfoLevelLOCKS         SmbStatusInfoLevel = "LOCKS"
+	SmbStatusInfoLevelBYTERANGE     SmbStatusInfoLevel = "BYTERANGE"
+	SmbStatusInfoLevelNOTIFICATIONS SmbStatusInfoLevel = "NOTIFICATIONS"
+)
+
+// PossibleValuesForSmbStatusInfoLevel returns every value of SmbStatusInfoLevel.
+func PossibleValuesForSmbStatusInfoLevel() []string {
+	return []string{
+		string(SmbStatusInfoLevelALL),
+		string(SmbStatusInfoLevelSESSIONS),
+		string(SmbStatusInfoLevelSHARES),
+		string(SmbStatusInfoLevelLOCKS),
+		string(SmbStatusInfoLevelBYTERANGE),
+		string(SmbStatusInfoLevelNOTIFICATIONS),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v SmbStatusInfoLevel) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForSmbStatusInfoLevel(), string(v))
+}
+
 // SmbUnixcharset is the "SmbUnixcharset" enum.
 //
-// Select character set for file names on local filesystem. Use this option only if you know the names are not     UTF-8.
+// Select character set for file names on local filesystem. Use this option only if you know the names are not UTF-8.
 type SmbUnixcharset string
 
 // Values of SmbUnixcharset.

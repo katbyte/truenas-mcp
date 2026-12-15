@@ -14,7 +14,7 @@ func TestOperationVmStop(t *testing.T) {
 	t.Parallel()
 
 	c, r := newCallRecorder(t, "", nil)
-	_, err := c.Stop(t.Context(), 7, truenas.VmStopOptions{})
+	_, err := c.Stop(t.Context(), 7, truenas.StopOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -27,13 +27,13 @@ func TestOperationVmStop(t *testing.T) {
 
 	// a call the server refuses is an error carrying what it said
 	c, _ = newCallRecorder(t, "", &client.CallError{Method: "vm.stop", Code: -32001, Errno: 2, ErrName: "ENOENT", Reason: "not there"})
-	if _, err = c.Stop(t.Context(), 7, truenas.VmStopOptions{}); !client.IsNotFound(err) || client.CallErrorOf(err) == nil {
+	if _, err = c.Stop(t.Context(), 7, truenas.StopOptions{}); !client.IsNotFound(err) || client.CallErrorOf(err) == nil {
 		t.Errorf("a refused call = %v", err)
 	}
 
 	// an argument the server does not insist on is left off the end when it is not set
 	c, r = newCallRecorder(t, "", nil)
-	if _, err = c.Stop(t.Context(), 7, truenas.VmStopOptions{}); err != nil {
+	if _, err = c.Stop(t.Context(), 7, truenas.StopOptions{}); err != nil {
 		t.Fatal(err)
 	}
 	if want := []any{7}; !reflect.DeepEqual(r.params, want) {
@@ -41,7 +41,7 @@ func TestOperationVmStop(t *testing.T) {
 	}
 
 	// the call itself, for a connection that starts the job and follows it
-	if method, params := StopCall(7, truenas.VmStopOptions{}); method != "vm.stop" || !reflect.DeepEqual(params, []any{7}) {
+	if method, params := StopCall(7, truenas.StopOptions{}); method != "vm.stop" || !reflect.DeepEqual(params, []any{7}) {
 		t.Errorf("Call = %q, %#v", method, params)
 	}
 }

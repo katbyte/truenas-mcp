@@ -14,12 +14,12 @@ type IPAConfig struct {
 	Hostname    string               `json:"hostname,omitempty"`
 	ServiceType IPAConfigServiceType `json:"service_type,omitempty"`
 
-	// Settings for the IPA SMB domain. TrueNAS detects these settings during IPA join. Some IPA domains may not     include SMB schema configuration.
+	// Settings for the IPA SMB domain. TrueNAS detects these settings during IPA join. Some IPA domains may not include SMB schema configuration.
 	SmbDomain *IPASMBDomain `json:"smb_domain,omitempty"`
 
-	// The name of the IPA server that TrueNAS uses to build URLs when it joins or leaves the IPA domain.     Example: "ipa.example.internal".
+	// The name of the IPA server that TrueNAS uses to build URLs when it joins or leaves the IPA domain. Example: "ipa.example.internal".
 	TargetServer string `json:"target_server,omitempty"`
 
-	// If `False`, TrueNAS does not validate certificates from the remote LDAP server. It is better to use valid     certificates or import them into the TrueNAS server's trusted certificate store.
+	// If `False`, TrueNAS does not validate certificates from the remote LDAP server. It is better to use valid certificates or import them into the TrueNAS server's trusted certificate store.
 	ValidateCertificates *bool `json:"validate_certificates,omitempty"`
 }

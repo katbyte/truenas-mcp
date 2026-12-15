@@ -15,23 +15,34 @@ type InterfaceUpdateData struct {
 	// Human-readable description of the interface.
 	Description string `json:"description,omitempty"`
 
-	// Enable MAC address learning for bridge interfaces. When enabled, the bridge learns MAC addresses     from incoming frames and builds a forwarding table to optimize traffic flow.
+	// Enable MAC address learning for bridge interfaces. When enabled, the bridge learns MAC addresses from incoming frames and builds a forwarding table to optimize traffic flow.
 	EnableLearning *bool `json:"enable_learning,omitempty"`
 
-	// List of IP aliases for failover configuration. These IPs are assigned to the interface during normal     operation and migrate during failover.
+	// List of IP aliases for failover configuration. These IPs are assigned to the interface during normal operation and migrate during failover.
 	FailoverAliases []InterfaceCreateFailoverAlias `json:"failover_aliases,omitzero"`
 
-	// Whether this interface is critical for failover functionality. Critical interfaces are monitored for     failover events and can trigger failover when they fail.
+	// Whether this interface is critical for failover functionality. Critical interfaces are monitored for failover events and can trigger failover when they fail.
 	FailoverCritical *bool `json:"failover_critical,omitempty"`
 
-	// Failover group identifier for clustering. Interfaces in the same group fail over together during     failover events.
+	// Failover group identifier for clustering. Interfaces in the same group fail over together during failover events.
 	FailoverGroup int `json:"failover_group,omitempty"`
 
-	// Virtual Host ID for VRRP failover configuration. Must be unique within the VRRP group and match     between failover nodes.
+	// Virtual Host ID for VRRP failover configuration. Must be unique within the VRRP group and match between failover nodes.
 	FailoverVhid int `json:"failover_vhid,omitempty"`
 
-	// List of virtual IP aliases for failover configuration. These are shared IPs that float between nodes     during failover events.
+	// List of virtual IP aliases for failover configuration. These are shared IPs that float between nodes during failover events.
 	FailoverVirtualAliases []InterfaceCreateFailoverAlias `json:"failover_virtual_aliases,omitzero"`
+
+	// Forward Error Correction (FEC) mode. Only valid for physical interfaces.
+	//
+	// Configuring this field is only available on enterprise systems. It should be used as directed by TrueNAS Support for resolving link negotiation failures due to FEC mismatches with the upstream switch. Improper configuration of this field can cause a healthy interface to go down.
+	//
+	// * "AUTO": Selects the best FEC mode based on cable/port capabilities
+	// * "RS": RS-FEC (Reed-Solomon), often used for 25GbE/100GbE+ NICs
+	// * "BASER": BaseR-FEC (FireCode)
+	// * "OFF": Disables FEC
+	// * "LLRS": Low Latency Reed-Solomon FEC, used for 25GBASE-KR/CR
+	FecMode InterfaceUpdateDataFecMode `json:"fec_mode,omitempty"`
 
 	// Enable IPv4 DHCP for automatic IP address assignment.
 	Ipv4Dhcp *bool `json:"ipv4_dhcp,omitempty"`
@@ -39,13 +50,13 @@ type InterfaceUpdateData struct {
 	// Enable IPv6 autoconfiguration.
 	Ipv6Auto *bool `json:"ipv6_auto,omitempty"`
 
-	// LACP data unit transmission rate. SLOW sends LACPDUs every 30 seconds, FAST sends every 1 second for     quicker link failure detection.
+	// LACP data unit transmission rate. SLOW sends LACPDUs every 30 seconds, FAST sends every 1 second for quicker link failure detection.
 	LacpduRate InterfaceDataLacpduRate `json:"lacpdu_rate,omitempty"`
 
 	// List of interface names to include in the link aggregation group.
 	LagPorts []string `json:"lag_ports,omitzero"`
 
-	// Link aggregation protocol to use for bonding interfaces. LACP uses 802.3ad dynamic negotiation,     FAILOVER provides active-backup, LOADBALANCE and ROUNDROBIN distribute traffic across links.
+	// Link aggregation protocol to use for bonding interfaces. LACP uses 802.3ad dynamic negotiation, FAILOVER provides active-backup, LOADBALANCE and ROUNDROBIN distribute traffic across links.
 	LagProtocol InterfaceDataLagProtocol `json:"lag_protocol,omitempty"`
 
 	// Maximum transmission unit size for the interface (68-9216 bytes).
@@ -54,18 +65,18 @@ type InterfaceUpdateData struct {
 	// Generate a name if not provided based on `type`, e.g. "br0", "bond1", "vlan0".
 	Name string `json:"name,omitempty"`
 
-	// Enable Spanning Tree Protocol for bridge interfaces. STP prevents network loops by blocking redundant     paths and enables automatic failover when the primary path fails.
+	// Enable Spanning Tree Protocol for bridge interfaces. STP prevents network loops by blocking redundant paths and enables automatic failover when the primary path fails.
 	Stp *bool `json:"stp,omitempty"`
 
 	// Parent interface for VLAN configuration.
 	VlanParentInterface string `json:"vlan_parent_interface,omitempty"`
 
-	// Priority Code Point for VLAN traffic prioritization (0-7). Values 0-7 map to different QoS priority levels,     with 0 being lowest and 7 highest priority.
+	// Priority Code Point for VLAN traffic prioritization (0-7). Values 0-7 map to different QoS priority levels, with 0 being lowest and 7 highest priority.
 	VlanPcp int `json:"vlan_pcp,omitempty"`
 
 	// VLAN tag number (1-4094).
 	VlanTag int `json:"vlan_tag,omitempty"`
 
-	// Transmit hash policy for load balancing in link aggregation. LAYER2 uses MAC addresses, LAYER2+3 adds IP     addresses, and LAYER3+4 includes TCP/UDP ports for distribution.
+	// Transmit hash policy for load balancing in link aggregation. LAYER2 uses MAC addresses, LAYER2+3 adds IP addresses, and LAYER3+4 includes TCP/UDP ports for distribution.
 	XmitHashPolicy InterfaceDataXmitHashPolicy `json:"xmit_hash_policy,omitempty"`
 }

@@ -6,25 +6,25 @@ import "errors"
 
 // AppGetInstanceResponse is the result of AppGetInstance.
 //
-// Answer is the AppQueryResultItem answered, nil when the server answered none (a 204), which
+// Answer is the AppGetInstanceAnswer answered, nil when the server answered none (a 204), which
 // Answered tells. The same record is embedded, so res.Answer.Name may be read as
 // res.Name; when nothing was answered the embedded record is a zero one, so that
 // read is empty rather than a panic. Only the method sets the two; a response built
 // by hand sets both or neither.
 type AppGetInstanceResponse struct {
-	Answer *AppQueryResultItem
-	*AppQueryResultItem
+	Answer *AppGetInstanceAnswer
+	*AppGetInstanceAnswer
 }
 
 // Answered reports whether the server answered and the answer was decoded:
 // false for a call that failed.
 func (r AppGetInstanceResponse) Answered() bool { return r.Answer != nil }
 
-// Record is the AppQueryResultItem answered, as a value to change and write back, or an
+// Record is the AppGetInstanceAnswer answered, as a value to change and write back, or an
 // error when the server answered none.
-func (r AppGetInstanceResponse) Record() (AppQueryResultItem, error) {
+func (r AppGetInstanceResponse) Record() (AppGetInstanceAnswer, error) {
 	if r.Answer == nil {
-		return AppQueryResultItem{}, errors.New("no AppQueryResultItem answered by AppGetInstance")
+		return AppGetInstanceAnswer{}, errors.New("no AppGetInstanceAnswer answered by AppGetInstance")
 	}
 
 	return *r.Answer, nil

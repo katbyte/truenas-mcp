@@ -11,10 +11,10 @@ import (
 
 // Update calls ups.update. Update UPS Service Configuration.
 //
-// upsUpdate: UPSUpdateArgs parameters.
-func (c Client) Update(ctx context.Context, upsUpdate truenas.UpsUpdate) (result truenas.UpsUpdateResponse, err error) {
+// data: Data to update the UPS configuration.
+func (c Client) Update(ctx context.Context, data truenas.UpsUpdateData) (result truenas.UpsUpdateResponse, err error) {
 	result.UpsUpdateAnswer = &truenas.UpsUpdateAnswer{}
-	params := client.CallParams(1, upsUpdate)
+	params := client.CallParams(1, data)
 	var answer truenas.UpsUpdateAnswer
 	if err := c.Caller.Call(ctx, "ups.update", params, &answer); err != nil {
 		return result, err

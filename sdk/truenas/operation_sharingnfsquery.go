@@ -4,7 +4,7 @@ package truenas
 
 // SharingNfsQueryResponse is the result of SharingNfsQuery.
 type SharingNfsQueryResponse struct {
-	Answer []NfsShareQueryResultItem
+	Answer []SharingNFSQueryResultItem
 }
 
 // Answered reports whether the server answered and the answer was decoded:

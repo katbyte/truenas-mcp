@@ -168,6 +168,32 @@ func (v VMQueryResultItemTime) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForVMQueryResultItemTime(), string(v))
 }
 
+// VMQueryResultItemVideoModel is the "VMQueryResultItemVideoModel" enum.
+//
+// Emulated video adapter presented to the guest.
+type VMQueryResultItemVideoModel string
+
+// Values of VMQueryResultItemVideoModel.
+const (
+	VMQueryResultItemVideoModelQXL    VMQueryResultItemVideoModel = "QXL"
+	VMQueryResultItemVideoModelVGA    VMQueryResultItemVideoModel = "VGA"
+	VMQueryResultItemVideoModelVIRTIO VMQueryResultItemVideoModel = "VIRTIO"
+)
+
+// PossibleValuesForVMQueryResultItemVideoModel returns every value of VMQueryResultItemVideoModel.
+func PossibleValuesForVMQueryResultItemVideoModel() []string {
+	return []string{
+		string(VMQueryResultItemVideoModelQXL),
+		string(VMQueryResultItemVideoModelVGA),
+		string(VMQueryResultItemVideoModelVIRTIO),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v VMQueryResultItemVideoModel) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForVMQueryResultItemVideoModel(), string(v))
+}
+
 // VmBootloader is the "VmBootloader" enum.
 //
 // Boot firmware type. `UEFI` for modern UEFI, `UEFI_CSM` for legacy BIOS compatibility.
@@ -311,3 +337,27 @@ func PossibleValuesForVmTime() []string {
 
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v VmTime) Known() bool { return v == "" || slices.Contains(PossibleValuesForVmTime(), string(v)) }
+
+// VmVideoModel is the "VmVideoModel" enum.
+type VmVideoModel string
+
+// Values of VmVideoModel.
+const (
+	VmVideoModelQXL    VmVideoModel = "QXL"
+	VmVideoModelVGA    VmVideoModel = "VGA"
+	VmVideoModelVIRTIO VmVideoModel = "VIRTIO"
+)
+
+// PossibleValuesForVmVideoModel returns every value of VmVideoModel.
+func PossibleValuesForVmVideoModel() []string {
+	return []string{
+		string(VmVideoModelQXL),
+		string(VmVideoModelVGA),
+		string(VmVideoModelVIRTIO),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v VmVideoModel) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForVmVideoModel(), string(v))
+}

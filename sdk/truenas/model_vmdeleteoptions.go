@@ -6,7 +6,7 @@ package truenas
 //
 // Options controlling the VM deletion process.
 type VmDeleteOptions struct {
-	// Force deletion even if the VM is currently running.
+	// Delete a running or suspended VM by stopping it first. Without this, deleting an active VM is rejected. Also causes failures to destroy associated ZFS volumes to be logged and ignored rather than aborting the deletion.
 	Force *bool `json:"force,omitempty"`
 
 	// Delete associated ZFS volumes when deleting the VM.

@@ -6,6 +6,9 @@ package truenas
 //
 // The created NVMe-oF namespace configuration.
 type NVMetNamespaceQueryResultItem struct {
+	// The ZFS dataset containing the file-based namespace (e.g., 'tank/nvmet'). Returns `null` for ZVOL-based namespaces or if the FILE path cannot be resolved yet (encrypted dataset not unlocked, etc.). This is a read-only field automatically populated from "device_path".
+	Dataset string `json:"dataset,omitempty"`
+
 	// Namespace Globally Unique Identifier for the namespace.
 	DeviceNguid string `json:"device_nguid,omitempty"`
 
@@ -36,7 +39,7 @@ type NVMetNamespaceQueryResultItem struct {
 
 	// Reflect the locked state of the namespace.
 	//
-	// The underlying `device_path` could be an encrypted ZVOL, or a file on an encrypted dataset. In either case     `locked` will be `True` if the underlying entity is locked.
+	// The underlying `device_path` could be an encrypted ZVOL, or a file on an encrypted dataset. In either case `locked` will be `True` if the underlying entity is locked.
 	Locked *bool `json:"locked,omitempty"`
 
 	// Namespace ID (NSID).
@@ -45,6 +48,9 @@ type NVMetNamespaceQueryResultItem struct {
 	//
 	// If not supplied during `namespace` creation then the next available NSID will be used.
 	Nsid int `json:"nsid,omitempty"`
+
+	// The path of the file-based namespace relative to the dataset mountpoint (e.g., 'namespaces/ns1.img'). An empty string indicates the file is at the dataset root. Returns `null` for ZVOL-based namespaces or if the path cannot be resolved yet. This is a read-only field automatically populated from "device_path".
+	RelativePath string `json:"relative_path,omitempty"`
 
 	// NVMe-oF subsystem that contains this namespace.
 	Subsys *NVMetSubsysQueryResultItem `json:"subsys,omitempty"`

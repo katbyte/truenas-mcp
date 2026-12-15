@@ -28,7 +28,7 @@ func (v ADIdmapIdmapBackend) Known() bool {
 
 // ADIdmapSchemaMode is the "AD_IdmapSchemaMode" enum.
 //
-// The schema mode the idmap backend uses to query Active Directory for user and group information. The RFC2307     schema applies to Windows Server 2003 R2 and newer. The Services for Unix (SFU) schema applies to versions before     Windows Server 2003 R2.
+// The schema mode the idmap backend uses to query Active Directory for user and group information. The RFC2307 schema applies to Windows Server 2003 R2 and newer. The Services for Unix (SFU) schema applies to versions before Windows Server 2003 R2.
 type ADIdmapSchemaMode string
 
 // Values of ADIdmapSchemaMode.
@@ -276,6 +276,28 @@ func (v AuthRespAuthRedirectResponseType) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForAuthRespAuthRedirectResponseType(), string(v))
 }
 
+// AuthRespDeniedResponseType is the "AuthRespDeniedResponseType" enum.
+//
+// Authentication response type indicating that the credential lacks API access.
+type AuthRespDeniedResponseType string
+
+// Values of AuthRespDeniedResponseType.
+const (
+	AuthRespDeniedResponseTypeDENIED AuthRespDeniedResponseType = "DENIED"
+)
+
+// PossibleValuesForAuthRespDeniedResponseType returns every value of AuthRespDeniedResponseType.
+func PossibleValuesForAuthRespDeniedResponseType() []string {
+	return []string{
+		string(AuthRespDeniedResponseTypeDENIED),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v AuthRespDeniedResponseType) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForAuthRespDeniedResponseType(), string(v))
+}
+
 // AuthRespExpiredResponseType is the "AuthRespExpiredResponseType" enum.
 //
 // Authentication response type indicating the session or token has expired.
@@ -318,6 +340,52 @@ func PossibleValuesForAuthRespOTPRequiredResponseType() []string {
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v AuthRespOTPRequiredResponseType) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForAuthRespOTPRequiredResponseType(), string(v))
+}
+
+// AuthRespScramResponseType is the "AuthRespScramResponseType" enum.
+//
+// Authentication response type indicating a SCRAM server response.
+type AuthRespScramResponseType string
+
+// Values of AuthRespScramResponseType.
+const (
+	AuthRespScramResponseTypeSCRAMRESPONSE AuthRespScramResponseType = "SCRAM_RESPONSE"
+)
+
+// PossibleValuesForAuthRespScramResponseType returns every value of AuthRespScramResponseType.
+func PossibleValuesForAuthRespScramResponseType() []string {
+	return []string{
+		string(AuthRespScramResponseTypeSCRAMRESPONSE),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v AuthRespScramResponseType) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForAuthRespScramResponseType(), string(v))
+}
+
+// AuthRespScramScramType is the "AuthRespScramScramType" enum.
+//
+// The type of server response. The SERVER_FIRST_RESPONSE will contain nonce, salt, and iterations. The SERVER_FINAL_RESPONSE will contain the server verification proof for client mutual validation.
+type AuthRespScramScramType string
+
+// Values of AuthRespScramScramType.
+const (
+	AuthRespScramScramTypeSERVERFIRSTRESPONSE AuthRespScramScramType = "SERVER_FIRST_RESPONSE"
+	AuthRespScramScramTypeSERVERFINALRESPONSE AuthRespScramScramType = "SERVER_FINAL_RESPONSE"
+)
+
+// PossibleValuesForAuthRespScramScramType returns every value of AuthRespScramScramType.
+func PossibleValuesForAuthRespScramScramType() []string {
+	return []string{
+		string(AuthRespScramScramTypeSERVERFIRSTRESPONSE),
+		string(AuthRespScramScramTypeSERVERFINALRESPONSE),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v AuthRespScramScramType) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForAuthRespScramScramType(), string(v))
 }
 
 // AuthRespSuccessAuthenticator is the "AuthRespSuccessAuthenticator" enum.
@@ -364,6 +432,58 @@ func PossibleValuesForAuthRespSuccessResponseType() []string {
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v AuthRespSuccessResponseType) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForAuthRespSuccessResponseType(), string(v))
+}
+
+// AuthSCRAMMechanism is the "AuthSCRAMMechanism" enum.
+//
+// Authentication mechanism that implements SHA512-based RFC5802 authentication. The authentication mechanism provides replay resistence and capability for mutual validation of server and client sessions.
+//
+// The authentication mechanism is currently limited to API key credentials, but at a future point will be expanded to cover local user authentication.
+//
+// Channel binding (RFC 5929 tls-server-end-point) is supported and negotiated per exchange. A client that requires it sends a `p=tls-server-end-point` gs2 header over a TLS connection (see `rfc_str`) and the server verifies it against the certificate it serves; binding is only honored over TLS and remains optional, so clients that do not request it still authenticate.
+//
+// C and python libraries to for managing the client-side portion of the authentication exchanges are provided at https://github.com/truenas/truenas_scram.
+type AuthSCRAMMechanism string
+
+// Values of AuthSCRAMMechanism.
+const (
+	AuthSCRAMMechanismSCRAM AuthSCRAMMechanism = "SCRAM"
+)
+
+// PossibleValuesForAuthSCRAMMechanism returns every value of AuthSCRAMMechanism.
+func PossibleValuesForAuthSCRAMMechanism() []string {
+	return []string{
+		string(AuthSCRAMMechanismSCRAM),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v AuthSCRAMMechanism) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForAuthSCRAMMechanism(), string(v))
+}
+
+// AuthSCRAMScramType is the "AuthSCRAMScramType" enum.
+//
+// Scram message type from client. The scram types indicate the message type that is represented by the `rfc_str` field. CLIENT_FIRST_MESSAGE - this corresponds with the client-first-message as defined in RFC5802. CLIENT_FINAL_MESSAGE - this corresponds with the client-final-message as defined in RFC5802.
+type AuthSCRAMScramType string
+
+// Values of AuthSCRAMScramType.
+const (
+	AuthSCRAMScramTypeCLIENTFIRSTMESSAGE AuthSCRAMScramType = "CLIENT_FIRST_MESSAGE"
+	AuthSCRAMScramTypeCLIENTFINALMESSAGE AuthSCRAMScramType = "CLIENT_FINAL_MESSAGE"
+)
+
+// PossibleValuesForAuthSCRAMScramType returns every value of AuthSCRAMScramType.
+func PossibleValuesForAuthSCRAMScramType() []string {
+	return []string{
+		string(AuthSCRAMScramTypeCLIENTFIRSTMESSAGE),
+		string(AuthSCRAMScramTypeCLIENTFINALMESSAGE),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v AuthSCRAMScramType) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForAuthSCRAMScramType(), string(v))
 }
 
 // AuthTokenPlainMechanism is the "AuthTokenPlainMechanism" enum.
@@ -454,28 +574,6 @@ func (v BoxCredentialsModelType) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForBoxCredentialsModelType(), string(v))
 }
 
-// CDROMDevType is the "CDROMDevType" enum.
-//
-// Device type identifier for CD-ROM/DVD optical drives.
-type CDROMDevType string
-
-// Values of CDROMDevType.
-const (
-	CDROMDevTypeCDROM CDROMDevType = "CDROM"
-)
-
-// PossibleValuesForCDROMDevType returns every value of CDROMDevType.
-func PossibleValuesForCDROMDevType() []string {
-	return []string{
-		string(CDROMDevTypeCDROM),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v CDROMDevType) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForCDROMDevType(), string(v))
-}
-
 // CloudFlareSchemaAuthenticator is the "CloudFlareSchemaAuthenticator" enum.
 //
 // DNS authenticator type identifier for Cloudflare.
@@ -496,6 +594,144 @@ func PossibleValuesForCloudFlareSchemaAuthenticator() []string {
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v CloudFlareSchemaAuthenticator) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForCloudFlareSchemaAuthenticator(), string(v))
+}
+
+// ContainerFilesystemDeviceDtype is the "ContainerFilesystemDeviceDtype" enum.
+//
+// Device type identifier for FILESYSTEM devices.
+type ContainerFilesystemDeviceDtype string
+
+// Values of ContainerFilesystemDeviceDtype.
+const (
+	ContainerFilesystemDeviceDtypeFILESYSTEM ContainerFilesystemDeviceDtype = "FILESYSTEM"
+)
+
+// PossibleValuesForContainerFilesystemDeviceDtype returns every value of ContainerFilesystemDeviceDtype.
+func PossibleValuesForContainerFilesystemDeviceDtype() []string {
+	return []string{
+		string(ContainerFilesystemDeviceDtypeFILESYSTEM),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v ContainerFilesystemDeviceDtype) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForContainerFilesystemDeviceDtype(), string(v))
+}
+
+// ContainerGPUDeviceDtype is the "ContainerGPUDeviceDtype" enum.
+//
+// Device type identifier for GPU devices.
+type ContainerGPUDeviceDtype string
+
+// Values of ContainerGPUDeviceDtype.
+const (
+	ContainerGPUDeviceDtypeGPU ContainerGPUDeviceDtype = "GPU"
+)
+
+// PossibleValuesForContainerGPUDeviceDtype returns every value of ContainerGPUDeviceDtype.
+func PossibleValuesForContainerGPUDeviceDtype() []string {
+	return []string{
+		string(ContainerGPUDeviceDtypeGPU),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v ContainerGPUDeviceDtype) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForContainerGPUDeviceDtype(), string(v))
+}
+
+// ContainerGPUDeviceGpuType is the "ContainerGPUDeviceGpuType" enum.
+//
+// GPU device type.
+type ContainerGPUDeviceGpuType string
+
+// Values of ContainerGPUDeviceGpuType.
+const (
+	ContainerGPUDeviceGpuTypeAMD    ContainerGPUDeviceGpuType = "AMD"
+	ContainerGPUDeviceGpuTypeINTEL  ContainerGPUDeviceGpuType = "INTEL"
+	ContainerGPUDeviceGpuTypeNVIDIA ContainerGPUDeviceGpuType = "NVIDIA"
+)
+
+// PossibleValuesForContainerGPUDeviceGpuType returns every value of ContainerGPUDeviceGpuType.
+func PossibleValuesForContainerGPUDeviceGpuType() []string {
+	return []string{
+		string(ContainerGPUDeviceGpuTypeAMD),
+		string(ContainerGPUDeviceGpuTypeINTEL),
+		string(ContainerGPUDeviceGpuTypeNVIDIA),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v ContainerGPUDeviceGpuType) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForContainerGPUDeviceGpuType(), string(v))
+}
+
+// ContainerNICDeviceDtype is the "ContainerNICDeviceDtype" enum.
+//
+// Device type identifier for network interface cards.
+type ContainerNICDeviceDtype string
+
+// Values of ContainerNICDeviceDtype.
+const (
+	ContainerNICDeviceDtypeNIC ContainerNICDeviceDtype = "NIC"
+)
+
+// PossibleValuesForContainerNICDeviceDtype returns every value of ContainerNICDeviceDtype.
+func PossibleValuesForContainerNICDeviceDtype() []string {
+	return []string{
+		string(ContainerNICDeviceDtypeNIC),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v ContainerNICDeviceDtype) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForContainerNICDeviceDtype(), string(v))
+}
+
+// ContainerNICDeviceType is the "ContainerNICDeviceType" enum.
+//
+// Network interface controller type. `E1000` for Intel compatibility, `VIRTIO` for performance.
+type ContainerNICDeviceType string
+
+// Values of ContainerNICDeviceType.
+const (
+	ContainerNICDeviceTypeE1000  ContainerNICDeviceType = "E1000"
+	ContainerNICDeviceTypeVIRTIO ContainerNICDeviceType = "VIRTIO"
+)
+
+// PossibleValuesForContainerNICDeviceType returns every value of ContainerNICDeviceType.
+func PossibleValuesForContainerNICDeviceType() []string {
+	return []string{
+		string(ContainerNICDeviceTypeE1000),
+		string(ContainerNICDeviceTypeVIRTIO),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v ContainerNICDeviceType) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForContainerNICDeviceType(), string(v))
+}
+
+// ContainerUSBDeviceDtype is the "ContainerUSBDeviceDtype" enum.
+//
+// Device type identifier for USB devices.
+type ContainerUSBDeviceDtype string
+
+// Values of ContainerUSBDeviceDtype.
+const (
+	ContainerUSBDeviceDtypeUSB ContainerUSBDeviceDtype = "USB"
+)
+
+// PossibleValuesForContainerUSBDeviceDtype returns every value of ContainerUSBDeviceDtype.
+func PossibleValuesForContainerUSBDeviceDtype() []string {
+	return []string{
+		string(ContainerUSBDeviceDtypeUSB),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v ContainerUSBDeviceDtype) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForContainerUSBDeviceDtype(), string(v))
 }
 
 // CredKRBPrincipalCredentialType is the "CredKRBPrincipalCredentialType" enum.
@@ -606,6 +842,28 @@ func PossibleValuesForDISABLEDACLResultAcltype() []string {
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v DISABLEDACLResultAcltype) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForDISABLEDACLResultAcltype(), string(v))
+}
+
+// DefaultIdmapConfigurationType is the "DefaultIdmapConfigurationType" enum.
+//
+// Configuration type for default ID mapping.
+type DefaultIdmapConfigurationType string
+
+// Values of DefaultIdmapConfigurationType.
+const (
+	DefaultIdmapConfigurationTypeDEFAULT DefaultIdmapConfigurationType = "DEFAULT"
+)
+
+// PossibleValuesForDefaultIdmapConfigurationType returns every value of DefaultIdmapConfigurationType.
+func PossibleValuesForDefaultIdmapConfigurationType() []string {
+	return []string{
+		string(DefaultIdmapConfigurationTypeDEFAULT),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v DefaultIdmapConfigurationType) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForDefaultIdmapConfigurationType(), string(v))
 }
 
 // DefaultOptPurpose is the "DefaultOptPurpose" enum.
@@ -730,28 +988,6 @@ func (v DiskAdvpowermgmt) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForDiskAdvpowermgmt(), string(v))
 }
 
-// DiskDevType is the "DiskDevType" enum.
-//
-// Device type identifier for virtual disk devices.
-type DiskDevType string
-
-// Values of DiskDevType.
-const (
-	DiskDevTypeDISK DiskDevType = "DISK"
-)
-
-// PossibleValuesForDiskDevType returns every value of DiskDevType.
-func PossibleValuesForDiskDevType() []string {
-	return []string{
-		string(DiskDevTypeDISK),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v DiskDevType) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForDiskDevType(), string(v))
-}
-
 // DiskHddstandby is the "DiskHddstandby" enum.
 //
 // Hard disk standby timer in minutes or `ALWAYS ON` to disable standby.
@@ -792,32 +1028,6 @@ func PossibleValuesForDiskHddstandby() []string {
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v DiskHddstandby) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForDiskHddstandby(), string(v))
-}
-
-// DiskIoBus is the "DiskIoBus" enum.
-//
-// Storage bus type for optimal performance and compatibility.
-type DiskIoBus string
-
-// Values of DiskIoBus.
-const (
-	DiskIoBusNVME       DiskIoBus = "NVME"
-	DiskIoBusVIRTIOBLK  DiskIoBus = "VIRTIO-BLK"
-	DiskIoBusVIRTIOSCSI DiskIoBus = "VIRTIO-SCSI"
-)
-
-// PossibleValuesForDiskIoBus returns every value of DiskIoBus.
-func PossibleValuesForDiskIoBus() []string {
-	return []string{
-		string(DiskIoBusNVME),
-		string(DiskIoBusVIRTIOBLK),
-		string(DiskIoBusVIRTIOSCSI),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v DiskIoBus) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForDiskIoBus(), string(v))
 }
 
 // DropboxCredentialsModelType is the "DropboxCredentialsModelType" enum.
@@ -926,56 +1136,6 @@ func PossibleValuesForFilesystemAcltype() []string {
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v FilesystemAcltype) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForFilesystemAcltype(), string(v))
-}
-
-// GPU2DevType is the "GPU2DevType" enum.
-//
-// Device type identifier for graphics processing units.
-type GPU2DevType string
-
-// Values of GPU2DevType.
-const (
-	GPU2DevTypeGPU GPU2DevType = "GPU"
-)
-
-// PossibleValuesForGPU2DevType returns every value of GPU2DevType.
-func PossibleValuesForGPU2DevType() []string {
-	return []string{
-		string(GPU2DevTypeGPU),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v GPU2DevType) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForGPU2DevType(), string(v))
-}
-
-// GPU2GpuType is the "GPU2GpuType" enum.
-//
-// Type of GPU virtualization (physical passthrough, mediated device, etc.).
-type GPU2GpuType string
-
-// Values of GPU2GpuType.
-const (
-	GPU2GpuTypePHYSICAL GPU2GpuType = "PHYSICAL"
-	GPU2GpuTypeMDEV     GPU2GpuType = "MDEV"
-	GPU2GpuTypeMIG      GPU2GpuType = "MIG"
-	GPU2GpuTypeSRIOV    GPU2GpuType = "SRIOV"
-)
-
-// PossibleValuesForGPU2GpuType returns every value of GPU2GpuType.
-func PossibleValuesForGPU2GpuType() []string {
-	return []string{
-		string(GPU2GpuTypePHYSICAL),
-		string(GPU2GpuTypeMDEV),
-		string(GPU2GpuTypeMIG),
-		string(GPU2GpuTypeSRIOV),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v GPU2GpuType) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForGPU2GpuType(), string(v))
 }
 
 // GoogleCloudStorageCredentialsModelType is the "GoogleCloudStorageCredentialsModelType" enum.
@@ -1150,6 +1310,28 @@ func PossibleValuesForInfluxDBServiceModelType() []string {
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v InfluxDBServiceModelType) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForInfluxDBServiceModelType(), string(v))
+}
+
+// IsolatedIdmapConfigurationType is the "IsolatedIdmapConfigurationType" enum.
+//
+// Configuration type for isolated ID mapping.
+type IsolatedIdmapConfigurationType string
+
+// Values of IsolatedIdmapConfigurationType.
+const (
+	IsolatedIdmapConfigurationTypeISOLATED IsolatedIdmapConfigurationType = "ISOLATED"
+)
+
+// PossibleValuesForIsolatedIdmapConfigurationType returns every value of IsolatedIdmapConfigurationType.
+func PossibleValuesForIsolatedIdmapConfigurationType() []string {
+	return []string{
+		string(IsolatedIdmapConfigurationTypeISOLATED),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v IsolatedIdmapConfigurationType) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForIsolatedIdmapConfigurationType(), string(v))
 }
 
 // KeychainCredentialCreateSSHCredentialsEntryType is the "KeychainCredentialCreateSSHCredentialsEntryType" enum.
@@ -1540,50 +1722,6 @@ func (v NFS4ACLResultAcltype) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForNFS4ACLResultAcltype(), string(v))
 }
 
-// NICDevType is the "NICDevType" enum.
-//
-// Device type identifier for network interface cards.
-type NICDevType string
-
-// Values of NICDevType.
-const (
-	NICDevTypeNIC NICDevType = "NIC"
-)
-
-// PossibleValuesForNICDevType returns every value of NICDevType.
-func PossibleValuesForNICDevType() []string {
-	return []string{
-		string(NICDevTypeNIC),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v NICDevType) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForNICDevType(), string(v))
-}
-
-// NICNicType is the "NICNicType" enum.
-type NICNicType string
-
-// Values of NICNicType.
-const (
-	NICNicTypeBRIDGED NICNicType = "BRIDGED"
-	NICNicTypeMACVLAN NICNicType = "MACVLAN"
-)
-
-// PossibleValuesForNICNicType returns every value of NICNicType.
-func PossibleValuesForNICNicType() []string {
-	return []string{
-		string(NICNicTypeBRIDGED),
-		string(NICNicTypeMACVLAN),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v NICNicType) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForNICNicType(), string(v))
-}
-
 // NVMetHostDhchapDhgroup is the "NVMetHostDhchapDhgroup" enum.
 type NVMetHostDhchapDhgroup string
 
@@ -1860,28 +1998,6 @@ func (v OpsGenieServiceModelType) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForOpsGenieServiceModelType(), string(v))
 }
 
-// PCIDevType is the "PCIDevType" enum.
-//
-// Device type identifier for PCI device passthrough.
-type PCIDevType string
-
-// Values of PCIDevType.
-const (
-	PCIDevTypePCI PCIDevType = "PCI"
-)
-
-// PossibleValuesForPCIDevType returns every value of PCIDevType.
-func PossibleValuesForPCIDevType() []string {
-	return []string{
-		string(PCIDevTypePCI),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v PCIDevType) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForPCIDevType(), string(v))
-}
-
 // PCloudCredentialsModelType is the "PCloudCredentialsModelType" enum.
 //
 // Cloud provider type identifier for pCloud.
@@ -1987,60 +2103,60 @@ func (v PagerDutyServiceModelType) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForPagerDutyServiceModelType(), string(v))
 }
 
-// PoolCreateTopologyDataVdevDRAIDType is the "PoolCreateTopologyDataVdevDRAIDType" enum.
+// PoolCreateTopologyVdevDRAIDType is the "PoolCreateTopologyVdevDRAIDType" enum.
 //
 // Type of distributed RAID configuration.
-type PoolCreateTopologyDataVdevDRAIDType string
+type PoolCreateTopologyVdevDRAIDType string
 
-// Values of PoolCreateTopologyDataVdevDRAIDType.
+// Values of PoolCreateTopologyVdevDRAIDType.
 const (
-	PoolCreateTopologyDataVdevDRAIDTypeDRAID1 PoolCreateTopologyDataVdevDRAIDType = "DRAID1"
-	PoolCreateTopologyDataVdevDRAIDTypeDRAID2 PoolCreateTopologyDataVdevDRAIDType = "DRAID2"
-	PoolCreateTopologyDataVdevDRAIDTypeDRAID3 PoolCreateTopologyDataVdevDRAIDType = "DRAID3"
+	PoolCreateTopologyVdevDRAIDTypeDRAID1 PoolCreateTopologyVdevDRAIDType = "DRAID1"
+	PoolCreateTopologyVdevDRAIDTypeDRAID2 PoolCreateTopologyVdevDRAIDType = "DRAID2"
+	PoolCreateTopologyVdevDRAIDTypeDRAID3 PoolCreateTopologyVdevDRAIDType = "DRAID3"
 )
 
-// PossibleValuesForPoolCreateTopologyDataVdevDRAIDType returns every value of PoolCreateTopologyDataVdevDRAIDType.
-func PossibleValuesForPoolCreateTopologyDataVdevDRAIDType() []string {
+// PossibleValuesForPoolCreateTopologyVdevDRAIDType returns every value of PoolCreateTopologyVdevDRAIDType.
+func PossibleValuesForPoolCreateTopologyVdevDRAIDType() []string {
 	return []string{
-		string(PoolCreateTopologyDataVdevDRAIDTypeDRAID1),
-		string(PoolCreateTopologyDataVdevDRAIDTypeDRAID2),
-		string(PoolCreateTopologyDataVdevDRAIDTypeDRAID3),
+		string(PoolCreateTopologyVdevDRAIDTypeDRAID1),
+		string(PoolCreateTopologyVdevDRAIDTypeDRAID2),
+		string(PoolCreateTopologyVdevDRAIDTypeDRAID3),
 	}
 }
 
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v PoolCreateTopologyDataVdevDRAIDType) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForPoolCreateTopologyDataVdevDRAIDType(), string(v))
+func (v PoolCreateTopologyVdevDRAIDType) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForPoolCreateTopologyVdevDRAIDType(), string(v))
 }
 
-// PoolCreateTopologyDataVdevNonDRAIDType is the "PoolCreateTopologyDataVdevNonDRAIDType" enum.
+// PoolCreateTopologyVdevNonDRAIDType is the "PoolCreateTopologyVdevNonDRAIDType" enum.
 //
 // Type of vdev configuration.
-type PoolCreateTopologyDataVdevNonDRAIDType string
+type PoolCreateTopologyVdevNonDRAIDType string
 
-// Values of PoolCreateTopologyDataVdevNonDRAIDType.
+// Values of PoolCreateTopologyVdevNonDRAIDType.
 const (
-	PoolCreateTopologyDataVdevNonDRAIDTypeRAIDZ1 PoolCreateTopologyDataVdevNonDRAIDType = "RAIDZ1"
-	PoolCreateTopologyDataVdevNonDRAIDTypeRAIDZ2 PoolCreateTopologyDataVdevNonDRAIDType = "RAIDZ2"
-	PoolCreateTopologyDataVdevNonDRAIDTypeRAIDZ3 PoolCreateTopologyDataVdevNonDRAIDType = "RAIDZ3"
-	PoolCreateTopologyDataVdevNonDRAIDTypeMIRROR PoolCreateTopologyDataVdevNonDRAIDType = "MIRROR"
-	PoolCreateTopologyDataVdevNonDRAIDTypeSTRIPE PoolCreateTopologyDataVdevNonDRAIDType = "STRIPE"
+	PoolCreateTopologyVdevNonDRAIDTypeRAIDZ1 PoolCreateTopologyVdevNonDRAIDType = "RAIDZ1"
+	PoolCreateTopologyVdevNonDRAIDTypeRAIDZ2 PoolCreateTopologyVdevNonDRAIDType = "RAIDZ2"
+	PoolCreateTopologyVdevNonDRAIDTypeRAIDZ3 PoolCreateTopologyVdevNonDRAIDType = "RAIDZ3"
+	PoolCreateTopologyVdevNonDRAIDTypeMIRROR PoolCreateTopologyVdevNonDRAIDType = "MIRROR"
+	PoolCreateTopologyVdevNonDRAIDTypeSTRIPE PoolCreateTopologyVdevNonDRAIDType = "STRIPE"
 )
 
-// PossibleValuesForPoolCreateTopologyDataVdevNonDRAIDType returns every value of PoolCreateTopologyDataVdevNonDRAIDType.
-func PossibleValuesForPoolCreateTopologyDataVdevNonDRAIDType() []string {
+// PossibleValuesForPoolCreateTopologyVdevNonDRAIDType returns every value of PoolCreateTopologyVdevNonDRAIDType.
+func PossibleValuesForPoolCreateTopologyVdevNonDRAIDType() []string {
 	return []string{
-		string(PoolCreateTopologyDataVdevNonDRAIDTypeRAIDZ1),
-		string(PoolCreateTopologyDataVdevNonDRAIDTypeRAIDZ2),
-		string(PoolCreateTopologyDataVdevNonDRAIDTypeRAIDZ3),
-		string(PoolCreateTopologyDataVdevNonDRAIDTypeMIRROR),
-		string(PoolCreateTopologyDataVdevNonDRAIDTypeSTRIPE),
+		string(PoolCreateTopologyVdevNonDRAIDTypeRAIDZ1),
+		string(PoolCreateTopologyVdevNonDRAIDTypeRAIDZ2),
+		string(PoolCreateTopologyVdevNonDRAIDTypeRAIDZ3),
+		string(PoolCreateTopologyVdevNonDRAIDTypeMIRROR),
+		string(PoolCreateTopologyVdevNonDRAIDTypeSTRIPE),
 	}
 }
 
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v PoolCreateTopologyDataVdevNonDRAIDType) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForPoolCreateTopologyDataVdevNonDRAIDType(), string(v))
+func (v PoolCreateTopologyVdevNonDRAIDType) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForPoolCreateTopologyVdevNonDRAIDType(), string(v))
 }
 
 // PoolDatasetCreateFilesystemAtime is the "PoolDatasetCreateFilesystemAtime" enum.
@@ -2313,74 +2429,6 @@ func (v PoolDatasetCreateVolumeVolblocksize) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForPoolDatasetCreateVolumeVolblocksize(), string(v))
 }
 
-// PoolDatasetDatasetQuotaQuotaType is the "PoolDatasetDatasetQuotaQuotaType" enum.
-//
-// Type identifier for dataset quotas.
-type PoolDatasetDatasetQuotaQuotaType string
-
-// Values of PoolDatasetDatasetQuotaQuotaType.
-const (
-	PoolDatasetDatasetQuotaQuotaTypeDATASET PoolDatasetDatasetQuotaQuotaType = "DATASET"
-)
-
-// PossibleValuesForPoolDatasetDatasetQuotaQuotaType returns every value of PoolDatasetDatasetQuotaQuotaType.
-func PossibleValuesForPoolDatasetDatasetQuotaQuotaType() []string {
-	return []string{
-		string(PoolDatasetDatasetQuotaQuotaTypeDATASET),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v PoolDatasetDatasetQuotaQuotaType) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForPoolDatasetDatasetQuotaQuotaType(), string(v))
-}
-
-// PoolDatasetProjectQuotaQuotaType is the "PoolDatasetProjectQuotaQuotaType" enum.
-//
-// Type identifier for project quotas.
-type PoolDatasetProjectQuotaQuotaType string
-
-// Values of PoolDatasetProjectQuotaQuotaType.
-const (
-	PoolDatasetProjectQuotaQuotaTypePROJECT PoolDatasetProjectQuotaQuotaType = "PROJECT"
-)
-
-// PossibleValuesForPoolDatasetProjectQuotaQuotaType returns every value of PoolDatasetProjectQuotaQuotaType.
-func PossibleValuesForPoolDatasetProjectQuotaQuotaType() []string {
-	return []string{
-		string(PoolDatasetProjectQuotaQuotaTypePROJECT),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v PoolDatasetProjectQuotaQuotaType) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForPoolDatasetProjectQuotaQuotaType(), string(v))
-}
-
-// PoolDatasetUserGroupQuotaQuotaType is the "PoolDatasetUserGroupQuotaQuotaType" enum.
-//
-// Type identifier for user or group quotas.
-type PoolDatasetUserGroupQuotaQuotaType string
-
-// Values of PoolDatasetUserGroupQuotaQuotaType.
-const (
-	PoolDatasetUserGroupQuotaQuotaTypeUSER  PoolDatasetUserGroupQuotaQuotaType = "USER"
-	PoolDatasetUserGroupQuotaQuotaTypeGROUP PoolDatasetUserGroupQuotaQuotaType = "GROUP"
-)
-
-// PossibleValuesForPoolDatasetUserGroupQuotaQuotaType returns every value of PoolDatasetUserGroupQuotaQuotaType.
-func PossibleValuesForPoolDatasetUserGroupQuotaQuotaType() []string {
-	return []string{
-		string(PoolDatasetUserGroupQuotaQuotaTypeUSER),
-		string(PoolDatasetUserGroupQuotaQuotaTypeGROUP),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v PoolDatasetUserGroupQuotaQuotaType) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForPoolDatasetUserGroupQuotaQuotaType(), string(v))
-}
-
 // PoolLifetimeUnit is the "PoolLifetimeUnit" enum.
 //
 // Unit of time for snapshot retention.
@@ -2409,6 +2457,56 @@ func PossibleValuesForPoolLifetimeUnit() []string {
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v PoolLifetimeUnit) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForPoolLifetimeUnit(), string(v))
+}
+
+// PoolScanFunction is the "PoolScanFunction" enum.
+//
+// Type of ZFS pool scan.
+type PoolScanFunction string
+
+// Values of PoolScanFunction.
+const (
+	PoolScanFunctionRESILVER PoolScanFunction = "RESILVER"
+	PoolScanFunctionSCRUB    PoolScanFunction = "SCRUB"
+)
+
+// PossibleValuesForPoolScanFunction returns every value of PoolScanFunction.
+func PossibleValuesForPoolScanFunction() []string {
+	return []string{
+		string(PoolScanFunctionRESILVER),
+		string(PoolScanFunctionSCRUB),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v PoolScanFunction) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForPoolScanFunction(), string(v))
+}
+
+// PoolScanState is the "PoolScanState" enum.
+//
+// Current lifecycle state of the scan.
+type PoolScanState string
+
+// Values of PoolScanState.
+const (
+	PoolScanStateSCANNING PoolScanState = "SCANNING"
+	PoolScanStateFINISHED PoolScanState = "FINISHED"
+	PoolScanStateCANCELED PoolScanState = "CANCELED"
+)
+
+// PossibleValuesForPoolScanState returns every value of PoolScanState.
+func PossibleValuesForPoolScanState() []string {
+	return []string{
+		string(PoolScanStateSCANNING),
+		string(PoolScanStateFINISHED),
+		string(PoolScanStateCANCELED),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v PoolScanState) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForPoolScanState(), string(v))
 }
 
 // PoolScrubAction is the "PoolScrubAction" enum.
@@ -2501,52 +2599,6 @@ func (v PrivateDatasetOptPurpose) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForPrivateDatasetOptPurpose(), string(v))
 }
 
-// ProxyDevType is the "ProxyDevType" enum.
-//
-// Device type identifier for network port forwarding.
-type ProxyDevType string
-
-// Values of ProxyDevType.
-const (
-	ProxyDevTypePROXY ProxyDevType = "PROXY"
-)
-
-// PossibleValuesForProxyDevType returns every value of ProxyDevType.
-func PossibleValuesForProxyDevType() []string {
-	return []string{
-		string(ProxyDevTypePROXY),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v ProxyDevType) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForProxyDevType(), string(v))
-}
-
-// ProxyProto is the "ProxyProto" enum.
-//
-// Network protocol (TCP or UDP) for the destination connection.
-type ProxyProto string
-
-// Values of ProxyProto.
-const (
-	ProxyProtoUDP ProxyProto = "UDP"
-	ProxyProtoTCP ProxyProto = "TCP"
-)
-
-// PossibleValuesForProxyProto returns every value of ProxyProto.
-func PossibleValuesForProxyProto() []string {
-	return []string{
-		string(ProxyProtoUDP),
-		string(ProxyProtoTCP),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v ProxyProto) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForProxyProto(), string(v))
-}
-
 // RFC2307IdmapIdmapBackend is the "RFC2307_IdmapIdmapBackend" enum.
 //
 // Idmap backend type identifier for RFC2307 LDAP attribute mapping.
@@ -2633,6 +2685,60 @@ func PossibleValuesForS3CredentialsModelType() []string {
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v S3CredentialsModelType) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForS3CredentialsModelType(), string(v))
+}
+
+// S3GrantAccess is the "S3GrantAccess" enum.
+//
+// What the grant allows. `READONLY`, `WRITEONLY` and `READWRITE` allow the matching operations. `DENY` refuses every operation for the principal and outranks the bucket owner.
+type S3GrantAccess string
+
+// Values of S3GrantAccess.
+const (
+	S3GrantAccessREADONLY  S3GrantAccess = "READONLY"
+	S3GrantAccessWRITEONLY S3GrantAccess = "WRITEONLY"
+	S3GrantAccessREADWRITE S3GrantAccess = "READWRITE"
+	S3GrantAccessDENY      S3GrantAccess = "DENY"
+)
+
+// PossibleValuesForS3GrantAccess returns every value of S3GrantAccess.
+func PossibleValuesForS3GrantAccess() []string {
+	return []string{
+		string(S3GrantAccessREADONLY),
+		string(S3GrantAccessWRITEONLY),
+		string(S3GrantAccessREADWRITE),
+		string(S3GrantAccessDENY),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v S3GrantAccess) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForS3GrantAccess(), string(v))
+}
+
+// S3GrantPrincipalType is the "S3GrantPrincipalType" enum.
+//
+// Who the grant applies to. A user, a group, or everyone with a valid access key.
+type S3GrantPrincipalType string
+
+// Values of S3GrantPrincipalType.
+const (
+	S3GrantPrincipalTypeUSER     S3GrantPrincipalType = "USER"
+	S3GrantPrincipalTypeGROUP    S3GrantPrincipalType = "GROUP"
+	S3GrantPrincipalTypeEVERYONE S3GrantPrincipalType = "EVERYONE"
+)
+
+// PossibleValuesForS3GrantPrincipalType returns every value of S3GrantPrincipalType.
+func PossibleValuesForS3GrantPrincipalType() []string {
+	return []string{
+		string(S3GrantPrincipalTypeUSER),
+		string(S3GrantPrincipalTypeGROUP),
+		string(S3GrantPrincipalTypeEVERYONE),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v S3GrantPrincipalType) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForS3GrantPrincipalType(), string(v))
 }
 
 // SFTPCredentialsModelType is the "SFTPCredentialsModelType" enum.
@@ -2855,6 +2961,38 @@ func (v SlackServiceModelType) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForSlackServiceModelType(), string(v))
 }
 
+// SourceValueType is the "SourceValueType" enum.
+//
+// The source type.
+type SourceValueType string
+
+// Values of SourceValueType.
+const (
+	SourceValueTypeNONE      SourceValueType = "NONE"
+	SourceValueTypeDEFAULT   SourceValueType = "DEFAULT"
+	SourceValueTypeTEMPORARY SourceValueType = "TEMPORARY"
+	SourceValueTypeLOCAL     SourceValueType = "LOCAL"
+	SourceValueTypeINHERITED SourceValueType = "INHERITED"
+	SourceValueTypeRECEIVED  SourceValueType = "RECEIVED"
+)
+
+// PossibleValuesForSourceValueType returns every value of SourceValueType.
+func PossibleValuesForSourceValueType() []string {
+	return []string{
+		string(SourceValueTypeNONE),
+		string(SourceValueTypeDEFAULT),
+		string(SourceValueTypeTEMPORARY),
+		string(SourceValueTypeLOCAL),
+		string(SourceValueTypeINHERITED),
+		string(SourceValueTypeRECEIVED),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v SourceValueType) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForSourceValueType(), string(v))
+}
+
 // StorjIxCredentialsModelType is the "StorjIxCredentialsModelType" enum.
 //
 // Cloud provider type identifier for Storj decentralized storage.
@@ -2973,28 +3111,6 @@ func (v SystemGeneralAnswerUiHttpsprotocols) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForSystemGeneralAnswerUiHttpsprotocols(), string(v))
 }
 
-// TPMDevType is the "TPMDevType" enum.
-//
-// Device type identifier for Trusted Platform Module devices.
-type TPMDevType string
-
-// Values of TPMDevType.
-const (
-	TPMDevTypeTPM TPMDevType = "TPM"
-)
-
-// PossibleValuesForTPMDevType returns every value of TPMDevType.
-func PossibleValuesForTPMDevType() []string {
-	return []string{
-		string(TPMDevTypeTPM),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v TPMDevType) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForTPMDevType(), string(v))
-}
-
 // TelegramServiceModelType is the "TelegramServiceModelType" enum.
 //
 // Alert service type identifier for Telegram.
@@ -3015,6 +3131,30 @@ func PossibleValuesForTelegramServiceModelType() []string {
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v TelegramServiceModelType) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForTelegramServiceModelType(), string(v))
+}
+
+// TierInfoTierType is the "TierInfoTierType" enum.
+//
+// Storage performance tier for this share.
+type TierInfoTierType string
+
+// Values of TierInfoTierType.
+const (
+	TierInfoTierTypeREGULAR     TierInfoTierType = "REGULAR"
+	TierInfoTierTypePERFORMANCE TierInfoTierType = "PERFORMANCE"
+)
+
+// PossibleValuesForTierInfoTierType returns every value of TierInfoTierType.
+func PossibleValuesForTierInfoTierType() []string {
+	return []string{
+		string(TierInfoTierTypeREGULAR),
+		string(TierInfoTierTypePERFORMANCE),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v TierInfoTierType) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForTierInfoTierType(), string(v))
 }
 
 // TimeLockedOptPurpose is the "TimeLockedOptPurpose" enum.
@@ -3087,28 +3227,6 @@ func PossibleValuesForTokenCredentialDataParentCredentials() []string {
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v TokenCredentialDataParentCredentials) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForTokenCredentialDataParentCredentials(), string(v))
-}
-
-// USBDevType is the "USBDevType" enum.
-//
-// Device type identifier for USB devices.
-type USBDevType string
-
-// Values of USBDevType.
-const (
-	USBDevTypeUSB USBDevType = "USB"
-)
-
-// PossibleValuesForUSBDevType returns every value of USBDevType.
-func PossibleValuesForUSBDevType() []string {
-	return []string{
-		string(USBDevTypeUSB),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v USBDevType) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForUSBDevType(), string(v))
 }
 
 // VMCDROMDeviceDtype is the "VMCDROMDeviceDtype" enum.
@@ -3606,4 +3724,43 @@ func PossibleValuesForYandexCredentialsModelType() []string {
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v YandexCredentialsModelType) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForYandexCredentialsModelType(), string(v))
+}
+
+// ZfsTierRewriteJobStatus is the "ZfsTierRewriteJobStatus" enum.
+//
+// Current lifecycle state of the job.
+//
+// * `COMPLETE` - All files in the dataset have been processed.
+// * `RUNNING` - Job is actively processing files.
+// * `QUEUED` - Job is waiting for a free execution slot (see `max_concurrent_jobs`).
+// * `CANCELLED` - Job was stopped via `zfs_tier_job.cancel`. Not resumable.
+// * `STOPPED` - Job was RUNNING but its process is no longer active (e.g. daemon restart). This state is computed on read and is never written to persistent storage.
+// * `ERROR` - Job halted due to an unrecoverable error. Use `zfs_tier_job.recover` to retry failed files.
+type ZfsTierRewriteJobStatus string
+
+// Values of ZfsTierRewriteJobStatus.
+const (
+	ZfsTierRewriteJobStatusCOMPLETE  ZfsTierRewriteJobStatus = "COMPLETE"
+	ZfsTierRewriteJobStatusRUNNING   ZfsTierRewriteJobStatus = "RUNNING"
+	ZfsTierRewriteJobStatusQUEUED    ZfsTierRewriteJobStatus = "QUEUED"
+	ZfsTierRewriteJobStatusCANCELLED ZfsTierRewriteJobStatus = "CANCELLED"
+	ZfsTierRewriteJobStatusSTOPPED   ZfsTierRewriteJobStatus = "STOPPED"
+	ZfsTierRewriteJobStatusERROR     ZfsTierRewriteJobStatus = "ERROR"
+)
+
+// PossibleValuesForZfsTierRewriteJobStatus returns every value of ZfsTierRewriteJobStatus.
+func PossibleValuesForZfsTierRewriteJobStatus() []string {
+	return []string{
+		string(ZfsTierRewriteJobStatusCOMPLETE),
+		string(ZfsTierRewriteJobStatusRUNNING),
+		string(ZfsTierRewriteJobStatusQUEUED),
+		string(ZfsTierRewriteJobStatusCANCELLED),
+		string(ZfsTierRewriteJobStatusSTOPPED),
+		string(ZfsTierRewriteJobStatusERROR),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v ZfsTierRewriteJobStatus) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForZfsTierRewriteJobStatus(), string(v))
 }

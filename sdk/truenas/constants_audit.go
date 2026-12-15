@@ -36,6 +36,7 @@ type AuditExportDataServices string
 // Values of AuditExportDataServices.
 const (
 	AuditExportDataServicesMIDDLEWARE AuditExportDataServices = "MIDDLEWARE"
+	AuditExportDataServicesS3         AuditExportDataServices = "S3"
 	AuditExportDataServicesSMB        AuditExportDataServices = "SMB"
 	AuditExportDataServicesSUDO       AuditExportDataServices = "SUDO"
 	AuditExportDataServicesSYSTEM     AuditExportDataServices = "SYSTEM"
@@ -45,6 +46,7 @@ const (
 func PossibleValuesForAuditExportDataServices() []string {
 	return []string{
 		string(AuditExportDataServicesMIDDLEWARE),
+		string(AuditExportDataServicesS3),
 		string(AuditExportDataServicesSMB),
 		string(AuditExportDataServicesSUDO),
 		string(AuditExportDataServicesSYSTEM),
@@ -62,6 +64,7 @@ type AuditQueryDataServices string
 // Values of AuditQueryDataServices.
 const (
 	AuditQueryDataServicesMIDDLEWARE AuditQueryDataServices = "MIDDLEWARE"
+	AuditQueryDataServicesS3         AuditQueryDataServices = "S3"
 	AuditQueryDataServicesSMB        AuditQueryDataServices = "SMB"
 	AuditQueryDataServicesSUDO       AuditQueryDataServices = "SUDO"
 	AuditQueryDataServicesSYSTEM     AuditQueryDataServices = "SYSTEM"
@@ -71,6 +74,7 @@ const (
 func PossibleValuesForAuditQueryDataServices() []string {
 	return []string{
 		string(AuditQueryDataServicesMIDDLEWARE),
+		string(AuditQueryDataServicesS3),
 		string(AuditQueryDataServicesSMB),
 		string(AuditQueryDataServicesSUDO),
 		string(AuditQueryDataServicesSYSTEM),

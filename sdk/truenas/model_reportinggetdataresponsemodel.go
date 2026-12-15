@@ -4,7 +4,7 @@ package truenas
 
 // ReportingGetDataResponseModel is the "ReportingGetDataResponseModel" schema.
 type ReportingGetDataResponseModel struct {
-	// Statistical aggregations of the data over the time period. `null` when `aggregate` was not requested.
+	// Statistical aggregations of the data over the time period.
 	Aggregations *Aggregations `json:"aggregations,omitempty"`
 
 	// Array of time-series data points for the requested time period.

@@ -9,6 +9,6 @@ type UpdateFileOptions struct {
 	// Create a temporary location by default.
 	Destination string `json:"destination,omitempty"`
 
-	// Should be set to `true` if a previous call to this method returned a `CallError` with `errno=EAGAIN` meaning     that an upgrade can be performed with a warning and that warning is accepted. In that case, re-uploading the file     is not necessary.
+	// Should be set to `true` if a previous call to this method returned a `CallError` with `errno=EAGAIN` meaning that an upgrade can be performed with a warning and that warning is accepted. In that case, re-uploading the file is not necessary.
 	Resume *bool `json:"resume,omitempty"`
 }

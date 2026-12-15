@@ -6,25 +6,25 @@ import "errors"
 
 // SharingNfsGetInstanceResponse is the result of SharingNfsGetInstance.
 //
-// Answer is the NfsShareQueryResultItem answered, nil when the server answered none (a 204), which
+// Answer is the SharingNFSQueryResultItem answered, nil when the server answered none (a 204), which
 // Answered tells. The same record is embedded, so res.Answer.Name may be read as
 // res.Name; when nothing was answered the embedded record is a zero one, so that
 // read is empty rather than a panic. Only the method sets the two; a response built
 // by hand sets both or neither.
 type SharingNfsGetInstanceResponse struct {
-	Answer *NfsShareQueryResultItem
-	*NfsShareQueryResultItem
+	Answer *SharingNFSQueryResultItem
+	*SharingNFSQueryResultItem
 }
 
 // Answered reports whether the server answered and the answer was decoded:
 // false for a call that failed.
 func (r SharingNfsGetInstanceResponse) Answered() bool { return r.Answer != nil }
 
-// Record is the NfsShareQueryResultItem answered, as a value to change and write back, or an
+// Record is the SharingNFSQueryResultItem answered, as a value to change and write back, or an
 // error when the server answered none.
-func (r SharingNfsGetInstanceResponse) Record() (NfsShareQueryResultItem, error) {
+func (r SharingNfsGetInstanceResponse) Record() (SharingNFSQueryResultItem, error) {
 	if r.Answer == nil {
-		return NfsShareQueryResultItem{}, errors.New("no NfsShareQueryResultItem answered by SharingNfsGetInstance")
+		return SharingNFSQueryResultItem{}, errors.New("no SharingNFSQueryResultItem answered by SharingNfsGetInstance")
 	}
 
 	return *r.Answer, nil

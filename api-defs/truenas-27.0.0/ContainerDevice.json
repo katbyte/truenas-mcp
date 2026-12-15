@@ -1,0 +1,883 @@
+{
+  "Name": "ContainerDevice",
+  "Tag": "container.device",
+  "Operations": [
+    {
+      "Name": "ContainerDeviceCreate",
+      "OperationId": "container.device.create",
+      "Method": "CALL",
+      "Path": "container.device.create",
+      "Description": "Create a new device for the container of id `container`.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "ContainerDeviceCreateAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.device.create",
+        "Roles": [
+          "CONTAINER_DEVICE_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "container_device_create",
+          "Argument": "containerDeviceCreate",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerDeviceCreate"
+          },
+          "Required": true,
+          "Description": "ContainerDeviceCreateArgs parameters."
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceDelete",
+      "OperationId": "container.device.delete",
+      "Method": "CALL",
+      "Path": "container.device.delete",
+      "Description": "Delete a container device of `id`.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Boolean"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.device.delete",
+        "Roles": [
+          "CONTAINER_DEVICE_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "id",
+          "Argument": "id",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Required": true,
+          "Description": "ID of the container device to delete."
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "DeviceDeleteOptions"
+          },
+          "Description": "Options controlling the device deletion process."
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceGetInstance",
+      "OperationId": "container.device.get_instance",
+      "Method": "CALL",
+      "Path": "container.device.get_instance",
+      "Description": "Returns instance matching `id`. If `id` is not found, Validation error is raised.\n\nPlease see `query` method documentation for `options`.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "ContainerDeviceGetInstanceAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.device.get_instance",
+        "Read": true,
+        "Roles": [
+          "CONTAINER_DEVICE_READ",
+          "CONTAINER_DEVICE_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "id",
+          "Argument": "id",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Required": true
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerDeviceGetInstanceOptions"
+          },
+          "Description": "Query options customize the results returned by a query method. More complete documentation with examples     are covered in the \"Query methods\" section of the TrueNAS API documentation."
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceGpuChoices",
+      "OperationId": "container.device.gpu_choices",
+      "Method": "CALL",
+      "Path": "container.device.gpu_choices",
+      "Description": "Available choices for GPU devices.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Dictionary",
+          "NestedItem": {
+            "Type": "Any"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.device.gpu_choices",
+        "Read": true,
+        "Roles": [
+          "CONTAINER_DEVICE_READ",
+          "CONTAINER_DEVICE_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      }
+    },
+    {
+      "Name": "ContainerDeviceNicAttachChoices",
+      "OperationId": "container.device.nic_attach_choices",
+      "Method": "CALL",
+      "Path": "container.device.nic_attach_choices",
+      "Description": "Available choices for NIC Attach attribute.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "DeviceNicAttachChoicesAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.device.nic_attach_choices",
+        "Read": true,
+        "Roles": [
+          "CONTAINER_DEVICE_READ",
+          "CONTAINER_DEVICE_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      }
+    },
+    {
+      "Name": "ContainerDeviceQuery",
+      "OperationId": "container.device.query",
+      "Method": "CALL",
+      "Path": "container.device.query",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerDeviceQueryResultItem"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.device.query",
+        "Filterable": true,
+        "Read": true,
+        "Roles": [
+          "CONTAINER_DEVICE_READ",
+          "CONTAINER_DEVICE_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "filters",
+          "Argument": "filters",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Description": "List of filters for query results. See API documentation for \"Query Methods\" for more guidance."
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerDeviceQueryOptions"
+          },
+          "Description": "Query options including pagination, ordering, and additional parameters."
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceQueryCount",
+      "OperationId": "container.device.query#count",
+      "Method": "CALL",
+      "Path": "container.device.query#count",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Integer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.device.query",
+        "Filterable": true,
+        "Form": "count",
+        "Read": true,
+        "Roles": [
+          "CONTAINER_DEVICE_READ",
+          "CONTAINER_DEVICE_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "filters",
+          "Argument": "filters",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Description": "List of filters for query results. See API documentation for \"Query Methods\" for more guidance."
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerDeviceQueryOptions"
+          },
+          "Required": true,
+          "Description": "Query options including pagination, ordering, and additional parameters."
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceQueryOne",
+      "OperationId": "container.device.query#get",
+      "Method": "CALL",
+      "Path": "container.device.query#get",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "ContainerDeviceQueryResultItem"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.device.query",
+        "Filterable": true,
+        "Form": "get",
+        "Read": true,
+        "Roles": [
+          "CONTAINER_DEVICE_READ",
+          "CONTAINER_DEVICE_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "filters",
+          "Argument": "filters",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Description": "List of filters for query results. See API documentation for \"Query Methods\" for more guidance."
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerDeviceQueryOptions"
+          },
+          "Required": true,
+          "Description": "Query options including pagination, ordering, and additional parameters."
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceUpdate",
+      "OperationId": "container.device.update",
+      "Method": "CALL",
+      "Path": "container.device.update",
+      "Description": "Update a container device of `id`.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "ContainerDeviceUpdateAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.device.update",
+        "Roles": [
+          "CONTAINER_DEVICE_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "id",
+          "Argument": "id",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Required": true,
+          "Description": "ID of the container device to update."
+        },
+        {
+          "Name": "container_device_update",
+          "Argument": "containerDeviceUpdate",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerDeviceUpdate"
+          },
+          "Required": true,
+          "Description": "Updated configuration for the container device."
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceUsbChoices",
+      "OperationId": "container.device.usb_choices",
+      "Method": "CALL",
+      "Path": "container.device.usb_choices",
+      "Description": "Available choices for USB passthrough devices.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Dictionary",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "VmDeviceUsbPassthroughDeviceAnswer"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.device.usb_choices",
+        "Read": true,
+        "Roles": [
+          "CONTAINER_DEVICE_READ",
+          "CONTAINER_DEVICE_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      }
+    }
+  ],
+  "Models": [
+    {
+      "Name": "ContainerDeviceCreate",
+      "SchemaName": "ContainerDeviceCreate",
+      "Description": "ContainerDeviceCreateArgs parameters.",
+      "Fields": [
+        {
+          "Name": "Attributes",
+          "JsonName": "attributes",
+          "Description": "Device-specific configuration attributes.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerDeviceCreateAttributes"
+          }
+        },
+        {
+          "Name": "Container",
+          "JsonName": "container",
+          "Description": "ID of the container this device belongs to.",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceCreateAnswer",
+      "SchemaName": "ContainerDeviceCreateAnswer",
+      "Description": "The newly created container device configuration.",
+      "Fields": [
+        {
+          "Name": "Attributes",
+          "JsonName": "attributes",
+          "Description": "Device-specific configuration attributes.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerDeviceCreateAnswerAttributes"
+          }
+        },
+        {
+          "Name": "Container",
+          "JsonName": "container",
+          "Description": "ID of the container this device belongs to.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Unique identifier for the containers device.",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceCreateAnswerAttributes",
+      "Description": "Device-specific configuration attributes.",
+      "Union": [
+        "ContainerFilesystemDevice",
+        "ContainerGPUDevice",
+        "ContainerNICDevice",
+        "ContainerUSBDevice"
+      ],
+      "Discriminator": "dtype",
+      "Members": [
+        {
+          "Model": "ContainerFilesystemDevice",
+          "Kinds": [
+            "FILESYSTEM"
+          ]
+        },
+        {
+          "Model": "ContainerGPUDevice",
+          "Kinds": [
+            "GPU"
+          ]
+        },
+        {
+          "Model": "ContainerNICDevice",
+          "Kinds": [
+            "NIC"
+          ]
+        },
+        {
+          "Model": "ContainerUSBDevice",
+          "Kinds": [
+            "USB"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceCreateAttributes",
+      "Description": "Device-specific configuration attributes.",
+      "Union": [
+        "ContainerFilesystemDevice",
+        "ContainerGPUDevice",
+        "ContainerNICDevice",
+        "ContainerUSBDevice"
+      ],
+      "Discriminator": "dtype",
+      "Members": [
+        {
+          "Model": "ContainerFilesystemDevice",
+          "Kinds": [
+            "FILESYSTEM"
+          ]
+        },
+        {
+          "Model": "ContainerGPUDevice",
+          "Kinds": [
+            "GPU"
+          ]
+        },
+        {
+          "Model": "ContainerNICDevice",
+          "Kinds": [
+            "NIC"
+          ]
+        },
+        {
+          "Model": "ContainerUSBDevice",
+          "Kinds": [
+            "USB"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceGetInstanceAnswer",
+      "SchemaName": "ContainerDeviceGetInstanceAnswer",
+      "Fields": [
+        {
+          "Name": "Attributes",
+          "JsonName": "attributes",
+          "Description": "Device-specific configuration attributes.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerDeviceGetInstanceAnswerAttributes"
+          }
+        },
+        {
+          "Name": "Container",
+          "JsonName": "container",
+          "Description": "ID of the container this device belongs to.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Unique identifier for the containers device.",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceGetInstanceAnswerAttributes",
+      "Description": "Device-specific configuration attributes.",
+      "Union": [
+        "ContainerFilesystemDevice",
+        "ContainerGPUDevice",
+        "ContainerNICDevice",
+        "ContainerUSBDevice"
+      ],
+      "Discriminator": "dtype",
+      "Members": [
+        {
+          "Model": "ContainerFilesystemDevice",
+          "Kinds": [
+            "FILESYSTEM"
+          ]
+        },
+        {
+          "Model": "ContainerGPUDevice",
+          "Kinds": [
+            "GPU"
+          ]
+        },
+        {
+          "Model": "ContainerNICDevice",
+          "Kinds": [
+            "NIC"
+          ]
+        },
+        {
+          "Model": "ContainerUSBDevice",
+          "Kinds": [
+            "USB"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceGetInstanceOptions",
+      "SchemaName": "ContainerDeviceGetInstanceOptions",
+      "Description": "Query options customize the results returned by a query method. More complete documentation with examples     are covered in the \"Query methods\" section of the TrueNAS API documentation.",
+      "Fields": [
+        {
+          "Name": "Extra",
+          "JsonName": "extra",
+          "Description": "Extra options are defined on a per-endpoint basis and are described in the documentation for the associated query method.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "ForceSqlFilters",
+          "JsonName": "force_sql_filters",
+          "Description": "Force use of SQL for result filtering to reduce response time. May not work for all methods.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Limit",
+          "JsonName": "limit",
+          "Description": "This specifies the maximum number of results matching the specified `query-filters` to return. When combined wtih the `offset` query-option it may be used to implement pagination of large results arrays.\n\nWARNING: Some query methods provide volatile results and the onus is on the developer to understand whether pagination is appropriate for a particular query API method.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Offset",
+          "JsonName": "offset",
+          "Description": "This specifies the beginning offset of the results array. When combined with the `limit` query-option it may be used to implement pagination of large results arrays. WARNING: some query methods provide volatile results and the onus is on the developer to understand whether pagination is appropriate for a particular query API method.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "OrderBy",
+          "JsonName": "order_by",
+          "Description": "An array of field names describing the manner in which query results should be ordered. The field names may also have one of more of the following special prefixes: `-` (reverse sort direction), `nulls_first:` (place any null values at the head of the results list), `nulls_last:` (place any null values at the tail of the results list).",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Select",
+          "JsonName": "select",
+          "Description": "An array of field names specifying the exact fields to include in the query return. The dot character `.` may be used to explicitly select only subkeys of the query result.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceQueryOptions",
+      "SchemaName": "ContainerDeviceQueryOptions",
+      "Description": "Query options including pagination, ordering, and additional parameters.",
+      "Fields": [
+        {
+          "Name": "Extra",
+          "JsonName": "extra",
+          "Description": "Extra options are defined on a per-endpoint basis and are described in the documentation for the associated query method.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "ForceSqlFilters",
+          "JsonName": "force_sql_filters",
+          "Description": "Force use of SQL for result filtering to reduce response time. May not work for all methods.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Limit",
+          "JsonName": "limit",
+          "Description": "This specifies the maximum number of results matching the specified `query-filters` to return. When combined wtih the `offset` query-option it may be used to implement pagination of large results arrays.\n\nWARNING: Some query methods provide volatile results and the onus is on the developer to understand whether pagination is appropriate for a particular query API method.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Offset",
+          "JsonName": "offset",
+          "Description": "This specifies the beginning offset of the results array. When combined with the `limit` query-option it may be used to implement pagination of large results arrays. WARNING: some query methods provide volatile results and the onus is on the developer to understand whether pagination is appropriate for a particular query API method.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "OrderBy",
+          "JsonName": "order_by",
+          "Description": "An array of field names describing the manner in which query results should be ordered. The field names may also have one of more of the following special prefixes: `-` (reverse sort direction), `nulls_first:` (place any null values at the head of the results list), `nulls_last:` (place any null values at the tail of the results list).",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Select",
+          "JsonName": "select",
+          "Description": "An array of field names specifying the exact fields to include in the query return. The dot character `.` may be used to explicitly select only subkeys of the query result.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceQueryResultItem",
+      "SchemaName": "ContainerDeviceQueryResultItem",
+      "Fields": [
+        {
+          "Name": "Attributes",
+          "JsonName": "attributes",
+          "Description": "Device-specific configuration attributes.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerDeviceQueryResultItemAttributes"
+          }
+        },
+        {
+          "Name": "Container",
+          "JsonName": "container",
+          "Description": "ID of the container this device belongs to.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Unique identifier for the containers device.",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceQueryResultItemAttributes",
+      "Description": "Device-specific configuration attributes.",
+      "Union": [
+        "ContainerFilesystemDevice",
+        "ContainerGPUDevice",
+        "ContainerNICDevice",
+        "ContainerUSBDevice"
+      ],
+      "Discriminator": "dtype",
+      "Members": [
+        {
+          "Model": "ContainerFilesystemDevice",
+          "Kinds": [
+            "FILESYSTEM"
+          ]
+        },
+        {
+          "Model": "ContainerGPUDevice",
+          "Kinds": [
+            "GPU"
+          ]
+        },
+        {
+          "Model": "ContainerNICDevice",
+          "Kinds": [
+            "NIC"
+          ]
+        },
+        {
+          "Model": "ContainerUSBDevice",
+          "Kinds": [
+            "USB"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceUpdate",
+      "SchemaName": "ContainerDeviceUpdate",
+      "Description": "Updated configuration for the container device.",
+      "Fields": [
+        {
+          "Name": "Attributes",
+          "JsonName": "attributes",
+          "Description": "Device-specific configuration attributes.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Container",
+          "JsonName": "container",
+          "Description": "ID of the container this device belongs to.",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceUpdateAnswer",
+      "SchemaName": "ContainerDeviceUpdateAnswer",
+      "Description": "The updated container device configuration.",
+      "Fields": [
+        {
+          "Name": "Attributes",
+          "JsonName": "attributes",
+          "Description": "Device-specific configuration attributes.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerDeviceUpdateAnswerAttributes"
+          }
+        },
+        {
+          "Name": "Container",
+          "JsonName": "container",
+          "Description": "ID of the container this device belongs to.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Unique identifier for the containers device.",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ContainerDeviceUpdateAnswerAttributes",
+      "Description": "Device-specific configuration attributes.",
+      "Union": [
+        "ContainerFilesystemDevice",
+        "ContainerGPUDevice",
+        "ContainerNICDevice",
+        "ContainerUSBDevice"
+      ],
+      "Discriminator": "dtype",
+      "Members": [
+        {
+          "Model": "ContainerFilesystemDevice",
+          "Kinds": [
+            "FILESYSTEM"
+          ]
+        },
+        {
+          "Model": "ContainerGPUDevice",
+          "Kinds": [
+            "GPU"
+          ]
+        },
+        {
+          "Model": "ContainerNICDevice",
+          "Kinds": [
+            "NIC"
+          ]
+        },
+        {
+          "Model": "ContainerUSBDevice",
+          "Kinds": [
+            "USB"
+          ]
+        }
+      ]
+    }
+  ]
+}

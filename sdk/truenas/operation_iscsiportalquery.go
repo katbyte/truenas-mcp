@@ -4,7 +4,7 @@ package truenas
 
 // IscsiPortalQueryResponse is the result of IscsiPortalQuery.
 type IscsiPortalQueryResponse struct {
-	Answer []IscsiPortalQueryResultItem
+	Answer []ISCSIPortalQueryResultItem
 }
 
 // Answered reports whether the server answered and the answer was decoded:

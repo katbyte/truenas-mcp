@@ -240,8 +240,8 @@ func (v ReplicationRetentionPolicy) Known() bool {
 //
 // Method of snapshots transfer.
 //
-// * `SSH` transfers snapshots via SSH connection. This method is supported everywhere but does not achieve       great performance.
-// * `SSH+NETCAT` uses unencrypted connection for data transfer. This can only be used in trusted networks       and requires a port (specified by range from `netcat_active_side_port_min` to `netcat_active_side_port_max`)       to be open on `netcat_active_side`.
+// * `SSH` transfers snapshots via SSH connection. This method is supported everywhere but does not achieve great performance.
+// * `SSH+NETCAT` uses unencrypted connection for data transfer. This can only be used in trusted networks and requires a port (specified by range from `netcat_active_side_port_min` to `netcat_active_side_port_max`) to be open on `netcat_active_side`.
 // * `LOCAL` replicates to or from localhost.
 type ReplicationTransport string
 

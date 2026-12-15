@@ -4,9 +4,9 @@ package truenas
 
 // ActiveDirectoryConfigIdmapBuiltin is the "ActiveDirectoryConfigIdmapBuiltin" schema.
 //
-// UID and GID range configuration for automatically generated accounts linked to well-known and BUILTIN accounts     on Windows servers.
+// UID and GID range configuration for automatically generated accounts linked to well-known and BUILTIN accounts on Windows servers.
 type ActiveDirectoryConfigIdmapBuiltin struct {
-	// Short name for the domain. This should match the NetBIOS domain name for Active Directory domains.     It may be null if the domain is configured as the base idmap for Active Directory.
+	// Short name for the domain. This should match the NetBIOS domain name for Active Directory domains. It may be null if the domain is configured as the base idmap for Active Directory.
 	Name string `json:"name,omitempty"`
 
 	// The highest UID or GID that the idmap backend can assign.

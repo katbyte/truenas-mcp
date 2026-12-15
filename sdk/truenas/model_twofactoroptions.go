@@ -6,7 +6,7 @@ package truenas
 //
 // Configuration options for the new two-factor authentication setup.
 type TwofactorOptions struct {
-	// Time duration in seconds specifying OTP expiration time from its creation time.
+	// Time duration in seconds specifying OTP expiration time from its creation time. Only 30 or 60 are supported.
 	Interval int `json:"interval,omitempty"`
 
 	// Represents number of allowed digits in the OTP.

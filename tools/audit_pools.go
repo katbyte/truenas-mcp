@@ -58,11 +58,12 @@ func (a poolAudit) run(ctx context.Context, r *registry) (*findings, error) {
 func (a poolAudit) pool(f *findings, p truenas.PoolQueryResultItem, tasked, scheduled bool) {
 	f.checked++
 
-	if !p.Healthy {
+	healthy, noted := healthOf(p)
+	if !healthy {
 		f.add(critical, "pool_unhealthy", "pool", p.Name, p.Name, fmt.Sprintf("the pool %s is not healthy: ZFS says %s%s. %s", p.Name, p.Status, sayCode(p.StatusCode), orNothing(p.StatusDetail, "pool_get shows which disks")))
 	}
-	if p.Warning {
-		f.add(notice, "pool_warning", "pool", p.Name, p.Name, fmt.Sprintf("the NAS has a warning about the pool %s, often that its ZFS features can be upgraded: %s", p.Name, orNothing(p.StatusDetail, "alert_list says what")))
+	if noted {
+		f.add(notice, "pool_warning", "pool", p.Name, p.Name, fmt.Sprintf("the pool %s wants looking at, often because its ZFS features can be upgraded: %s", p.Name, orNothing(p.StatusDetail, "alert_list says what")))
 	}
 
 	for _, vdev := range vdevsOf(p.Topology) {
@@ -76,7 +77,7 @@ func (a poolAudit) pool(f *findings, p truenas.PoolQueryResultItem, tasked, sche
 
 	switch s := p.Scan; {
 	case s != nil && s.Errors > 0:
-		f.add(critical, "scrub_found_errors", "pool", p.Name, p.Name, fmt.Sprintf("the last %s of the pool %s found %d errors: what it could not repair is lost, and pool_get shows which disks they were on", strings.ToLower(s.Function), p.Name, s.Errors))
+		f.add(critical, "scrub_found_errors", "pool", p.Name, p.Name, fmt.Sprintf("the last %s of the pool %s found %d errors: what it could not repair is lost, and pool_get shows which disks they were on", strings.ToLower(string(s.Function)), p.Name, s.Errors))
 	case s == nil || s.Function == "":
 		f.add(warning, "never_scrubbed", "pool", p.Name, p.Name, fmt.Sprintf("the pool %s has never been scrubbed, so nothing has read all of it back to see that it is whole", p.Name))
 	case s.State == "FINISHED" && !s.EndTime.IsZero() && a.now.Sub(s.EndTime.Time) > time.Duration(a.scrubDays)*24*time.Hour:

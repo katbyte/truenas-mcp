@@ -8,7 +8,7 @@ import (
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 )
 
-// PortChoices calls ups.port_choices.
+// PortChoices calls ups.port_choices. Returns available UPS device ports for the system (serial ports, USB HID devices, and "auto").
 //
 // It changes nothing on the server.
 func (c Client) PortChoices(ctx context.Context) (result truenas.UpsPortChoicesResponse, err error) {

@@ -1,0 +1,229 @@
+{
+  "Name": "Lxc",
+  "Tag": "lxc",
+  "Operations": [
+    {
+      "Name": "LxcBridgeChoices",
+      "OperationId": "lxc.bridge_choices",
+      "Method": "CALL",
+      "Path": "lxc.bridge_choices",
+      "Description": "Bridge choices for virtualization purposes.\n\nEmpty means it will be managed/created automatically.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Dictionary",
+          "NestedItem": {
+            "Type": "String"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "lxc.bridge_choices",
+        "Read": true,
+        "Roles": [
+          "LXC_CONFIG_READ",
+          "LXC_CONFIG_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      }
+    },
+    {
+      "Name": "LxcConfig",
+      "OperationId": "lxc.config",
+      "Method": "CALL",
+      "Path": "lxc.config",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "LxcConfigAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "lxc.config",
+        "Read": true,
+        "Roles": [
+          "LXC_CONFIG_READ",
+          "LXC_CONFIG_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      }
+    },
+    {
+      "Name": "LxcUpdate",
+      "OperationId": "lxc.update",
+      "Method": "CALL",
+      "Path": "lxc.update",
+      "Description": "Update container config.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "LxcUpdateAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "lxc.update",
+        "Roles": [
+          "LXC_CONFIG_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "lxc_config_update",
+          "Argument": "lxcConfigUpdate",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "LxcConfigUpdate"
+          },
+          "Description": "LXCConfigUpdateArgs parameters."
+        }
+      ]
+    }
+  ],
+  "Models": [
+    {
+      "Name": "LxcConfigAnswer",
+      "SchemaName": "LxcConfigAnswer",
+      "Fields": [
+        {
+          "Name": "Bridge",
+          "JsonName": "bridge",
+          "Description": "Bridge that new container NICs attach to by default. `null` selects the automatically managed `truenasbr0` bridge, which provides DHCP, DNS and NAT for containers. Changing it does not move existing NICs.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Configuration ID.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "PreferredPool",
+          "JsonName": "preferred_pool",
+          "Description": "Default pool used by containers and image datasets.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "V4Network",
+          "JsonName": "v4_network",
+          "Description": "IPv4 network CIDR for the container bridge network.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "V6Network",
+          "JsonName": "v6_network",
+          "Description": "IPv6 network CIDR for the container bridge network.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "LxcConfigUpdate",
+      "SchemaName": "LxcConfigUpdate",
+      "Description": "LXCConfigUpdateArgs parameters.",
+      "Fields": [
+        {
+          "Name": "Bridge",
+          "JsonName": "bridge",
+          "Description": "Bridge that new container NICs attach to by default. `null` selects the automatically managed `truenasbr0` bridge, which provides DHCP, DNS and NAT for containers. Changing it does not move existing NICs.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "PreferredPool",
+          "JsonName": "preferred_pool",
+          "Description": "Default pool used by containers and image datasets.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "V4Network",
+          "JsonName": "v4_network",
+          "Description": "IPv4 network CIDR for the container bridge network.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "V6Network",
+          "JsonName": "v6_network",
+          "Description": "IPv6 network CIDR for the container bridge network.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "LxcUpdateAnswer",
+      "SchemaName": "LxcUpdateAnswer",
+      "Description": "Updated LXC configuration.",
+      "Fields": [
+        {
+          "Name": "Bridge",
+          "JsonName": "bridge",
+          "Description": "Bridge that new container NICs attach to by default. `null` selects the automatically managed `truenasbr0` bridge, which provides DHCP, DNS and NAT for containers. Changing it does not move existing NICs.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Configuration ID.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "PreferredPool",
+          "JsonName": "preferred_pool",
+          "Description": "Default pool used by containers and image datasets.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "V4Network",
+          "JsonName": "v4_network",
+          "Description": "IPv4 network CIDR for the container bridge network.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "V6Network",
+          "JsonName": "v6_network",
+          "Description": "IPv6 network CIDR for the container bridge network.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@ package truenas
 
 // LDAPConfigSearchBases is the "LDAPConfigSearchBases" schema.
 //
-// Alternative LDAP search base settings. These settings define where to find user, group, and netgroup entries.     If unspecified (the default), TrueNAS uses the `basedn` to find users. groups, and netgroups. Use these settings     only if the LDAP server uses a non-standard LDAP schema or if you want to limit the accounts available on     TrueNAS.
+// Alternative LDAP search base settings. These settings define where to find user, group, and netgroup entries. If unspecified (the default), TrueNAS uses the `basedn` to find users. groups, and netgroups. Use these settings only if the LDAP server uses a non-standard LDAP schema or if you want to limit the accounts available on TrueNAS.
 type LDAPConfigSearchBases struct {
 	// Optional base DN to limit LDAP group searches. If null (default) then the `base_dn` is used.
 	BaseGroup string `json:"base_group,omitempty"`

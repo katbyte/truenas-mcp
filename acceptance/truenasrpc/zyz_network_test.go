@@ -35,7 +35,8 @@ func nics(ctx context.Context, t *testing.T, conn *truenasrpc.Conn) []nic {
 //
 //nolint:paralleltest // the tests share one NAS, which scrubs a pool one job at a time
 func TestAChangeToTheNetworkWaitsToBeAppliedAndIsTakenBack(t *testing.T) {
-	conn := admin(t)
+	// a connection of its own, given longer to say it is still there: a 27 taking a change back went quiet for over ten seconds once
+	conn := admin(t, truenasrpc.WithPing(truenasrpc.DefaultPingEvery, time.Minute))
 	ctx := within(t, 8*time.Minute)
 
 	var wired string

@@ -17,6 +17,9 @@ const (
 	FilesystemAttributesMOUNTROOT  FilesystemAttributes = "MOUNT_ROOT"
 	FilesystemAttributesVERIFY     FilesystemAttributes = "VERIFY"
 	FilesystemAttributesDAX        FilesystemAttributes = "DAX"
+	FilesystemAttributesPOSIXACL   FilesystemAttributes = "POSIXACL"
+	FilesystemAttributesNFSV4ACL   FilesystemAttributes = "NFSV4ACL"
+	FilesystemAttributesRDONLY     FilesystemAttributes = "RDONLY"
 )
 
 // PossibleValuesForFilesystemAttributes returns every value of FilesystemAttributes.
@@ -30,6 +33,9 @@ func PossibleValuesForFilesystemAttributes() []string {
 		string(FilesystemAttributesMOUNTROOT),
 		string(FilesystemAttributesVERIFY),
 		string(FilesystemAttributesDAX),
+		string(FilesystemAttributesPOSIXACL),
+		string(FilesystemAttributesNFSV4ACL),
+		string(FilesystemAttributesRDONLY),
 	}
 }
 
@@ -115,4 +121,26 @@ func PossibleValuesForFilesystemZfsAttrs() []string {
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v FilesystemZfsAttrs) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForFilesystemZfsAttrs(), string(v))
+}
+
+// SetZfsFileAttributesOptionsRecursive is the "SetZfsFileAttributesOptionsRecursive" enum.
+type SetZfsFileAttributesOptionsRecursive string
+
+// Values of SetZfsFileAttributesOptionsRecursive.
+const (
+	SetZfsFileAttributesOptionsRecursiveFILES       SetZfsFileAttributesOptionsRecursive = "FILES"
+	SetZfsFileAttributesOptionsRecursiveDIRECTORIES SetZfsFileAttributesOptionsRecursive = "DIRECTORIES"
+)
+
+// PossibleValuesForSetZfsFileAttributesOptionsRecursive returns every value of SetZfsFileAttributesOptionsRecursive.
+func PossibleValuesForSetZfsFileAttributesOptionsRecursive() []string {
+	return []string{
+		string(SetZfsFileAttributesOptionsRecursiveFILES),
+		string(SetZfsFileAttributesOptionsRecursiveDIRECTORIES),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v SetZfsFileAttributesOptionsRecursive) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForSetZfsFileAttributesOptionsRecursive(), string(v))
 }

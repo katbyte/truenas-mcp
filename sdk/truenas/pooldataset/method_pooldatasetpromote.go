@@ -9,7 +9,7 @@ import (
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 )
 
-// Promote calls pool.dataset.promote. Promote the cloned dataset `id`.
+// Promote calls pool.dataset.promote. Promote a cloned dataset.
 //
 // id: The clone dataset ID (full path) to promote to become the parent.
 func (c Client) Promote(ctx context.Context, id string) (result truenas.PoolDatasetPromoteResponse, err error) {

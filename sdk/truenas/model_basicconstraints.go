@@ -12,9 +12,9 @@ type BasicConstraints struct {
 	// Whether the Basic Constraints X.509 extension is present in the certificate.
 	Enabled *bool `json:"enabled,omitempty"`
 
-	// Whether the Basic Constraints extension is marked as critical. If `true`, applications that do not understand     this extension must reject the certificate.
+	// Whether the Basic Constraints extension is marked as critical. If `true`, applications that do not understand this extension must reject the certificate.
 	ExtensionCritical *bool `json:"extension_critical,omitempty"`
 
-	// Maximum number of intermediate CA certificates that may follow this certificate in a valid certificate chain.     `null` indicates no path length constraint.
+	// Maximum number of intermediate CA certificates that may follow this certificate in a valid certificate chain. `null` indicates no path length constraint.
 	PathLength int `json:"path_length,omitempty"`
 }

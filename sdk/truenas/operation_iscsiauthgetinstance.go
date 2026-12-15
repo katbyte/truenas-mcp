@@ -6,25 +6,25 @@ import "errors"
 
 // IscsiAuthGetInstanceResponse is the result of IscsiAuthGetInstance.
 //
-// Answer is the IscsiAuthQueryResultItem answered, nil when the server answered none (a 204), which
+// Answer is the IscsiAuthGetInstanceAnswer answered, nil when the server answered none (a 204), which
 // Answered tells. The same record is embedded, so res.Answer.Name may be read as
 // res.Name; when nothing was answered the embedded record is a zero one, so that
 // read is empty rather than a panic. Only the method sets the two; a response built
 // by hand sets both or neither.
 type IscsiAuthGetInstanceResponse struct {
-	Answer *IscsiAuthQueryResultItem
-	*IscsiAuthQueryResultItem
+	Answer *IscsiAuthGetInstanceAnswer
+	*IscsiAuthGetInstanceAnswer
 }
 
 // Answered reports whether the server answered and the answer was decoded:
 // false for a call that failed.
 func (r IscsiAuthGetInstanceResponse) Answered() bool { return r.Answer != nil }
 
-// Record is the IscsiAuthQueryResultItem answered, as a value to change and write back, or an
+// Record is the IscsiAuthGetInstanceAnswer answered, as a value to change and write back, or an
 // error when the server answered none.
-func (r IscsiAuthGetInstanceResponse) Record() (IscsiAuthQueryResultItem, error) {
+func (r IscsiAuthGetInstanceResponse) Record() (IscsiAuthGetInstanceAnswer, error) {
 	if r.Answer == nil {
-		return IscsiAuthQueryResultItem{}, errors.New("no IscsiAuthQueryResultItem answered by IscsiAuthGetInstance")
+		return IscsiAuthGetInstanceAnswer{}, errors.New("no IscsiAuthGetInstanceAnswer answered by IscsiAuthGetInstance")
 	}
 
 	return *r.Answer, nil

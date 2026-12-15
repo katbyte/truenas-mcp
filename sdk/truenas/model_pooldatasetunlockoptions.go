@@ -9,7 +9,7 @@ type PoolDatasetUnlockOptions struct {
 	// List of specific datasets with their individual unlock options.
 	Datasets []PoolDatasetUnlockOptionsDataset `json:"datasets,omitzero"`
 
-	// In some cases it's possible that the provided key/passphrase is valid but the path where the dataset is     supposed to be mounted after being unlocked already exists and is not empty. In this case, unlock operation would     fail. This can be overridden by setting `datasets.X.force` boolean flag or by setting `force` flag. When any of     these flags are set, system will rename the existing directory/file path where the dataset should be mounted     resulting in successful unlock of the dataset.
+	// In some cases it's possible that the provided key/passphrase is valid but the path where the dataset is supposed to be mounted after being unlocked already exists and is not empty. In this case, unlock operation would fail. This can be overridden by setting `datasets.X.force` boolean flag or by setting `force` flag. When any of these flags are set, system will rename the existing directory/file path where the dataset should be mounted resulting in successful unlock of the dataset.
 	Force *bool `json:"force,omitempty"`
 
 	// Whether to use a key file instead of a passphrase for unlocking encrypted datasets.
@@ -18,6 +18,6 @@ type PoolDatasetUnlockOptions struct {
 	// Whether to recursively unlock child datasets.
 	Recursive *bool `json:"recursive,omitempty"`
 
-	// Whether attachments should be put in action after unlocking the dataset(s). Toggling attachments can     theoretically lead to service interruption when daemons configurations are reloaded (this should not happen, and     if this happens it should be considered a bug). As TrueNAS does not have a state for resources that should be     unlocked but are still locked, disabling this option will put the system into an inconsistent state so it should     really never be disabled.
+	// Whether attachments should be put in action after unlocking the dataset(s). Toggling attachments can theoretically lead to service interruption when daemons configurations are reloaded (this should not happen, and if this happens it should be considered a bug). As TrueNAS does not have a state for resources that should be unlocked but are still locked, disabling this option will put the system into an inconsistent state so it should really never be disabled.
 	ToggleAttachments *bool `json:"toggle_attachments,omitempty"`
 }

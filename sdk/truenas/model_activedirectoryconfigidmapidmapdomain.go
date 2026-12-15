@@ -8,7 +8,7 @@ import "github.com/katbyte/pandorest/client"
 // Kind is the "idmap_backend" the record names itself by, and each As method hands the record over as that member, or an
 // error for a record of another kind. One is built from a member with client.UnionOf.
 //
-// This configuration defines how domain accounts joined to TrueNAS are mapped to Unix UIDs and GIDs on the     TrueNAS server. Most TrueNAS deployments use the RID backend, which algorithmically assigns UIDs and GIDs based on     the Active Directory account SID. Another common option is the AD backend, which reads predefined Active Directory     LDAP schema attributes that assign explicit UID and GID numbers to accounts.
+// This configuration defines how domain accounts joined to TrueNAS are mapped to Unix UIDs and GIDs on the TrueNAS server. Most TrueNAS deployments use the RID backend, which algorithmically assigns UIDs and GIDs based on the Active Directory account SID. Another common option is the AD backend, which reads predefined Active Directory LDAP schema attributes that assign explicit UID and GID numbers to accounts.
 type ActiveDirectoryConfigIdmapIdmapDomain struct {
 	client.Union
 }

@@ -17,14 +17,14 @@ import (
 //
 // It changes nothing on the server.
 func (c Client) QueryOne(ctx context.Context, filters []any, options truenas.SharingNfsQueryOptions) (result truenas.SharingNfsQueryOneResponse, err error) {
-	result.NfsShareQueryResultItem = &truenas.NfsShareQueryResultItem{}
+	result.SharingNFSQueryResultItem = &truenas.SharingNFSQueryResultItem{}
 	params := client.CallParams(2, filters, client.Flagged{Record: options, Flag: "get"})
-	var answer truenas.NfsShareQueryResultItem
+	var answer truenas.SharingNFSQueryResultItem
 	if err := c.Caller.Call(ctx, "sharing.nfs.query", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.NfsShareQueryResultItem = result.Answer
+	result.SharingNFSQueryResultItem = result.Answer
 
 	return result, nil
 }

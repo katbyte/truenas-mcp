@@ -6,6 +6,9 @@ package truenas
 //
 // Configuration for creating a new storage pool.
 type PoolCreateData struct {
+	// When set, all disks in the pool must be SED based.
+	AllSed *bool `json:"all_sed,omitempty"`
+
 	// Whether to allow disks with duplicate serial numbers in the pool.
 	AllowDuplicateSerials *bool `json:"allow_duplicate_serials,omitempty"`
 
@@ -18,14 +21,17 @@ type PoolCreateData struct {
 	// Custom quota value in bytes when `dedup_table_quota` is set to CUSTOM.
 	DedupTableQuotaValue int `json:"dedup_table_quota_value,omitempty"`
 
-	// Make sure no block of data is duplicated in the pool. If set to `VERIFY` and two blocks have similar     signatures, byte-to-byte comparison is performed to ensure that the blcoks are identical. This should be used in     special circumstances as it carries a significant overhead.
+	// Make sure no block of data is duplicated in the pool. If set to `VERIFY` and two blocks have similar signatures, byte-to-byte comparison is performed to ensure that the blcoks are identical. This should be used in special circumstances as it carries a significant overhead.
 	Deduplication PoolCreateDataDeduplication `json:"deduplication,omitempty"`
 
 	// If set, create a ZFS encrypted root dataset for this pool.
 	Encryption *bool `json:"encryption,omitempty"`
 
 	// Specify configuration for encryption of root dataset.
-	EncryptionOptions *EncryptionOptions `json:"encryption_options,omitempty"`
+	EncryptionOptions *ZFSResourceCreateEncryption `json:"encryption_options,omitempty"`
+
+	// Bypass topology policy validation. Allows data vdevs that differ in type or width from the rest of the pool, RAIDZ/mirror vdevs wider than the recommended maximum, and special or dedup vdevs whose redundancy does not match the data vdevs. Structural requirements (minimum disks per vdev type, dRAID configuration) still apply. This option is not permitted on systems with a support entitlement.
+	ForceTopology *bool `json:"force_topology,omitempty"`
 
 	// Name for the new storage pool.
 	Name string `json:"name,omitempty"`

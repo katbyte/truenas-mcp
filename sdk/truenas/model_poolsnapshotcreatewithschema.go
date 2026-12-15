@@ -19,6 +19,9 @@ type PoolSnapshotCreateWithSchema struct {
 	// Whether to recursively snapshot child datasets.
 	Recursive *bool `json:"recursive,omitempty"`
 
+	// Temporarily suspend VMs before taking snapshot.
+	SuspendVms *bool `json:"suspend_vms,omitempty"`
+
 	// Whether to sync VMware VMs before taking the snapshot.
 	VmwareSync *bool `json:"vmware_sync,omitempty"`
 }

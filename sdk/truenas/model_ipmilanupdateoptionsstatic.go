@@ -4,7 +4,7 @@ package truenas
 
 // IPMILanUpdateOptionsStatic is the "IPMILanUpdateOptionsStatic" schema.
 type IPMILanUpdateOptionsStatic struct {
-	// If on an HA system, and this field is set to True,     the settings will be sent to the remote controller.
+	// If on an HA system, and this field is set to True, the settings will be sent to the remote controller.
 	ApplyRemote *bool `json:"apply_remote,omitempty"`
 
 	// Provide a static IP address.
@@ -19,7 +19,7 @@ type IPMILanUpdateOptionsStatic struct {
 	// The netmask in the form of `255.255.255.0`.
 	Netmask string `json:"netmask,omitempty"`
 
-	// The password to be applied. Must be between 8 and 16 characters long and     contain only ascii upper,lower, 0-9, and special characters.
+	// The password to be applied. Must be between 8 and 16 characters long and contain only ascii upper,lower, 0-9, and special characters.
 	Password string `json:"password,omitempty"`
 
 	// The vlan tag number. A null value disables tagging.

@@ -9,7 +9,7 @@ import (
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 )
 
-// GetDisks calls pool.get_disks. Get all disks in use by pools.
+// GetDisks calls pool.get_disks. Return the device names of all disks belonging to a pool.
 //
 // id: ID of the pool to get disks for.
 //

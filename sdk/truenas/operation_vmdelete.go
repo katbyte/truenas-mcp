@@ -3,10 +3,4 @@
 package truenas
 
 // VmDeleteResponse is the result of VmDelete.
-type VmDeleteResponse struct {
-	Answer *bool
-}
-
-// Answered reports whether the server answered and the answer was decoded:
-// false for a call that failed.
-func (r VmDeleteResponse) Answered() bool { return r.Answer != nil }
+type VmDeleteResponse struct{}

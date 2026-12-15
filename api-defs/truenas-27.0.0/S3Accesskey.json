@@ -1,0 +1,916 @@
+{
+  "Name": "S3Accesskey",
+  "Tag": "s3.accesskey",
+  "Operations": [
+    {
+      "Name": "S3AccesskeyCreate",
+      "OperationId": "s3.accesskey.create",
+      "Method": "CALL",
+      "Path": "s3.accesskey.create",
+      "Description": "Create an S3 access key.\n\nAn access key is the SigV4 credential pair a client signs S3 requests\nwith. It belongs to a local or directory services account, and the S3\nservice runs that key's requests as the account. It can never\nauthenticate to the TrueNAS API. The access key id and the secret are\ngenerated unless supplied. The result carries the secret.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "S3AccesskeyEntryWithSecret"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "s3.accesskey.create",
+        "Roles": [
+          "SHARING_ADMIN",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "S3AccesskeyCreateData"
+          },
+          "Required": true,
+          "Description": "Configuration for the new access key."
+        }
+      ]
+    },
+    {
+      "Name": "S3AccesskeyDelete",
+      "OperationId": "s3.accesskey.delete",
+      "Method": "CALL",
+      "Path": "s3.accesskey.delete",
+      "Description": "Delete S3 access key ``id``.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Boolean"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "s3.accesskey.delete",
+        "Roles": [
+          "SHARING_ADMIN",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "id",
+          "Argument": "id",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Required": true,
+          "Description": "ID of the access key to delete."
+        }
+      ]
+    },
+    {
+      "Name": "S3AccesskeyGetInstance",
+      "OperationId": "s3.accesskey.get_instance",
+      "Method": "CALL",
+      "Path": "s3.accesskey.get_instance",
+      "Description": "Returns instance matching `id`. If `id` is not found, Validation error is raised.\n\nPlease see `query` method documentation for `options`.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "S3AccesskeyGetInstanceAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "s3.accesskey.get_instance",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "SHARING_READ",
+          "SHARING_S3_READ",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "id",
+          "Argument": "id",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Required": true
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "S3AccesskeyGetInstanceOptions"
+          },
+          "Description": "Query options customize the results returned by a query method. More complete documentation with examples     are covered in the \"Query methods\" section of the TrueNAS API documentation."
+        }
+      ]
+    },
+    {
+      "Name": "S3AccesskeyQuery",
+      "OperationId": "s3.accesskey.query",
+      "Method": "CALL",
+      "Path": "s3.accesskey.query",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "S3AccesskeyQueryResultItem"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "s3.accesskey.query",
+        "Filterable": true,
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "SHARING_READ",
+          "SHARING_S3_READ",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "filters",
+          "Argument": "filters",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Description": "List of filters for query results. See API documentation for \"Query Methods\" for more guidance."
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "S3AccesskeyQueryOptions"
+          },
+          "Description": "Query options including pagination, ordering, and additional parameters."
+        }
+      ]
+    },
+    {
+      "Name": "S3AccesskeyQueryCount",
+      "OperationId": "s3.accesskey.query#count",
+      "Method": "CALL",
+      "Path": "s3.accesskey.query#count",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Integer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "s3.accesskey.query",
+        "Filterable": true,
+        "Form": "count",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "SHARING_READ",
+          "SHARING_S3_READ",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "filters",
+          "Argument": "filters",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Description": "List of filters for query results. See API documentation for \"Query Methods\" for more guidance."
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "S3AccesskeyQueryOptions"
+          },
+          "Required": true,
+          "Description": "Query options including pagination, ordering, and additional parameters."
+        }
+      ]
+    },
+    {
+      "Name": "S3AccesskeyQueryOne",
+      "OperationId": "s3.accesskey.query#get",
+      "Method": "CALL",
+      "Path": "s3.accesskey.query#get",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "S3AccesskeyQueryResultItem"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "s3.accesskey.query",
+        "Filterable": true,
+        "Form": "get",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "SHARING_READ",
+          "SHARING_S3_READ",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "filters",
+          "Argument": "filters",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Description": "List of filters for query results. See API documentation for \"Query Methods\" for more guidance."
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "S3AccesskeyQueryOptions"
+          },
+          "Required": true,
+          "Description": "Query options including pagination, ordering, and additional parameters."
+        }
+      ]
+    },
+    {
+      "Name": "S3AccesskeyUpdate",
+      "OperationId": "s3.accesskey.update",
+      "Method": "CALL",
+      "Path": "s3.accesskey.update",
+      "Description": "Update S3 access key ``id``.\n\nSpecify ``rotate: true`` to generate a new secret under the same access\nkey id. The result then carries the new secret. The account an access\nkey belongs to cannot be changed.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "RawObject"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "s3.accesskey.update",
+        "Roles": [
+          "SHARING_ADMIN",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "id",
+          "Argument": "id",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Required": true,
+          "Description": "ID of the access key to update."
+        },
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "S3AccesskeyUpdateData"
+          },
+          "Required": true,
+          "Description": "Access key changes to apply."
+        }
+      ]
+    }
+  ],
+  "Models": [
+    {
+      "Name": "S3AccesskeyCreateData",
+      "SchemaName": "S3AccesskeyCreateData",
+      "Description": "Configuration for the new access key.",
+      "Fields": [
+        {
+          "Name": "AccessKey",
+          "JsonName": "access_key",
+          "Description": "Access key id for the new key. Generated when omitted.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Enabled",
+          "JsonName": "enabled",
+          "Description": "Whether the access key may be used.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ExpiresAt",
+          "JsonName": "expires_at",
+          "Description": "Expiration timestamp for the access key or `null` for no expiration.",
+          "Type": {
+            "Type": "DateTime"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ManageBuckets",
+          "JsonName": "manage_buckets",
+          "Description": "Whether this access key may create, delete, or modify buckets through the S3 protocol. Setting it requires the account that owns the key to hold the `SHARING_S3_WRITE` role.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Human-readable name for the access key.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Secret",
+          "JsonName": "secret",
+          "Description": "Secret access key for the new key. Generated when omitted.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Username",
+          "JsonName": "username",
+          "Description": "Account the access key belongs to.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "S3AccesskeyEntryWithSecret",
+      "SchemaName": "S3AccesskeyEntryWithSecret",
+      "Description": "The created access key and its secret.",
+      "Fields": [
+        {
+          "Name": "AccessKey",
+          "JsonName": "access_key",
+          "Description": "The S3 access key id clients sign requests with.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "CreatedAt",
+          "JsonName": "created_at",
+          "Description": "Timestamp when the access key was created.",
+          "Type": {
+            "Type": "DateTime"
+          }
+        },
+        {
+          "Name": "Enabled",
+          "JsonName": "enabled",
+          "Description": "Whether the access key may be used. A disabled key is refused by the S3 service.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ExpiresAt",
+          "JsonName": "expires_at",
+          "Description": "Expiration timestamp for the access key or `null` for no expiration.",
+          "Type": {
+            "Type": "DateTime"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Unique identifier for the access key.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "LastUsedAt",
+          "JsonName": "last_used_at",
+          "Description": "Timestamp of when the S3 service last accepted a request signed with this key. The value is `null` if the key has never been used. Access Key timestamps are updated from the S3 service at periodic intervals. This field is read-only.",
+          "Type": {
+            "Type": "DateTime"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Local",
+          "JsonName": "local",
+          "Description": "Whether the access key belongs to a local user account rather than a directory services one.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ManageBuckets",
+          "JsonName": "manage_buckets",
+          "Description": "Whether this access key may create, delete, or modify buckets through the S3 protocol. Setting it requires the account that owns the key to hold the `SHARING_S3_WRITE` role.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Human-readable name for the access key.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Secret",
+          "JsonName": "secret",
+          "Description": "The S3 secret access key. Only `s3.accesskey.create`, and `s3.accesskey.update` with `rotate`, return it.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Status",
+          "JsonName": "status",
+          "Description": "Effective state of the access key. Only `ENABLED` keys are usable. `DISABLED` was set by an administrator, `EXPIRED` passed its expiration, `USER_MISSING` belongs to a directory account that no longer resolves (a deleted local account takes its keys with it), and `SECRET_LOST` lost its secret to a configuration restore without the secret seed and must be rotated.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "S3AccesskeyStatus"
+          }
+        },
+        {
+          "Name": "UserIdentifier",
+          "JsonName": "user_identifier",
+          "Description": "Stored account linkage. A numeric user ID for local accounts or a SID for directory services accounts.",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Username",
+          "JsonName": "username",
+          "Description": "Account the access key belongs to, or `null` if that account no longer exists.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "S3AccesskeyGetInstanceAnswer",
+      "SchemaName": "S3AccesskeyGetInstanceAnswer",
+      "Fields": [
+        {
+          "Name": "AccessKey",
+          "JsonName": "access_key",
+          "Description": "The S3 access key id clients sign requests with.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "CreatedAt",
+          "JsonName": "created_at",
+          "Description": "Timestamp when the access key was created.",
+          "Type": {
+            "Type": "DateTime"
+          }
+        },
+        {
+          "Name": "Enabled",
+          "JsonName": "enabled",
+          "Description": "Whether the access key may be used. A disabled key is refused by the S3 service.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ExpiresAt",
+          "JsonName": "expires_at",
+          "Description": "Expiration timestamp for the access key or `null` for no expiration.",
+          "Type": {
+            "Type": "DateTime"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Unique identifier for the access key.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "LastUsedAt",
+          "JsonName": "last_used_at",
+          "Description": "Timestamp of when the S3 service last accepted a request signed with this key. The value is `null` if the key has never been used. Access Key timestamps are updated from the S3 service at periodic intervals. This field is read-only.",
+          "Type": {
+            "Type": "DateTime"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Local",
+          "JsonName": "local",
+          "Description": "Whether the access key belongs to a local user account rather than a directory services one.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ManageBuckets",
+          "JsonName": "manage_buckets",
+          "Description": "Whether this access key may create, delete, or modify buckets through the S3 protocol. Setting it requires the account that owns the key to hold the `SHARING_S3_WRITE` role.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Human-readable name for the access key.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Status",
+          "JsonName": "status",
+          "Description": "Effective state of the access key. Only `ENABLED` keys are usable. `DISABLED` was set by an administrator, `EXPIRED` passed its expiration, `USER_MISSING` belongs to a directory account that no longer resolves (a deleted local account takes its keys with it), and `SECRET_LOST` lost its secret to a configuration restore without the secret seed and must be rotated.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "S3AccesskeyStatus"
+          }
+        },
+        {
+          "Name": "UserIdentifier",
+          "JsonName": "user_identifier",
+          "Description": "Stored account linkage. A numeric user ID for local accounts or a SID for directory services accounts.",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Username",
+          "JsonName": "username",
+          "Description": "Account the access key belongs to, or `null` if that account no longer exists.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "S3AccesskeyGetInstanceOptions",
+      "SchemaName": "S3AccesskeyGetInstanceOptions",
+      "Description": "Query options customize the results returned by a query method. More complete documentation with examples     are covered in the \"Query methods\" section of the TrueNAS API documentation.",
+      "Fields": [
+        {
+          "Name": "Extra",
+          "JsonName": "extra",
+          "Description": "Extra options are defined on a per-endpoint basis and are described in the documentation for the associated query method.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "ForceSqlFilters",
+          "JsonName": "force_sql_filters",
+          "Description": "Force use of SQL for result filtering to reduce response time. May not work for all methods.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Limit",
+          "JsonName": "limit",
+          "Description": "This specifies the maximum number of results matching the specified `query-filters` to return. When combined wtih the `offset` query-option it may be used to implement pagination of large results arrays.\n\nWARNING: Some query methods provide volatile results and the onus is on the developer to understand whether pagination is appropriate for a particular query API method.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Offset",
+          "JsonName": "offset",
+          "Description": "This specifies the beginning offset of the results array. When combined with the `limit` query-option it may be used to implement pagination of large results arrays. WARNING: some query methods provide volatile results and the onus is on the developer to understand whether pagination is appropriate for a particular query API method.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "OrderBy",
+          "JsonName": "order_by",
+          "Description": "An array of field names describing the manner in which query results should be ordered. The field names may also have one of more of the following special prefixes: `-` (reverse sort direction), `nulls_first:` (place any null values at the head of the results list), `nulls_last:` (place any null values at the tail of the results list).",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Select",
+          "JsonName": "select",
+          "Description": "An array of field names specifying the exact fields to include in the query return. The dot character `.` may be used to explicitly select only subkeys of the query result.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "S3AccesskeyQueryOptions",
+      "SchemaName": "S3AccesskeyQueryOptions",
+      "Description": "Query options including pagination, ordering, and additional parameters.",
+      "Fields": [
+        {
+          "Name": "Extra",
+          "JsonName": "extra",
+          "Description": "Extra options are defined on a per-endpoint basis and are described in the documentation for the associated query method.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "ForceSqlFilters",
+          "JsonName": "force_sql_filters",
+          "Description": "Force use of SQL for result filtering to reduce response time. May not work for all methods.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Limit",
+          "JsonName": "limit",
+          "Description": "This specifies the maximum number of results matching the specified `query-filters` to return. When combined wtih the `offset` query-option it may be used to implement pagination of large results arrays.\n\nWARNING: Some query methods provide volatile results and the onus is on the developer to understand whether pagination is appropriate for a particular query API method.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Offset",
+          "JsonName": "offset",
+          "Description": "This specifies the beginning offset of the results array. When combined with the `limit` query-option it may be used to implement pagination of large results arrays. WARNING: some query methods provide volatile results and the onus is on the developer to understand whether pagination is appropriate for a particular query API method.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "OrderBy",
+          "JsonName": "order_by",
+          "Description": "An array of field names describing the manner in which query results should be ordered. The field names may also have one of more of the following special prefixes: `-` (reverse sort direction), `nulls_first:` (place any null values at the head of the results list), `nulls_last:` (place any null values at the tail of the results list).",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Select",
+          "JsonName": "select",
+          "Description": "An array of field names specifying the exact fields to include in the query return. The dot character `.` may be used to explicitly select only subkeys of the query result.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "S3AccesskeyQueryResultItem",
+      "SchemaName": "S3AccesskeyQueryResultItem",
+      "Fields": [
+        {
+          "Name": "AccessKey",
+          "JsonName": "access_key",
+          "Description": "The S3 access key id clients sign requests with.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "CreatedAt",
+          "JsonName": "created_at",
+          "Description": "Timestamp when the access key was created.",
+          "Type": {
+            "Type": "DateTime"
+          }
+        },
+        {
+          "Name": "Enabled",
+          "JsonName": "enabled",
+          "Description": "Whether the access key may be used. A disabled key is refused by the S3 service.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ExpiresAt",
+          "JsonName": "expires_at",
+          "Description": "Expiration timestamp for the access key or `null` for no expiration.",
+          "Type": {
+            "Type": "DateTime"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Unique identifier for the access key.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "LastUsedAt",
+          "JsonName": "last_used_at",
+          "Description": "Timestamp of when the S3 service last accepted a request signed with this key. The value is `null` if the key has never been used. Access Key timestamps are updated from the S3 service at periodic intervals. This field is read-only.",
+          "Type": {
+            "Type": "DateTime"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Local",
+          "JsonName": "local",
+          "Description": "Whether the access key belongs to a local user account rather than a directory services one.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ManageBuckets",
+          "JsonName": "manage_buckets",
+          "Description": "Whether this access key may create, delete, or modify buckets through the S3 protocol. Setting it requires the account that owns the key to hold the `SHARING_S3_WRITE` role.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Human-readable name for the access key.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Status",
+          "JsonName": "status",
+          "Description": "Effective state of the access key. Only `ENABLED` keys are usable. `DISABLED` was set by an administrator, `EXPIRED` passed its expiration, `USER_MISSING` belongs to a directory account that no longer resolves (a deleted local account takes its keys with it), and `SECRET_LOST` lost its secret to a configuration restore without the secret seed and must be rotated.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "S3AccesskeyStatus"
+          }
+        },
+        {
+          "Name": "UserIdentifier",
+          "JsonName": "user_identifier",
+          "Description": "Stored account linkage. A numeric user ID for local accounts or a SID for directory services accounts.",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Username",
+          "JsonName": "username",
+          "Description": "Account the access key belongs to, or `null` if that account no longer exists.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "S3AccesskeyUpdateData",
+      "SchemaName": "S3AccesskeyUpdateData",
+      "Description": "Access key changes to apply.",
+      "Fields": [
+        {
+          "Name": "Enabled",
+          "JsonName": "enabled",
+          "Description": "Whether the access key may be used.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ExpiresAt",
+          "JsonName": "expires_at",
+          "Description": "Expiration timestamp for the access key or `null` for no expiration.",
+          "Type": {
+            "Type": "DateTime"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ManageBuckets",
+          "JsonName": "manage_buckets",
+          "Description": "Whether this access key may create, delete, or modify buckets through the S3 protocol. Setting it requires the account that owns the key to hold the `SHARING_S3_WRITE` role.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Human-readable name for the access key.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Rotate",
+          "JsonName": "rotate",
+          "Description": "Generate a new secret access key under the same access key id.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    }
+  ],
+  "Constants": [
+    {
+      "Name": "S3AccesskeyStatus",
+      "SchemaName": "S3AccesskeyStatus",
+      "Description": "Effective state of the access key. Only `ENABLED` keys are usable. `DISABLED` was set by an administrator, `EXPIRED` passed its expiration, `USER_MISSING` belongs to a directory account that no longer resolves (a deleted local account takes its keys with it), and `SECRET_LOST` lost its secret to a configuration restore without the secret seed and must be rotated.",
+      "Values": [
+        {
+          "Name": "S3AccesskeyStatusENABLED",
+          "Value": "ENABLED"
+        },
+        {
+          "Name": "S3AccesskeyStatusDISABLED",
+          "Value": "DISABLED"
+        },
+        {
+          "Name": "S3AccesskeyStatusEXPIRED",
+          "Value": "EXPIRED"
+        },
+        {
+          "Name": "S3AccesskeyStatusUSERMISSING",
+          "Value": "USER_MISSING"
+        },
+        {
+          "Name": "S3AccesskeyStatusSECRETLOST",
+          "Value": "SECRET_LOST"
+        }
+      ]
+    }
+  ]
+}

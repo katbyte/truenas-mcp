@@ -15,14 +15,14 @@ import (
 //
 // data: Updated iSCSI authentication credential configuration data.
 func (c Client) Update(ctx context.Context, id int, data truenas.IscsiAuthUpdateData) (result truenas.IscsiAuthUpdateResponse, err error) {
-	result.IscsiAuthQueryResultItem = &truenas.IscsiAuthQueryResultItem{}
+	result.IscsiAuthUpdateAnswer = &truenas.IscsiAuthUpdateAnswer{}
 	params := client.CallParams(2, id, data)
-	var answer truenas.IscsiAuthQueryResultItem
+	var answer truenas.IscsiAuthUpdateAnswer
 	if err := c.Caller.Call(ctx, "iscsi.auth.update", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.IscsiAuthQueryResultItem = result.Answer
+	result.IscsiAuthUpdateAnswer = result.Answer
 
 	return result, nil
 }

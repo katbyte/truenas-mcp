@@ -14,7 +14,7 @@ import (
 // replicationConfigUpdate: ReplicationConfigUpdateArgs parameters.
 func (c Client) Update(ctx context.Context, replicationConfigUpdate truenas.ReplicationConfigUpdate) (result truenas.ReplicationConfigUpdateResponse, err error) {
 	result.ReplicationConfigUpdateAnswer = &truenas.ReplicationConfigUpdateAnswer{}
-	params := client.CallParams(1, replicationConfigUpdate)
+	params := client.CallParams(0, replicationConfigUpdate)
 	var answer truenas.ReplicationConfigUpdateAnswer
 	if err := c.Caller.Call(ctx, "replication.config.update", params, &answer); err != nil {
 		return result, err

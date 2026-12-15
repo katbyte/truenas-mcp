@@ -1,0 +1,72 @@
+{
+  "Name": "ContainerImage",
+  "Tag": "container.image",
+  "Operations": [
+    {
+      "Name": "ContainerImageQueryRegistry",
+      "OperationId": "container.image.query_registry",
+      "Method": "CALL",
+      "Path": "container.image.query_registry",
+      "Description": "Query images available in the images registry.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "ContainerImageQueryRegistryResultImage"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "container.image.query_registry",
+        "Roles": [
+          "CONTAINER_IMAGE_WRITE"
+        ]
+      }
+    }
+  ],
+  "Models": [
+    {
+      "Name": "ContainerImageQueryRegistryResultImage",
+      "SchemaName": "ContainerImageQueryRegistryResultImage",
+      "Fields": [
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Image name.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Versions",
+          "JsonName": "versions",
+          "Description": "Available image versions.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "ContainerImageQueryRegistryResultImageVersion"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ContainerImageQueryRegistryResultImageVersion",
+      "SchemaName": "ContainerImageQueryRegistryResultImageVersion",
+      "Fields": [
+        {
+          "Name": "Version",
+          "JsonName": "version",
+          "Description": "Image version name.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    }
+  ]
+}

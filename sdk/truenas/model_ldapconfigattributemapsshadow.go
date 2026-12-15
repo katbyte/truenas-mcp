@@ -6,21 +6,21 @@ package truenas
 //
 // LDAP attribute mappings for shadow password entries.
 type LDAPConfigAttributeMapsShadow struct {
-	// This parameter contains the name of an LDAP attribute for its shadow(5) counterpart (account     expiration date).
+	// This parameter contains the name of an LDAP attribute for its shadow(5) counterpart (account expiration date).
 	ShadowExpire string `json:"shadow_expire,omitempty"`
 
-	// This parameter contains the name of an LDAP attribute for its shadow(5) counterpart (password     inactivity period).
+	// This parameter contains the name of an LDAP attribute for its shadow(5) counterpart (password inactivity period).
 	ShadowInactive string `json:"shadow_inactive,omitempty"`
 
-	// This parameter contains the name of an LDAP attribute for its shadow(5) counterpart (date of the     last password change).
+	// This parameter contains the name of an LDAP attribute for its shadow(5) counterpart (date of the last password change).
 	ShadowLastChange string `json:"shadow_last_change,omitempty"`
 
-	// This parameter contains the name of an LDAP attribute for its shadow(5) counterpart (maximum     password age).
+	// This parameter contains the name of an LDAP attribute for its shadow(5) counterpart (maximum password age).
 	ShadowMax string `json:"shadow_max,omitempty"`
 
-	// This parameter contains the name of an LDAP attribute for its shadow(5) counterpart (minimum     password age).
+	// This parameter contains the name of an LDAP attribute for its shadow(5) counterpart (minimum password age).
 	ShadowMin string `json:"shadow_min,omitempty"`
 
-	// This parameter contains the name of an LDAP attribute for its shadow(5) counterpart (password     warning period).
+	// This parameter contains the name of an LDAP attribute for its shadow(5) counterpart (password warning period).
 	ShadowWarning string `json:"shadow_warning,omitempty"`
 }

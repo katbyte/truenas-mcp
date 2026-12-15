@@ -17,7 +17,7 @@ import (
 // answered the job's number instead.
 func (c Client) Update(ctx context.Context, systemSecurityUpdate truenas.SystemSecurityUpdate) (result truenas.SystemSecurityUpdateResponse, err error) {
 	result.SystemSecurityUpdateAnswer = &truenas.SystemSecurityUpdateAnswer{}
-	params := client.CallParams(1, systemSecurityUpdate)
+	params := client.CallParams(0, systemSecurityUpdate)
 	var answer truenas.SystemSecurityUpdateAnswer
 	if err := c.Caller.Call(ctx, "system.security.update", params, &answer); err != nil {
 		return result, err
@@ -31,5 +31,5 @@ func (c Client) Update(ctx context.Context, systemSecurityUpdate truenas.SystemS
 // UpdateCall is the call Update makes, the method's name and its arguments as sent, for a connection that starts the job and
 // follows it rather than waiting for it.
 func UpdateCall(systemSecurityUpdate truenas.SystemSecurityUpdate) (call string, params []any) {
-	return "system.security.update", client.CallParams(1, systemSecurityUpdate)
+	return "system.security.update", client.CallParams(0, systemSecurityUpdate)
 }

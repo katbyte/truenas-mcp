@@ -6,7 +6,9 @@ package truenas
 type AppAvailableItem struct {
 	// HTML content of the app README.
 	AppReadme string `json:"app_readme,omitempty"`
-	Catalog   string `json:"catalog,omitempty"`
+
+	// Name of the catalog this application comes from.
+	Catalog string `json:"catalog,omitempty"`
 
 	// List of categories for the app.
 	Categories []string `json:"categories,omitzero"`
@@ -23,9 +25,11 @@ type AppAvailableItem struct {
 	// Homepage URL of the app.
 	Home string `json:"home,omitempty"`
 
-	// URL of the app icon
-	IconUrl   string `json:"icon_url,omitempty"`
-	Installed bool   `json:"installed"`
+	// URL of the app icon.
+	IconUrl string `json:"icon_url,omitempty"`
+
+	// Whether this application is currently installed on the system.
+	Installed bool `json:"installed"`
 
 	// Timestamp of the last update in ISO format.
 	LastUpdate Time `json:"last_update,omitzero"`
@@ -48,6 +52,9 @@ type AppAvailableItem struct {
 	// Name of the app.
 	Name string `json:"name,omitempty"`
 
+	// Popularity ranking of this application. Lower numbers indicate higher popularity. `null` if not ranked.
+	PopularityRank int `json:"popularity_rank,omitempty"`
+
 	// Indicates if the app is recommended.
 	Recommended bool `json:"recommended"`
 
@@ -62,5 +69,7 @@ type AppAvailableItem struct {
 
 	// Title of the app.
 	Title string `json:"title,omitempty"`
+
+	// The catalog train this application version belongs to.
 	Train string `json:"train,omitempty"`
 }

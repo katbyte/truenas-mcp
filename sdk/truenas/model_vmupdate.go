@@ -52,10 +52,10 @@ type VmUpdate struct {
 	// Virtual machine type/chipset. `null` to use hypervisor default.
 	MachineType string `json:"machine_type,omitempty"`
 
-	// Amount of memory allocated to the VM in megabytes.
+	// Amount of memory allocated to the VM in mebibytes (MiB).
 	Memory int `json:"memory,omitempty"`
 
-	// Minimum memory allocation for dynamic memory ballooning in megabytes. Allows VM memory to shrink     during low usage but guarantees this minimum. `null` to disable ballooning.
+	// Minimum memory allocation for dynamic memory ballooning in mebibytes (MiB). Allows VM memory to shrink during low usage but guarantees this minimum. `null` to disable ballooning.
 	MinMemory int `json:"min_memory,omitempty"`
 
 	// Display name of the virtual machine.
@@ -67,7 +67,7 @@ type VmUpdate struct {
 	// Whether to pin virtual CPUs to specific host CPU cores. Improves performance but reduces host flexibility.
 	PinVcpus *bool `json:"pin_vcpus,omitempty"`
 
-	// Maximum time in seconds to wait for graceful shutdown before forcing power off. Default 90s balances     allowing sufficient time for clean shutdown while avoiding indefinite hangs.
+	// Maximum time in seconds to wait for graceful shutdown before forcing power off. Default 90s balances allowing sufficient time for clean shutdown while avoiding indefinite hangs.
 	ShutdownTimeout int `json:"shutdown_timeout,omitempty"`
 
 	// Whether to suspend the VM when taking snapshots.
@@ -82,9 +82,9 @@ type VmUpdate struct {
 	// Whether to enable virtual Trusted Platform Module (TPM) for the VM.
 	TrustedPlatformModule *bool `json:"trusted_platform_module,omitempty"`
 
-	// Unique UUID for the VM. `null` to auto-generate.
-	Uuid string `json:"uuid,omitempty"`
-
 	// Number of virtual CPUs allocated to the VM.
 	Vcpus int `json:"vcpus,omitempty"`
+
+	// Emulated video adapter presented to the guest.
+	VideoModel VmVideoModel `json:"video_model,omitempty"`
 }

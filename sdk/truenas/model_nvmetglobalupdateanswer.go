@@ -22,7 +22,7 @@ type NvmetGlobalUpdateAnswer struct {
 
 	// RDMA is enabled for NVMe-oF.
 	//
-	// Enabling is limited to TrueNAS Enterprise-licensed systems and requires the system and network environment have     Remote Direct Memory Access (RDMA)-capable hardware.
+	// Enabling is limited to TrueNAS Enterprise-licensed systems and requires the system and network environment have Remote Direct Memory Access (RDMA)-capable hardware.
 	//
 	// Once enabled one or more `ports` may be configured with RDMA selected as the transport. See `nvmet.port.create`.
 	Rdma bool `json:"rdma"`

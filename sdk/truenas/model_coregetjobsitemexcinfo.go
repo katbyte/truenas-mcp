@@ -4,6 +4,9 @@ package truenas
 
 // CoreGetJobsItemExcInfo is the "CoreGetJobsItemExcInfo" schema.
 type CoreGetJobsItemExcInfo struct {
+	// Error code (i.e. ENONET).
+	Errname string `json:"errname,omitempty"`
+
 	// System error number if applicable. `null` otherwise.
 	Errno int `json:"errno,omitempty"`
 

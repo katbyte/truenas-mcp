@@ -58,7 +58,7 @@ type FtpUpdateAnswer struct {
 	// Whether to allow only local system users to login, disabling anonymous access.
 	Onlylocal bool `json:"onlylocal"`
 
-	// Additional ProFTPD configuration directives to include in the server configuration.     Manual directives may render the FTP service non-functional and should be used with caution.
+	// Additional ProFTPD configuration directives to include in the server configuration. Manual directives may render the FTP service non-functional and should be used with caution.
 	Options string `json:"options,omitempty"`
 
 	// Maximum port number for passive mode data connections. Must be 0 or between 1024-65535.
@@ -100,7 +100,7 @@ type FtpUpdateAnswer struct {
 	// Whether to require client certificates to have a Common Name field.
 	TlsOptCommonNameRequired bool `json:"tls_opt_common_name_required"`
 
-	// Whether to require client certificates to contain a DNS name in the Subject Alternative Name extension.     The `reversedns` setting must also be enabled.
+	// Whether to require client certificates to contain a DNS name in the Subject Alternative Name extension. The `reversedns` setting must also be enabled.
 	TlsOptDnsNameRequired bool `json:"tls_opt_dns_name_required"`
 
 	// Whether to enable detailed TLS diagnostic logging.
@@ -112,7 +112,7 @@ type FtpUpdateAnswer struct {
 	// Whether to require client certificates to contain an IP address in the Subject Alternative Name extension.
 	TlsOptIpAddressRequired bool `json:"tls_opt_ip_address_required"`
 
-	// Whether to disable empty TLS record fragments to improve compatibility with some clients.      Disabling increases vulnerability to some attack vectors.
+	// Whether to disable empty TLS record fragments to improve compatibility with some clients. Disabling increases vulnerability to some attack vectors.
 	TlsOptNoEmptyFragments bool `json:"tls_opt_no_empty_fragments"`
 
 	// Whether to disable the requirement for TLS session reuse.
@@ -121,6 +121,6 @@ type FtpUpdateAnswer struct {
 	// Whether to export standard TLS environment variables for use by external programs.
 	TlsOptStdenvvars bool `json:"tls_opt_stdenvvars"`
 
-	// TLS policy for connections. Values include: `"on"` (required), `"off"` (disabled), `"data"` (data only),     `"auth"` (authentication only), `"ctrl"` (control only), or combinations with `+` and `!` modifiers.
+	// TLS policy for connections. Values include: `"on"` (required), `"off"` (disabled), `"data"` (data only), `"auth"` (authentication only), `"ctrl"` (control only), or combinations with `+` and `!` modifiers.
 	TlsPolicy FtpTlsPolicy `json:"tls_policy,omitempty"`
 }

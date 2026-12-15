@@ -6,25 +6,25 @@ import "errors"
 
 // IscsiTargetGetInstanceResponse is the result of IscsiTargetGetInstance.
 //
-// Answer is the IscsiTargetQueryResultItem answered, nil when the server answered none (a 204), which
+// Answer is the IscsiTargetGetInstanceAnswer answered, nil when the server answered none (a 204), which
 // Answered tells. The same record is embedded, so res.Answer.Name may be read as
 // res.Name; when nothing was answered the embedded record is a zero one, so that
 // read is empty rather than a panic. Only the method sets the two; a response built
 // by hand sets both or neither.
 type IscsiTargetGetInstanceResponse struct {
-	Answer *IscsiTargetQueryResultItem
-	*IscsiTargetQueryResultItem
+	Answer *IscsiTargetGetInstanceAnswer
+	*IscsiTargetGetInstanceAnswer
 }
 
 // Answered reports whether the server answered and the answer was decoded:
 // false for a call that failed.
 func (r IscsiTargetGetInstanceResponse) Answered() bool { return r.Answer != nil }
 
-// Record is the IscsiTargetQueryResultItem answered, as a value to change and write back, or an
+// Record is the IscsiTargetGetInstanceAnswer answered, as a value to change and write back, or an
 // error when the server answered none.
-func (r IscsiTargetGetInstanceResponse) Record() (IscsiTargetQueryResultItem, error) {
+func (r IscsiTargetGetInstanceResponse) Record() (IscsiTargetGetInstanceAnswer, error) {
 	if r.Answer == nil {
-		return IscsiTargetQueryResultItem{}, errors.New("no IscsiTargetQueryResultItem answered by IscsiTargetGetInstance")
+		return IscsiTargetGetInstanceAnswer{}, errors.New("no IscsiTargetGetInstanceAnswer answered by IscsiTargetGetInstance")
 	}
 
 	return *r.Answer, nil

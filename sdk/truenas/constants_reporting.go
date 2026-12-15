@@ -16,10 +16,7 @@ import "slices"
 // * `processes`: Process count and statistics
 // * `memory`: Memory usage statistics
 // * `uptime`: System uptime
-// * `arcactualrate`: ZFS ARC actual hit rate
-// * `arcrate`: ZFS ARC hit rate
 // * `arcsize`: ZFS ARC cache size
-// * `arcresult`: ZFS ARC operation results
 // * `disktemp`: Disk temperature readings
 // * `upscharge`: UPS battery charge level
 // * `upsruntime`: UPS estimated runtime
@@ -40,10 +37,7 @@ const (
 	GraphIdentifierNameProcesses      GraphIdentifierName = "processes"
 	GraphIdentifierNameMemory         GraphIdentifierName = "memory"
 	GraphIdentifierNameUptime         GraphIdentifierName = "uptime"
-	GraphIdentifierNameArcactualrate  GraphIdentifierName = "arcactualrate"
-	GraphIdentifierNameArcrate        GraphIdentifierName = "arcrate"
 	GraphIdentifierNameArcsize        GraphIdentifierName = "arcsize"
-	GraphIdentifierNameArcresult      GraphIdentifierName = "arcresult"
 	GraphIdentifierNameDisktemp       GraphIdentifierName = "disktemp"
 	GraphIdentifierNameUpscharge      GraphIdentifierName = "upscharge"
 	GraphIdentifierNameUpsruntime     GraphIdentifierName = "upsruntime"
@@ -65,10 +59,7 @@ func PossibleValuesForGraphIdentifierName() []string {
 		string(GraphIdentifierNameProcesses),
 		string(GraphIdentifierNameMemory),
 		string(GraphIdentifierNameUptime),
-		string(GraphIdentifierNameArcactualrate),
-		string(GraphIdentifierNameArcrate),
 		string(GraphIdentifierNameArcsize),
-		string(GraphIdentifierNameArcresult),
 		string(GraphIdentifierNameDisktemp),
 		string(GraphIdentifierNameUpscharge),
 		string(GraphIdentifierNameUpsruntime),

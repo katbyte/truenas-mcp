@@ -15,14 +15,14 @@ import (
 //
 // iscsiTargetUpdate: Updated iSCSI target configuration data.
 func (c Client) Update(ctx context.Context, id int, iscsiTargetUpdate truenas.IscsiTargetUpdate) (result truenas.IscsiTargetUpdateResponse, err error) {
-	result.IscsiTargetQueryResultItem = &truenas.IscsiTargetQueryResultItem{}
+	result.IscsiTargetUpdateAnswer = &truenas.IscsiTargetUpdateAnswer{}
 	params := client.CallParams(2, id, iscsiTargetUpdate)
-	var answer truenas.IscsiTargetQueryResultItem
+	var answer truenas.IscsiTargetUpdateAnswer
 	if err := c.Caller.Call(ctx, "iscsi.target.update", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.IscsiTargetQueryResultItem = result.Answer
+	result.IscsiTargetUpdateAnswer = result.Answer
 
 	return result, nil
 }

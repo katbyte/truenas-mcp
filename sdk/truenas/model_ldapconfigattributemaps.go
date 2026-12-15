@@ -4,7 +4,7 @@ package truenas
 
 // LDAPConfigAttributeMaps is the "LDAPConfigAttributeMaps" schema.
 //
-// Optional LDAP attribute mapping for LDAP servers that do not follow RFC2307 or RFC2307BIS. Use this only if     the LDAP server is non-standard.
+// Optional LDAP attribute mapping for LDAP servers that do not follow RFC2307 or RFC2307BIS. Use this only if the LDAP server is non-standard.
 type LDAPConfigAttributeMaps struct {
 	// LDAP attribute mappings for group entries.
 	Group *LDAPConfigAttributeMapsGroup `json:"group,omitempty"`

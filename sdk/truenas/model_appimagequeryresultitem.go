@@ -4,13 +4,13 @@ package truenas
 
 // AppImageQueryResultItem is the "AppImageQueryResultItem" schema.
 type AppImageQueryResultItem struct {
-	// Author or maintainer of the container image.
+	// Author or maintainer of the container image or `null` if not specified.
 	Author string `json:"author,omitempty"`
 
-	// Comment or description provided by the image author.
+	// Comment or description provided by the image author or `null` if not provided.
 	Comment string `json:"comment,omitempty"`
 
-	// Timestamp when the container image was created (ISO format).
+	// Timestamp when the container image was created (ISO format) or `null` if not available.
 	Created string `json:"created,omitempty"`
 
 	// Whether this is a dangling image (no tags or references).

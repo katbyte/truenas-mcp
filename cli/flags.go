@@ -69,7 +69,7 @@ func configureFlags(root *cobra.Command) error {
 	pflags := root.PersistentFlags()
 
 	pflags.StringP("server", "s", "", "the TrueNAS's address, e.g. nas.example.net or https://nas.example.net:8443, or unix:// when run on the NAS itself, which needs no key")
-	pflags.StringP("username", "u", "", "the user the API key was made for (without it the key is logged in the older way, which TrueNAS 27 takes away)")
+	pflags.StringP("username", "u", "", "the user the API key was made for (without it the key is logged in the older way, by being sent)")
 	pflags.StringP("token", "t", "", "the TrueNAS API key (consider exporting to TRUENAS_TOKEN instead)")
 	pflags.String("certificate-file", "", "the TrueNAS's own certificate as a PEM file, accepted whatever name is on it: for a NAS still on the certificate it came with")
 	pflags.String("ca-file", "", "a PEM file of the certificate authority that signed the TrueNAS's certificate, for a NAS given one made out to its name")

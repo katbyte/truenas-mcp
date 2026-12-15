@@ -6,14 +6,14 @@ package truenas
 type SyslogServer struct {
 	// Remote syslog server DNS hostname or IP address.
 	//
-	// Nonstandard port numbers can be used by appending a colon and port number to the hostname, like     mysyslogserver:1928.
+	// Nonstandard port numbers can be used by appending a colon and port number to the hostname, like mysyslogserver:1928.
 	//
-	// Port 514 is used by default for TCP and UDP transports as per RFC3164; port 6514 is used by default for TLS     transport as per RFC5425.
+	// Port 514 is used by default for TCP and UDP transports as per RFC3164; port 6514 is used by default for TLS transport as per RFC5425.
 	Host string `json:"host,omitempty"`
 
 	// Applies only if `transport` is "TLS".
 	//
-	// ID of the local certificate to send for mutual TLS (mTLS) connections. `null` indicates one-way TLS in which only     the server identified by `host` will need to provide a certificate.
+	// ID of the local certificate to send for mutual TLS (mTLS) connections. `null` indicates one-way TLS in which only the server identified by `host` will need to provide a certificate.
 	TlsCertificate int `json:"tls_certificate,omitempty"`
 
 	// Transport Protocol for the remote system log server connection.

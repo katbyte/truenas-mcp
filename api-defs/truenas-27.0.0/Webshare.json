@@ -1,0 +1,354 @@
+{
+  "Name": "Webshare",
+  "Tag": "webshare",
+  "Operations": [
+    {
+      "Name": "WebshareBindipChoices",
+      "OperationId": "webshare.bindip_choices",
+      "Method": "CALL",
+      "Path": "webshare.bindip_choices",
+      "Description": "Returns ip choices for NFS service to use",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Dictionary",
+          "NestedItem": {
+            "Type": "String"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "webshare.bindip_choices",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "SHARING_READ",
+          "SHARING_WEBSHARE_READ",
+          "SHARING_WEBSHARE_WRITE",
+          "SHARING_WRITE"
+        ]
+      }
+    },
+    {
+      "Name": "WebshareConfig",
+      "OperationId": "webshare.config",
+      "Method": "CALL",
+      "Path": "webshare.config",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "WebshareConfigAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "webshare.config",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "SHARING_READ",
+          "SHARING_WEBSHARE_READ",
+          "SHARING_WEBSHARE_WRITE",
+          "SHARING_WRITE"
+        ]
+      }
+    },
+    {
+      "Name": "WebshareUpdate",
+      "OperationId": "webshare.update",
+      "Method": "CALL",
+      "Path": "webshare.update",
+      "Description": "Update Webshare Service Configuration.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "WebshareUpdateAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "webshare.update",
+        "Roles": [
+          "SHARING_ADMIN",
+          "SHARING_WEBSHARE_WRITE",
+          "SHARING_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "webshare_update",
+          "Argument": "webshareUpdate",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "WebshareUpdate"
+          },
+          "Required": true,
+          "Description": "Updated webshare configuration data."
+        }
+      ]
+    }
+  ],
+  "Models": [
+    {
+      "Name": "WebshareConfigAnswer",
+      "SchemaName": "WebshareConfigAnswer",
+      "Description": "TrueNAS Webshare server configuration.",
+      "Fields": [
+        {
+          "Name": "Bindip",
+          "JsonName": "bindip",
+          "Description": "List of IP addresses used by the TrueNAS Webshare server.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Groups",
+          "JsonName": "groups",
+          "Description": "A list of AD/LDAP group names whose members will be granted access to Webshare.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Unique identifier for the Webshare service configuration.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "McpAllowWrite",
+          "JsonName": "mcp_allow_write",
+          "Description": "Allow the AI assistant to create new files and directories. It can never overwrite, delete, or rename existing files. When unset, access is read-only.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "McpAllowedGroups",
+          "JsonName": "mcp_allowed_groups",
+          "Description": "Groups whose members may connect an AI assistant to Webshare. Each group must also grant Webshare access: `truenas_webshare` or a group listed in `groups`. At least one group is required when `mcp_enabled` is set.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "McpEnabled",
+          "JsonName": "mcp_enabled",
+          "Description": "Enable the Webshare Model Context Protocol (MCP) server, which lets users connect an AI assistant to their Webshare files.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Passkey",
+          "JsonName": "passkey",
+          "Description": "Passkey authentication mode.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "WebsharePasskey"
+          }
+        },
+        {
+          "Name": "Search",
+          "JsonName": "search",
+          "Description": "Search indexing is enabled.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "WebshareUpdate",
+      "SchemaName": "WebshareUpdate",
+      "Description": "Updated webshare configuration data.",
+      "Fields": [
+        {
+          "Name": "Bindip",
+          "JsonName": "bindip",
+          "Description": "List of IP addresses used by the TrueNAS Webshare server.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Groups",
+          "JsonName": "groups",
+          "Description": "A list of AD/LDAP group names whose members will be granted access to Webshare.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "McpAllowWrite",
+          "JsonName": "mcp_allow_write",
+          "Description": "Allow the AI assistant to create new files and directories. It can never overwrite, delete, or rename existing files. When unset, access is read-only.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "McpAllowedGroups",
+          "JsonName": "mcp_allowed_groups",
+          "Description": "Groups whose members may connect an AI assistant to Webshare. Each group must also grant Webshare access: `truenas_webshare` or a group listed in `groups`. At least one group is required when `mcp_enabled` is set.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "McpEnabled",
+          "JsonName": "mcp_enabled",
+          "Description": "Enable the Webshare Model Context Protocol (MCP) server, which lets users connect an AI assistant to their Webshare files.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Passkey",
+          "JsonName": "passkey",
+          "Description": "Passkey authentication mode.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "WebsharePasskey"
+          }
+        },
+        {
+          "Name": "Search",
+          "JsonName": "search",
+          "Description": "Search indexing is enabled.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "WebshareUpdateAnswer",
+      "SchemaName": "WebshareUpdateAnswer",
+      "Description": "The updated Webshare service configuration.",
+      "Fields": [
+        {
+          "Name": "Bindip",
+          "JsonName": "bindip",
+          "Description": "List of IP addresses used by the TrueNAS Webshare server.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Groups",
+          "JsonName": "groups",
+          "Description": "A list of AD/LDAP group names whose members will be granted access to Webshare.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Unique identifier for the Webshare service configuration.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "McpAllowWrite",
+          "JsonName": "mcp_allow_write",
+          "Description": "Allow the AI assistant to create new files and directories. It can never overwrite, delete, or rename existing files. When unset, access is read-only.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "McpAllowedGroups",
+          "JsonName": "mcp_allowed_groups",
+          "Description": "Groups whose members may connect an AI assistant to Webshare. Each group must also grant Webshare access: `truenas_webshare` or a group listed in `groups`. At least one group is required when `mcp_enabled` is set.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "McpEnabled",
+          "JsonName": "mcp_enabled",
+          "Description": "Enable the Webshare Model Context Protocol (MCP) server, which lets users connect an AI assistant to their Webshare files.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Passkey",
+          "JsonName": "passkey",
+          "Description": "Passkey authentication mode.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "WebsharePasskey"
+          }
+        },
+        {
+          "Name": "Search",
+          "JsonName": "search",
+          "Description": "Search indexing is enabled.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    }
+  ],
+  "Constants": [
+    {
+      "Name": "WebsharePasskey",
+      "SchemaName": "WebsharePasskey",
+      "Description": "Passkey authentication mode.",
+      "Values": [
+        {
+          "Name": "WebsharePasskeyENABLED",
+          "Value": "ENABLED"
+        },
+        {
+          "Name": "WebsharePasskeyDISABLED",
+          "Value": "DISABLED"
+        },
+        {
+          "Name": "WebsharePasskeyREQUIRED",
+          "Value": "REQUIRED"
+        }
+      ]
+    }
+  ]
+}

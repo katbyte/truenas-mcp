@@ -9,7 +9,7 @@ import (
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 )
 
-// IsUpgraded calls pool.is_upgraded. Returns whether or not the pool of `id` is on the latest version and with all feature.
+// IsUpgraded calls pool.is_upgraded. Returns whether the pool of `id` is on the latest version.
 //
 // id: ID of the pool to check upgrade status for.
 //

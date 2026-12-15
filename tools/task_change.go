@@ -72,7 +72,7 @@ func lifetimeOf(line string) (int, truenas.PoolLifetimeUnit, error) {
 }
 
 // snapshotTaskFound reads one snapshot task by its number, saying what to do when there is none.
-func snapshotTaskFound(ctx context.Context, r *registry, id int) (*truenas.PoolSnapshotTaskQueryResultItem, error) {
+func snapshotTaskFound(ctx context.Context, r *registry, id int) (*truenas.PeriodicSnapshotTaskQueryResultItem, error) {
 	found, err := r.typed.PoolSnapshottask.QueryOne(ctx, []any{[]any{"id", "=", id}}, truenas.PoolSnapshottaskQueryOptions{})
 	switch {
 	case truenasrpc.IsNotFound(err):

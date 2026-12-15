@@ -24,6 +24,13 @@ type NTPServerQueryResultItem struct {
 	// Minimum polling interval (log2 seconds).
 	Minpoll int `json:"minpoll,omitempty"`
 
+	// Use Network Time Security (NTS) to authenticate this server.
+	//
+	// The server must support NTS key establishment on TCP port 4460. This system must trust the TLS certificate of the server. The certificate must match `address`. If `address` is an IP address, the certificate must include that IP address. The system clock must be approximately correct for the certificate check.
+	//
+	// When at least one NTS server is configured, the system ignores servers without NTS. This includes servers from DHCP. If no NTS server is reachable, the system does not adjust the clock.
+	Nts bool `json:"nts"`
+
 	// Mark this server as preferred for time synchronization.
 	Prefer bool `json:"prefer"`
 }

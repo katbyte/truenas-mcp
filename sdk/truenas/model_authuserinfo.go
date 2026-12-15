@@ -10,7 +10,7 @@ type AuthUserInfo struct {
 	// Custom user attributes and metadata.
 	Attributes map[string]any `json:"attributes,omitzero"`
 
-	// Optional array of group IDs for groups of which this account is a member. If `get_groups` is not specified,     this value will be `null`.
+	// Optional array of group IDs for groups of which this account is a member. If `get_groups` is not specified, this value will be `null`.
 	Grouplist []int `json:"grouplist,omitzero"`
 
 	// The account is local to TrueNAS or provided by a directory service.

@@ -24,11 +24,11 @@ import (
 	"unicode/utf16"
 )
 
-const secretsUsage = `secrets writes api-defs/truenas-secrets-<release>.json from a checkout of the TrueNAS source at the release. The source's API version (api/v25_10_5) is the newest one in the checkout unless a third argument names another. From the repository root:
+const secretsUsage = `secrets writes api-defs/truenas-secrets-<release>.json from a checkout of the TrueNAS source at the release. The source's API version (api/v27_0_0) is the newest one in the checkout unless a third argument names another. From the repository root:
 
-    git clone --depth 1 --branch TS-25.10.7 --filter=blob:none --sparse https://github.com/truenas/middleware.git ../middleware
+    git clone --depth 1 --branch TS-27.0.0 --filter=blob:none --sparse https://github.com/truenas/middleware.git ../middleware
     git -C ../middleware sparse-checkout set src/middlewared/middlewared/api src/middlewared/middlewared/plugins src/middlewared/middlewared/service
-    go run ./sdk/pandorest secrets ../middleware 25.10.7`
+    go run ./sdk/pandorest secrets ../middleware 27.0.0`
 
 var (
 	// listTypes, dictTypes and emptyTypes are the types of the source that hold others: a list holds its secrets in each item, a dictionary in

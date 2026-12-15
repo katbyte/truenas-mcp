@@ -21,7 +21,7 @@ func TestOperationSharingSmbSharePrecheck(t *testing.T) {
 	if r.method != "sharing.smb.share_precheck" {
 		t.Errorf("method = %q, want %q", r.method, "sharing.smb.share_precheck")
 	}
-	if want := []any{truenas.SmbSharePrecheck{}}; !reflect.DeepEqual(r.params, want) {
+	if want := []any(nil); !reflect.DeepEqual(r.params, want) {
 		t.Errorf("params = %#v, want %#v", r.params, want)
 	}
 
@@ -29,5 +29,14 @@ func TestOperationSharingSmbSharePrecheck(t *testing.T) {
 	c, _ = newCallRecorder(t, "", &client.CallError{Method: "sharing.smb.share_precheck", Code: -32001, Errno: 2, ErrName: "ENOENT", Reason: "not there"})
 	if _, err = c.SharePrecheck(t.Context(), truenas.SmbSharePrecheck{}); !client.IsNotFound(err) || client.CallErrorOf(err) == nil {
 		t.Errorf("a refused call = %v", err)
+	}
+
+	// an argument the server does not insist on is left off the end when it is not set
+	c, r = newCallRecorder(t, "", nil)
+	if _, err = c.SharePrecheck(t.Context(), truenas.SmbSharePrecheck{}); err != nil {
+		t.Fatal(err)
+	}
+	if want := []any(nil); !reflect.DeepEqual(r.params, want) {
+		t.Errorf("params = %#v, want %#v", r.params, want)
 	}
 }

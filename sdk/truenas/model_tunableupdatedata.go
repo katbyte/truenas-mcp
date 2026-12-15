@@ -12,7 +12,7 @@ type TunableUpdateData struct {
 	// Whether this tunable is active and should be applied.
 	Enabled *bool `json:"enabled,omitempty"`
 
-	// If `false`, then initramfs will not be updated after creating a ZFS tunable and you will need to run     `system boot update_initramfs` manually.
+	// If `false`, then initramfs will not be updated after creating a ZFS tunable and you will need to run `system boot update_initramfs` manually.
 	UpdateInitramfs *bool `json:"update_initramfs,omitempty"`
 
 	// Value to assign to the tunable parameter.

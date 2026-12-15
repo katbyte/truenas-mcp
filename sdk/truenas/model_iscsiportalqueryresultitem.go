@@ -2,10 +2,10 @@
 
 package truenas
 
-// IscsiPortalQueryResultItem is the "IscsiPortalQueryResultItem" schema.
+// ISCSIPortalQueryResultItem is the "ISCSIPortalQueryResultItem" schema.
 //
 // The created iSCSI portal configuration.
-type IscsiPortalQueryResultItem struct {
+type ISCSIPortalQueryResultItem struct {
 	// Optional comment describing the portal.
 	Comment string `json:"comment,omitempty"`
 

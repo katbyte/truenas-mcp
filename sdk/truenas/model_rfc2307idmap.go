@@ -27,7 +27,7 @@ type RFC2307Idmap struct {
 	// The password used to authenticate the account specified in ldap_user_dn.
 	LdapUserDnPassword string `json:"ldap_user_dn_password,omitempty"`
 
-	// Short name for the domain. This should match the NetBIOS domain name for Active Directory domains.     It may be null if the domain is configured as the base idmap for Active Directory.
+	// Short name for the domain. This should match the NetBIOS domain name for Active Directory domains. It may be null if the domain is configured as the base idmap for Active Directory.
 	Name string `json:"name,omitempty"`
 
 	// The highest UID or GID that the idmap backend can assign.
@@ -39,6 +39,6 @@ type RFC2307Idmap struct {
 	// If set, query the CN attribute instead of the UID attribute for the user name in LDAP.
 	UserCn *bool `json:"user_cn,omitempty"`
 
-	// If False, TrueNAS does not validate certificates from the remote LDAP server. It is better to use valid     certificates or import them into the TrueNAS server's trusted certificate store.
+	// If False, TrueNAS does not validate certificates from the remote LDAP server. It is better to use valid certificates or import them into the TrueNAS server's trusted certificate store.
 	ValidateCertificates *bool `json:"validate_certificates,omitempty"`
 }

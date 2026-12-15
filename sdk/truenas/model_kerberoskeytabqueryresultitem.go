@@ -12,7 +12,7 @@ type KerberosKeytabQueryResultItem struct {
 	// Unique identifier for the Kerberos keytab entry.
 	Id int `json:"id,omitempty"`
 
-	// Name of the kerberos keytab entry. This is an identifier for the keytab and not     the name of the keytab file. Some names are used for internal purposes such     as AD_MACHINE_ACCOUNT and IPA_MACHINE_ACCOUNT.
+	// Name of the kerberos keytab entry. This is an identifier for the keytab and not the name of the keytab file. Some names are used for internal purposes such as AD_MACHINE_ACCOUNT and IPA_MACHINE_ACCOUNT.
 	Name string `json:"name,omitempty"`
 }
 

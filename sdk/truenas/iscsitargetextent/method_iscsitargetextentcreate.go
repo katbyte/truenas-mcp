@@ -13,14 +13,14 @@ import (
 //
 // iscsiTargetToExtentCreate: Target-to-extent association configuration data for creation.
 func (c Client) Create(ctx context.Context, iscsiTargetToExtentCreate truenas.IscsiTargetToExtentCreate) (result truenas.IscsiTargetextentCreateResponse, err error) {
-	result.IscsiTargetToExtentQueryResultItem = &truenas.IscsiTargetToExtentQueryResultItem{}
+	result.IscsiTargetextentCreateAnswer = &truenas.IscsiTargetextentCreateAnswer{}
 	params := client.CallParams(1, iscsiTargetToExtentCreate)
-	var answer truenas.IscsiTargetToExtentQueryResultItem
+	var answer truenas.IscsiTargetextentCreateAnswer
 	if err := c.Caller.Call(ctx, "iscsi.targetextent.create", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.IscsiTargetToExtentQueryResultItem = result.Answer
+	result.IscsiTargetextentCreateAnswer = result.Answer
 
 	return result, nil
 }

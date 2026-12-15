@@ -21,14 +21,8 @@ type TnConnectUpdateAnswer struct {
 	// Unique identifier for the TrueNAS Connect configuration.
 	Id int `json:"id,omitempty"`
 
-	// Array of network interface names that TrueNAS Connect will use.
-	Interfaces []string `json:"interfaces,omitzero"`
-
-	// Array of IP addresses associated with the selected interfaces.
-	InterfacesIps []string `json:"interfaces_ips,omitzero"`
-
-	// Array of IP addresses that TrueNAS Connect will bind to and advertise.
-	Ips []string `json:"ips,omitzero"`
+	// Datetime of when the current heartbeat failure streak began. Null if heartbeat is not currently failing.
+	LastHeartbeatFailureDatetime string `json:"last_heartbeat_failure_datetime,omitempty"`
 
 	// Base URL for the Let's Encrypt Certificate Authority service used by TrueNAS Connect.
 	LecaServiceBaseUrl string `json:"leca_service_base_url,omitempty"`
@@ -42,9 +36,9 @@ type TnConnectUpdateAnswer struct {
 	// Detailed explanation of the current status, including any error conditions.
 	StatusReason string `json:"status_reason,omitempty"`
 
+	// TrueNAS Connect tier.
+	Tier TnConnectAnswerTier `json:"tier,omitempty"`
+
 	// Base URL for the TrueNAS Connect service.
 	TncBaseUrl string `json:"tnc_base_url,omitempty"`
-
-	// Whether to automatically use all available network interfaces.
-	UseAllInterfaces bool `json:"use_all_interfaces"`
 }

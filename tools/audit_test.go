@@ -25,6 +25,40 @@ func checksOf(t *testing.T, out map[string]any) []string {
 	return checks
 }
 
+// A TrueNAS 27 calls a pool healthy through a failing disk and through lost data, and warns of them, where an older one called it unhealthy. The
+// audit and the list read ZFS's code for the pool, so both say unhealthy on either; a pool that can only take newer features is a notice on either.
+func TestAPoolANewerNASCallsHealthyThroughDamageIsStillUnhealthy(t *testing.T) {
+	t.Parallel()
+
+	pool := func(id int, name, code string, healthy, warning bool) map[string]any {
+		return map[string]any{"id": id, "name": name, "status": "ONLINE", "healthy": healthy, "warning": warning, "status_code": code, "scan": map[string]any{"function": "SCRUB", "state": "FINISHED", "end_time": map[string]any{"$date": 4102444800000}, "errors": 0}}
+	}
+
+	nas := truenastest.New(t)
+	nas.Answer("pool.query", []any{pool(1, "lying", "FAILING_DEV", true, true), pool(2, "lost", "CORRUPT_DATA", true, true), pool(3, "older", "FAILING_DEV", false, false), pool(4, "behind", "FEAT_DISABLED", true, false), pool(5, "whole", "OK", true, false)})
+	nas.Answer("boot.get_state", json.RawMessage(`{"name": "boot-pool", "status": "ONLINE", "healthy": true, "status_code": "OK", "scan": {"function": "SCRUB", "state": "FINISHED", "end_time": {"$date": 4102444800000}, "errors": 0}}`))
+	nas.Answer("pool.scrub.query", []any{})
+
+	s := session(t, nas, Options{})
+
+	var got []string
+	for _, check := range checksOf(t, s.Call(t, "audit_pools", nil)) {
+		if !strings.HasPrefix(check, "no_scrub_task") {
+			got = append(got, check)
+		}
+	}
+	if want := []string{"pool_unhealthy:lost", "pool_unhealthy:lying", "pool_unhealthy:older", "pool_warning:behind"}; !slices.Equal(got, want) {
+		t.Errorf("audit_pools found %v, want %v", got, want)
+	}
+
+	for _, row := range acctest.Rows(t, s.Call(t, "pool_list", nil)["pools"], "pools") {
+		name := acctest.Str(row["name"])
+		if healthy, warning := name == "behind" || name == "whole", name == "behind"; !acctest.IsBool(row["healthy"], healthy) || !acctest.IsBool(row["warning"], warning) {
+			t.Errorf("%s is listed as healthy %v and warning %v; want %t and %t", name, row["healthy"], row["warning"], healthy, warning)
+		}
+	}
+}
+
 // A pool that lost a disk and found errors on the other is critical on every count, the gravest first; a whole pool scrubbed long ago is overdue, and
 // the boot pool, never scrubbed, says so. A pool with no scrub task switched on is told of.
 func TestAuditPoolsFindsADamagedPoolADiskGoneAndAScrubOverdue(t *testing.T) {

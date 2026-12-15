@@ -17,14 +17,14 @@ import (
 //
 // It changes nothing on the server.
 func (c Client) QueryOne(ctx context.Context, filters []any, options truenas.AcmeDnsAuthenticatorQueryOptions) (result truenas.AcmeDnsAuthenticatorQueryOneResponse, err error) {
-	result.ACMEDNSAuthenticatorQueryResultItem = &truenas.ACMEDNSAuthenticatorQueryResultItem{}
+	result.DNSAuthenticatorQueryResultItem = &truenas.DNSAuthenticatorQueryResultItem{}
 	params := client.CallParams(2, filters, client.Flagged{Record: options, Flag: "get"})
-	var answer truenas.ACMEDNSAuthenticatorQueryResultItem
+	var answer truenas.DNSAuthenticatorQueryResultItem
 	if err := c.Caller.Call(ctx, "acme.dns.authenticator.query", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.ACMEDNSAuthenticatorQueryResultItem = result.Answer
+	result.DNSAuthenticatorQueryResultItem = result.Answer
 
 	return result, nil
 }

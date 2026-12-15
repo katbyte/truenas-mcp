@@ -22,7 +22,7 @@ var films = map[string]any{
 	"id": "tank/media/films", "name": "tank/media/films", "pool": "tank", "type": "FILESYSTEM", "encrypted": true, "locked": false, "mountpoint": "/mnt/tank/media/films", "encryption_root": "tank/media",
 	"used": prop("3000"), "available": prop("7000"), "quota": prop("10000"), "refquota": prop("0"), "compression": prop("lz4"), "compressratio": prop("1.50x"), "readonly": prop("off"),
 	"usedbysnapshots": prop("500"), "usedbychildren": prop("0"), "reservation": prop("0"), "refreservation": prop("0"), "recordsize": prop("1M"), "sync": prop("standard"), "deduplication": prop("off"),
-	"atime": prop("off"), "key_format": prop("passphrase"), "creation": prop("1790845202"), "origin": prop(""), "comments": prop("for the films"),
+	"atime": prop("off"), "key_format": prop("passphrase"), "creation": prop("1790845202"), "origin": prop(""), "user_properties": map[string]any{"comments": prop("for the films")},
 }
 
 // named is a dataset that is nothing but its name, as many as a test needs beside films.

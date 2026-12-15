@@ -9,7 +9,7 @@ import (
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 )
 
-// SystemRoutes calls route.system_routes. Get current/applied network routes.
+// SystemRoutes calls route.system_routes. Query IPv4 and IPv6 routes from the kernel's main routing table.
 //
 // filters: List of filters for query results.
 //

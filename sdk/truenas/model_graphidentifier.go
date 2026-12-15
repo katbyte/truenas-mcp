@@ -4,7 +4,7 @@ package truenas
 
 // GraphIdentifier is the "GraphIdentifier" schema.
 type GraphIdentifier struct {
-	// Specific instance identifier for the metric (e.g., device name, interface name). `null` for system-wide     metrics.
+	// Specific instance identifier for the metric (e.g., device name, interface name). `null` for system-wide metrics.
 	Identifier string `json:"identifier,omitempty"`
 
 	// Type of performance metric to retrieve.
@@ -17,10 +17,7 @@ type GraphIdentifier struct {
 	// * `processes`: Process count and statistics
 	// * `memory`: Memory usage statistics
 	// * `uptime`: System uptime
-	// * `arcactualrate`: ZFS ARC actual hit rate
-	// * `arcrate`: ZFS ARC hit rate
 	// * `arcsize`: ZFS ARC cache size
-	// * `arcresult`: ZFS ARC operation results
 	// * `disktemp`: Disk temperature readings
 	// * `upscharge`: UPS battery charge level
 	// * `upsruntime`: UPS estimated runtime

@@ -21,7 +21,7 @@ func TestOperationGroupGetGroupObj(t *testing.T) {
 	if r.method != "group.get_group_obj" {
 		t.Errorf("method = %q, want %q", r.method, "group.get_group_obj")
 	}
-	if want := []any{truenas.GetGroupObj{}}; !reflect.DeepEqual(r.params, want) {
+	if want := []any(nil); !reflect.DeepEqual(r.params, want) {
 		t.Errorf("params = %#v, want %#v", r.params, want)
 	}
 	if result.Answer == nil || !result.Answered() {
@@ -45,5 +45,14 @@ func TestOperationGroupGetGroupObj(t *testing.T) {
 	result, err = c.GetGroupObj(t.Context(), truenas.GetGroupObj{})
 	if !client.IsNotFound(err) || client.CallErrorOf(err) == nil || result.Answered() {
 		t.Errorf("a refused call = %v, answered %t", err, result.Answered())
+	}
+
+	// an argument the server does not insist on is left off the end when it is not set
+	c, r = newCallRecorder(t, "{}", nil)
+	if _, err = c.GetGroupObj(t.Context(), truenas.GetGroupObj{}); err != nil {
+		t.Fatal(err)
+	}
+	if want := []any(nil); !reflect.DeepEqual(r.params, want) {
+		t.Errorf("params = %#v, want %#v", r.params, want)
 	}
 }

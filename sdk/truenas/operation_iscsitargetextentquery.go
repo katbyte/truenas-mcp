@@ -4,7 +4,7 @@ package truenas
 
 // IscsiTargetextentQueryResponse is the result of IscsiTargetextentQuery.
 type IscsiTargetextentQueryResponse struct {
-	Answer []IscsiTargetToExtentQueryResultItem
+	Answer []IscsiTargetextentQueryResultItem
 }
 
 // Answered reports whether the server answered and the answer was decoded:

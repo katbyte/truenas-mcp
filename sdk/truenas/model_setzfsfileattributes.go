@@ -6,7 +6,10 @@ package truenas
 //
 // FilesystemSetZfsAttributesArgs parameters.
 type SetZfsFileAttributes struct {
-	// Path to the file to set ZFS attributes on.
+	// Additional options including recursion behavior.
+	Options *SetZfsFileAttributesOptions `json:"options,omitempty"`
+
+	// Path to the file or directory to set ZFS attributes on.
 	Path string `json:"path,omitempty"`
 
 	// ZFS file attributes to set.

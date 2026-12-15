@@ -6,9 +6,9 @@ package truenas
 //
 // KerberosUpdateArgs parameters.
 type KerberosUpdate struct {
-	// Advanced field for manually setting additional parameters inside the     appdefaults section of the krb5.conf file. These are generally not required     as the required krb5.conf settings are automatically detected and set     for the environment. See manpage for MIT krb5.conf.
+	// Advanced field for manually setting additional parameters inside the appdefaults section of the krb5.conf file. These are generally not required as the required krb5.conf settings are automatically detected and set for the environment. See manpage for MIT krb5.conf.
 	AppdefaultsAux string `json:"appdefaults_aux,omitempty"`
 
-	// Advanced field for manually setting additional parameters inside the     libdefaults section of the krb5.conf file. These are generally not required     as the required krb5.conf settings are automatically detected and set     for the environment. See manpage for MIT krb5.conf.
+	// Advanced field for manually setting additional parameters inside the libdefaults section of the krb5.conf file. These are generally not required as the required krb5.conf settings are automatically detected and set for the environment. See manpage for MIT krb5.conf.
 	LibdefaultsAux string `json:"libdefaults_aux,omitempty"`
 }

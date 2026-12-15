@@ -4,38 +4,6 @@ package truenas
 
 import "slices"
 
-// SourceValueType is the "SourceValueType" enum.
-//
-// The source type.
-type SourceValueType string
-
-// Values of SourceValueType.
-const (
-	SourceValueTypeNONE      SourceValueType = "NONE"
-	SourceValueTypeDEFAULT   SourceValueType = "DEFAULT"
-	SourceValueTypeTEMPORARY SourceValueType = "TEMPORARY"
-	SourceValueTypeLOCAL     SourceValueType = "LOCAL"
-	SourceValueTypeINHERITED SourceValueType = "INHERITED"
-	SourceValueTypeRECEIVED  SourceValueType = "RECEIVED"
-)
-
-// PossibleValuesForSourceValueType returns every value of SourceValueType.
-func PossibleValuesForSourceValueType() []string {
-	return []string{
-		string(SourceValueTypeNONE),
-		string(SourceValueTypeDEFAULT),
-		string(SourceValueTypeTEMPORARY),
-		string(SourceValueTypeLOCAL),
-		string(SourceValueTypeINHERITED),
-		string(SourceValueTypeRECEIVED),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v SourceValueType) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForSourceValueType(), string(v))
-}
-
 // ZFSResourceEntryType is the "ZFSResourceEntryType" enum.
 //
 // The type of ZFS resource.
@@ -58,4 +26,28 @@ func PossibleValuesForZFSResourceEntryType() []string {
 // Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
 func (v ZFSResourceEntryType) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForZFSResourceEntryType(), string(v))
+}
+
+// ZfsResourceCreateType is the "ZfsResourceCreateType" enum.
+//
+// The type of ZFS resource to create. A FILESYSTEM is a mountable dataset; a VOLUME (zvol) is a virtual block device.
+type ZfsResourceCreateType string
+
+// Values of ZfsResourceCreateType.
+const (
+	ZfsResourceCreateTypeFILESYSTEM ZfsResourceCreateType = "FILESYSTEM"
+	ZfsResourceCreateTypeVOLUME     ZfsResourceCreateType = "VOLUME"
+)
+
+// PossibleValuesForZfsResourceCreateType returns every value of ZfsResourceCreateType.
+func PossibleValuesForZfsResourceCreateType() []string {
+	return []string{
+		string(ZfsResourceCreateTypeFILESYSTEM),
+		string(ZfsResourceCreateTypeVOLUME),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v ZfsResourceCreateType) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForZfsResourceCreateType(), string(v))
 }

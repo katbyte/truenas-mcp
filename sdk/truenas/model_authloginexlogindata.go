@@ -4,7 +4,7 @@ package truenas
 
 import "github.com/katbyte/pandorest/client"
 
-// AuthLoginExLoginData is one of several records, held as it came: AuthApiKeyPlain (mechanism "API_KEY_PLAIN"), AuthPasswordPlain (mechanism "PASSWORD_PLAIN"), AuthTokenPlain (mechanism "TOKEN_PLAIN"), AuthOTPToken (mechanism "OTP_TOKEN").
+// AuthLoginExLoginData is one of several records, held as it came: AuthApiKeyPlain (mechanism "API_KEY_PLAIN"), AuthPasswordPlain (mechanism "PASSWORD_PLAIN"), AuthTokenPlain (mechanism "TOKEN_PLAIN"), AuthOTPToken (mechanism "OTP_TOKEN"), AuthSCRAM (mechanism "SCRAM").
 // Kind is the "mechanism" the record names itself by, and each As method hands the record over as that member, or an
 // error for a record of another kind. One is built from a member with client.UnionOf.
 //
@@ -34,4 +34,9 @@ func (u AuthLoginExLoginData) AsAuthTokenPlain() (AuthTokenPlain, error) {
 // AsAuthOTPToken hands the record over as a AuthOTPToken.
 func (u AuthLoginExLoginData) AsAuthOTPToken() (AuthOTPToken, error) {
 	return client.UnionAs[AuthOTPToken](u.Union, "mechanism", "OTP_TOKEN")
+}
+
+// AsAuthSCRAM hands the record over as a AuthSCRAM.
+func (u AuthLoginExLoginData) AsAuthSCRAM() (AuthSCRAM, error) {
+	return client.UnionAs[AuthSCRAM](u.Union, "mechanism", "SCRAM")
 }

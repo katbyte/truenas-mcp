@@ -3,9 +3,10 @@
 package truenas
 
 // AppQueryResultItem is the "AppQueryResultItem" schema.
-//
-// The application entry after conversion to a custom application.
 type AppQueryResultItem struct {
+	// Whether this application requires user action (e.g., configuration migration or deprecation handling).
+	ActionRequired bool `json:"action_required"`
+
 	// Information about the running containers, ports, and resources used by this application.
 	ActiveWorkloads *ActiveWorkloads `json:"active_workloads,omitempty"`
 
@@ -24,7 +25,10 @@ type AppQueryResultItem struct {
 	// Whether newer Docker images are available for the containers in this application.
 	ImageUpdatesAvailable bool `json:"image_updates_available"`
 
-	// The latest available version string, or `null` if no updates are available.
+	// The latest application version string, or `null` if unable to determine latest version.
+	LatestAppVersion string `json:"latest_app_version,omitempty"`
+
+	// The latest available version string, or `null` if unable to determine latest version.
 	LatestVersion string `json:"latest_version,omitempty"`
 
 	// Application metadata including description, category, and other catalog information.

@@ -6,25 +6,25 @@ import "errors"
 
 // AppRedeployResponse is the result of AppRedeploy.
 //
-// Answer is the AppQueryResultItem answered, nil when the server answered none (a 204), which
+// Answer is the AppRedeployAnswer answered, nil when the server answered none (a 204), which
 // Answered tells. The same record is embedded, so res.Answer.Name may be read as
 // res.Name; when nothing was answered the embedded record is a zero one, so that
 // read is empty rather than a panic. Only the method sets the two; a response built
 // by hand sets both or neither.
 type AppRedeployResponse struct {
-	Answer *AppQueryResultItem
-	*AppQueryResultItem
+	Answer *AppRedeployAnswer
+	*AppRedeployAnswer
 }
 
 // Answered reports whether the server answered and the answer was decoded:
 // false for a call that failed.
 func (r AppRedeployResponse) Answered() bool { return r.Answer != nil }
 
-// Record is the AppQueryResultItem answered, as a value to change and write back, or an
+// Record is the AppRedeployAnswer answered, as a value to change and write back, or an
 // error when the server answered none.
-func (r AppRedeployResponse) Record() (AppQueryResultItem, error) {
+func (r AppRedeployResponse) Record() (AppRedeployAnswer, error) {
 	if r.Answer == nil {
-		return AppQueryResultItem{}, errors.New("no AppQueryResultItem answered by AppRedeploy")
+		return AppRedeployAnswer{}, errors.New("no AppRedeployAnswer answered by AppRedeploy")
 	}
 
 	return *r.Answer, nil

@@ -127,10 +127,13 @@ func storeDatasets(t *testing.T, nas *truenastest.NAS, names ...string) *dataset
 			case float64:
 				row[key] = prop(strconv.FormatInt(int64(v), 10))
 			case string:
-				row[key] = prop(strings.ToLower(v))
+				// a NAS keeps the comments among the user properties, as written
 				if key == "comments" {
-					row[key] = prop(v)
+					row["user_properties"] = map[string]any{"comments": prop(v)}
+
+					continue
 				}
+				row[key] = prop(strings.ToLower(v))
 			default:
 			}
 		}

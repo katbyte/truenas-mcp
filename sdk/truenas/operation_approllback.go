@@ -6,25 +6,25 @@ import "errors"
 
 // AppRollbackResponse is the result of AppRollback.
 //
-// Answer is the AppQueryResultItem answered, nil when the server answered none (a 204), which
+// Answer is the AppRollbackAnswer answered, nil when the server answered none (a 204), which
 // Answered tells. The same record is embedded, so res.Answer.Name may be read as
 // res.Name; when nothing was answered the embedded record is a zero one, so that
 // read is empty rather than a panic. Only the method sets the two; a response built
 // by hand sets both or neither.
 type AppRollbackResponse struct {
-	Answer *AppQueryResultItem
-	*AppQueryResultItem
+	Answer *AppRollbackAnswer
+	*AppRollbackAnswer
 }
 
 // Answered reports whether the server answered and the answer was decoded:
 // false for a call that failed.
 func (r AppRollbackResponse) Answered() bool { return r.Answer != nil }
 
-// Record is the AppQueryResultItem answered, as a value to change and write back, or an
+// Record is the AppRollbackAnswer answered, as a value to change and write back, or an
 // error when the server answered none.
-func (r AppRollbackResponse) Record() (AppQueryResultItem, error) {
+func (r AppRollbackResponse) Record() (AppRollbackAnswer, error) {
 	if r.Answer == nil {
-		return AppQueryResultItem{}, errors.New("no AppQueryResultItem answered by AppRollback")
+		return AppRollbackAnswer{}, errors.New("no AppRollbackAnswer answered by AppRollback")
 	}
 
 	return *r.Answer, nil

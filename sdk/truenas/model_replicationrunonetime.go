@@ -6,7 +6,7 @@ package truenas
 //
 // ReplicationRunOnetimeArgs parameters.
 type ReplicationRunOnetime struct {
-	// Will destroy all snapshots on target side and replicate everything from scratch if none of the snapshots on     target side matches source snapshots.
+	// Will destroy all snapshots on target side and replicate everything from scratch if none of the snapshots on target side matches source snapshots.
 	AllowFromScratch *bool `json:"allow_from_scratch,omitempty"`
 
 	// List of naming schemas for push replication.
@@ -58,7 +58,7 @@ type ReplicationRunOnetime struct {
 	// Time unit for snapshot retention for custom retention policy. Only applies when `retention_policy` is CUSTOM.
 	LifetimeUnit ReplicationLifetimeUnit `json:"lifetime_unit,omitempty"`
 
-	// Number of time units to retain snapshots for custom retention policy. Only applies when `retention_policy` is     CUSTOM.
+	// Number of time units to retain snapshots for custom retention policy. Only applies when `retention_policy` is CUSTOM.
 	LifetimeValue int `json:"lifetime_value,omitempty"`
 
 	// Array of different retention schedules with their own cron schedules and lifetime settings.
@@ -98,7 +98,7 @@ type ReplicationRunOnetime struct {
 	// If `true` then replication will fail if target dataset already exists.
 	OnlyFromScratch *bool `json:"only_from_scratch,omitempty"`
 
-	// List of periodic snapshot task IDs that are sources of snapshots for this replication task. Only push     replication tasks can be bound to periodic snapshot tasks.
+	// List of periodic snapshot task IDs that are sources of snapshots for this replication task. Only push replication tasks can be bound to periodic snapshot tasks.
 	PeriodicSnapshotTasks []int `json:"periodic_snapshot_tasks,omitzero"`
 
 	// Send dataset properties along with snapshots.
@@ -123,7 +123,7 @@ type ReplicationRunOnetime struct {
 	// Whether to use full ZFS replication.
 	Replicate *bool `json:"replicate,omitempty"`
 
-	// Restricts when replication task with bound periodic snapshot tasks runs. For example, you can have periodic     snapshot tasks that run every 15 minutes, but only run replication task every hour.
+	// Restricts when replication task with bound periodic snapshot tasks runs. For example, you can have periodic snapshot tasks that run every 15 minutes, but only run replication task every hour.
 	RestrictSchedule *ReplicationTimeCronModel `json:"restrict_schedule,omitempty"`
 
 	// How to delete old snapshots on target side:
@@ -145,7 +145,7 @@ type ReplicationRunOnetime struct {
 	// Keychain Credential ID of type `SSH_CREDENTIALS`.
 	SshCredentials int `json:"ssh_credentials,omitempty"`
 
-	// `SSH` and `SSH+NETCAT` transports should use sudo (which is expected to be passwordless) to run `zfs`     command on the remote machine.
+	// `SSH` and `SSH+NETCAT` transports should use sudo (which is expected to be passwordless) to run `zfs` command on the remote machine.
 	Sudo *bool `json:"sudo,omitempty"`
 
 	// Dataset to put snapshots into.
@@ -153,8 +153,8 @@ type ReplicationRunOnetime struct {
 
 	// Method of snapshots transfer.
 	//
-	// * `SSH` transfers snapshots via SSH connection. This method is supported everywhere but does not achieve       great performance.
-	// * `SSH+NETCAT` uses unencrypted connection for data transfer. This can only be used in trusted networks       and requires a port (specified by range from `netcat_active_side_port_min` to `netcat_active_side_port_max`)       to be open on `netcat_active_side`.
+	// * `SSH` transfers snapshots via SSH connection. This method is supported everywhere but does not achieve great performance.
+	// * `SSH+NETCAT` uses unencrypted connection for data transfer. This can only be used in trusted networks and requires a port (specified by range from `netcat_active_side_port_min` to `netcat_active_side_port_max`) to be open on `netcat_active_side`.
 	// * `LOCAL` replicates to or from localhost.
 	Transport ReplicationTransport `json:"transport,omitempty"`
 }

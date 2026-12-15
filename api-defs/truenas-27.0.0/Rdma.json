@@ -1,0 +1,135 @@
+{
+  "Name": "Rdma",
+  "Tag": "rdma",
+  "Operations": [
+    {
+      "Name": "RdmaCapableProtocols",
+      "OperationId": "rdma.capable_protocols",
+      "Method": "CALL",
+      "Path": "rdma.capable_protocols",
+      "Description": "Return the list of RDMA-capable protocols supported by this system.\n\nPossible values are ``NFS``, ``ISER``, and ``NVMET``. An empty array is\nreturned when the system is not entitled to RDMA or has no RDMA-capable\nnetwork cards installed.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "String"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "rdma.capable_protocols",
+        "Read": true,
+        "Roles": [
+          "NETWORK_INTERFACE_READ",
+          "NETWORK_INTERFACE_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      }
+    },
+    {
+      "Name": "RdmaGetCardChoices",
+      "OperationId": "rdma.get_card_choices",
+      "Method": "CALL",
+      "Path": "rdma.get_card_choices",
+      "Description": "Return an array containing details about each RDMA card. Dual cards\nwill contain two RDMA links.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "RdmaCardConfig"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "rdma.get_card_choices",
+        "Read": true,
+        "Roles": [
+          "NETWORK_INTERFACE_READ",
+          "NETWORK_INTERFACE_WRITE",
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      }
+    }
+  ],
+  "Models": [
+    {
+      "Name": "RdmaCardConfig",
+      "SchemaName": "RdmaCardConfig",
+      "Fields": [
+        {
+          "Name": "Links",
+          "JsonName": "links",
+          "Description": "Array of RDMA link configurations available on this card.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "RdmaLinkConfig"
+            }
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Name of the RDMA card.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "PartNumber",
+          "JsonName": "part_number",
+          "Description": "Part number of the RDMA card.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Product",
+          "JsonName": "product",
+          "Description": "Product name of the RDMA card.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Serial",
+          "JsonName": "serial",
+          "Description": "Serial number of the RDMA card.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "RdmaLinkConfig",
+      "SchemaName": "RdmaLinkConfig",
+      "Fields": [
+        {
+          "Name": "Netdev",
+          "JsonName": "netdev",
+          "Description": "Name of the corresponding network device.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Rdma",
+          "JsonName": "rdma",
+          "Description": "Name of the RDMA device.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    }
+  ]
+}

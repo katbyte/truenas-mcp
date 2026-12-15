@@ -13,14 +13,14 @@ import (
 //
 // iscsiExtentCreate: iSCSI extent configuration data for creation.
 func (c Client) Create(ctx context.Context, iscsiExtentCreate truenas.IscsiExtentCreate) (result truenas.IscsiExtentCreateResponse, err error) {
-	result.IscsiExtentQueryResultItem = &truenas.IscsiExtentQueryResultItem{}
+	result.IscsiExtentCreateAnswer = &truenas.IscsiExtentCreateAnswer{}
 	params := client.CallParams(1, iscsiExtentCreate)
-	var answer truenas.IscsiExtentQueryResultItem
+	var answer truenas.IscsiExtentCreateAnswer
 	if err := c.Caller.Call(ctx, "iscsi.extent.create", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.IscsiExtentQueryResultItem = result.Answer
+	result.IscsiExtentCreateAnswer = result.Answer
 
 	return result, nil
 }

@@ -4,38 +4,6 @@ package truenas
 
 import "slices"
 
-// EncryptionOptionsAlgorithm is the "EncryptionOptionsAlgorithm" enum.
-//
-// Encryption algorithm to use for dataset encryption.
-type EncryptionOptionsAlgorithm string
-
-// Values of EncryptionOptionsAlgorithm.
-const (
-	EncryptionOptionsAlgorithmAES128CCM EncryptionOptionsAlgorithm = "AES-128-CCM"
-	EncryptionOptionsAlgorithmAES192CCM EncryptionOptionsAlgorithm = "AES-192-CCM"
-	EncryptionOptionsAlgorithmAES256CCM EncryptionOptionsAlgorithm = "AES-256-CCM"
-	EncryptionOptionsAlgorithmAES128GCM EncryptionOptionsAlgorithm = "AES-128-GCM"
-	EncryptionOptionsAlgorithmAES192GCM EncryptionOptionsAlgorithm = "AES-192-GCM"
-	EncryptionOptionsAlgorithmAES256GCM EncryptionOptionsAlgorithm = "AES-256-GCM"
-)
-
-// PossibleValuesForEncryptionOptionsAlgorithm returns every value of EncryptionOptionsAlgorithm.
-func PossibleValuesForEncryptionOptionsAlgorithm() []string {
-	return []string{
-		string(EncryptionOptionsAlgorithmAES128CCM),
-		string(EncryptionOptionsAlgorithmAES192CCM),
-		string(EncryptionOptionsAlgorithmAES256CCM),
-		string(EncryptionOptionsAlgorithmAES128GCM),
-		string(EncryptionOptionsAlgorithmAES192GCM),
-		string(EncryptionOptionsAlgorithmAES256GCM),
-	}
-}
-
-// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
-func (v EncryptionOptionsAlgorithm) Known() bool {
-	return v == "" || slices.Contains(PossibleValuesForEncryptionOptionsAlgorithm(), string(v))
-}
-
 // PoolCreateDataChecksum is the "PoolCreateDataChecksum" enum.
 //
 // Checksum algorithm to use for data integrity verification.
@@ -76,7 +44,7 @@ func (v PoolCreateDataChecksum) Known() bool {
 
 // PoolCreateDataDeduplication is the "PoolCreateDataDeduplication" enum.
 //
-// Make sure no block of data is duplicated in the pool. If set to `VERIFY` and two blocks have similar     signatures, byte-to-byte comparison is performed to ensure that the blcoks are identical. This should be used in     special circumstances as it carries a significant overhead.
+// Make sure no block of data is duplicated in the pool. If set to `VERIFY` and two blocks have similar signatures, byte-to-byte comparison is performed to ensure that the blcoks are identical. This should be used in special circumstances as it carries a significant overhead.
 type PoolCreateDataDeduplication string
 
 // Values of PoolCreateDataDeduplication.

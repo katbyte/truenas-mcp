@@ -16,14 +16,14 @@ import (
 // The server runs it as a job and answers when the job is done, on a connection that asked for that; one that did not is
 // answered the job's number instead.
 func (c Client) Redeploy(ctx context.Context, appName string) (result truenas.AppRedeployResponse, err error) {
-	result.AppQueryResultItem = &truenas.AppQueryResultItem{}
+	result.AppRedeployAnswer = &truenas.AppRedeployAnswer{}
 	params := client.CallParams(1, appName)
-	var answer truenas.AppQueryResultItem
+	var answer truenas.AppRedeployAnswer
 	if err := c.Caller.Call(ctx, "app.redeploy", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.AppQueryResultItem = result.Answer
+	result.AppRedeployAnswer = result.Answer
 
 	return result, nil
 }

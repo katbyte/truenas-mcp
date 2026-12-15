@@ -4,9 +4,35 @@ package truenas
 
 import "slices"
 
+// IscsiAuthCreateAnswerDiscoveryAuth is the "IscsiAuthCreateAnswerDiscoveryAuth" enum.
+//
+// Authentication method for target discovery. If "CHAP_MUTUAL" is selected for target discovery, it is only permitted for a single entry systemwide.
+type IscsiAuthCreateAnswerDiscoveryAuth string
+
+// Values of IscsiAuthCreateAnswerDiscoveryAuth.
+const (
+	IscsiAuthCreateAnswerDiscoveryAuthNONE       IscsiAuthCreateAnswerDiscoveryAuth = "NONE"
+	IscsiAuthCreateAnswerDiscoveryAuthCHAP       IscsiAuthCreateAnswerDiscoveryAuth = "CHAP"
+	IscsiAuthCreateAnswerDiscoveryAuthCHAPMUTUAL IscsiAuthCreateAnswerDiscoveryAuth = "CHAP_MUTUAL"
+)
+
+// PossibleValuesForIscsiAuthCreateAnswerDiscoveryAuth returns every value of IscsiAuthCreateAnswerDiscoveryAuth.
+func PossibleValuesForIscsiAuthCreateAnswerDiscoveryAuth() []string {
+	return []string{
+		string(IscsiAuthCreateAnswerDiscoveryAuthNONE),
+		string(IscsiAuthCreateAnswerDiscoveryAuthCHAP),
+		string(IscsiAuthCreateAnswerDiscoveryAuthCHAPMUTUAL),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v IscsiAuthCreateAnswerDiscoveryAuth) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForIscsiAuthCreateAnswerDiscoveryAuth(), string(v))
+}
+
 // IscsiAuthCreateDataDiscoveryAuth is the "IscsiAuthCreateDataDiscoveryAuth" enum.
 //
-// Authentication method for target discovery. If "CHAP_MUTUAL" is selected for target discovery, it is only     permitted for a single entry systemwide.
+// Authentication method for target discovery. If "CHAP_MUTUAL" is selected for target discovery, it is only permitted for a single entry systemwide.
 type IscsiAuthCreateDataDiscoveryAuth string
 
 // Values of IscsiAuthCreateDataDiscoveryAuth.
@@ -30,9 +56,35 @@ func (v IscsiAuthCreateDataDiscoveryAuth) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForIscsiAuthCreateDataDiscoveryAuth(), string(v))
 }
 
+// IscsiAuthGetInstanceAnswerDiscoveryAuth is the "IscsiAuthGetInstanceAnswerDiscoveryAuth" enum.
+//
+// Authentication method for target discovery. If "CHAP_MUTUAL" is selected for target discovery, it is only permitted for a single entry systemwide.
+type IscsiAuthGetInstanceAnswerDiscoveryAuth string
+
+// Values of IscsiAuthGetInstanceAnswerDiscoveryAuth.
+const (
+	IscsiAuthGetInstanceAnswerDiscoveryAuthNONE       IscsiAuthGetInstanceAnswerDiscoveryAuth = "NONE"
+	IscsiAuthGetInstanceAnswerDiscoveryAuthCHAP       IscsiAuthGetInstanceAnswerDiscoveryAuth = "CHAP"
+	IscsiAuthGetInstanceAnswerDiscoveryAuthCHAPMUTUAL IscsiAuthGetInstanceAnswerDiscoveryAuth = "CHAP_MUTUAL"
+)
+
+// PossibleValuesForIscsiAuthGetInstanceAnswerDiscoveryAuth returns every value of IscsiAuthGetInstanceAnswerDiscoveryAuth.
+func PossibleValuesForIscsiAuthGetInstanceAnswerDiscoveryAuth() []string {
+	return []string{
+		string(IscsiAuthGetInstanceAnswerDiscoveryAuthNONE),
+		string(IscsiAuthGetInstanceAnswerDiscoveryAuthCHAP),
+		string(IscsiAuthGetInstanceAnswerDiscoveryAuthCHAPMUTUAL),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v IscsiAuthGetInstanceAnswerDiscoveryAuth) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForIscsiAuthGetInstanceAnswerDiscoveryAuth(), string(v))
+}
+
 // IscsiAuthQueryResultItemDiscoveryAuth is the "IscsiAuthQueryResultItemDiscoveryAuth" enum.
 //
-// Authentication method for target discovery. If "CHAP_MUTUAL" is selected for target discovery, it is only     permitted for a single entry systemwide.
+// Authentication method for target discovery. If "CHAP_MUTUAL" is selected for target discovery, it is only permitted for a single entry systemwide.
 type IscsiAuthQueryResultItemDiscoveryAuth string
 
 // Values of IscsiAuthQueryResultItemDiscoveryAuth.
@@ -56,9 +108,35 @@ func (v IscsiAuthQueryResultItemDiscoveryAuth) Known() bool {
 	return v == "" || slices.Contains(PossibleValuesForIscsiAuthQueryResultItemDiscoveryAuth(), string(v))
 }
 
+// IscsiAuthUpdateAnswerDiscoveryAuth is the "IscsiAuthUpdateAnswerDiscoveryAuth" enum.
+//
+// Authentication method for target discovery. If "CHAP_MUTUAL" is selected for target discovery, it is only permitted for a single entry systemwide.
+type IscsiAuthUpdateAnswerDiscoveryAuth string
+
+// Values of IscsiAuthUpdateAnswerDiscoveryAuth.
+const (
+	IscsiAuthUpdateAnswerDiscoveryAuthNONE       IscsiAuthUpdateAnswerDiscoveryAuth = "NONE"
+	IscsiAuthUpdateAnswerDiscoveryAuthCHAP       IscsiAuthUpdateAnswerDiscoveryAuth = "CHAP"
+	IscsiAuthUpdateAnswerDiscoveryAuthCHAPMUTUAL IscsiAuthUpdateAnswerDiscoveryAuth = "CHAP_MUTUAL"
+)
+
+// PossibleValuesForIscsiAuthUpdateAnswerDiscoveryAuth returns every value of IscsiAuthUpdateAnswerDiscoveryAuth.
+func PossibleValuesForIscsiAuthUpdateAnswerDiscoveryAuth() []string {
+	return []string{
+		string(IscsiAuthUpdateAnswerDiscoveryAuthNONE),
+		string(IscsiAuthUpdateAnswerDiscoveryAuthCHAP),
+		string(IscsiAuthUpdateAnswerDiscoveryAuthCHAPMUTUAL),
+	}
+}
+
+// Known reports whether the value is one the document lists, or empty; a server may answer one it does not.
+func (v IscsiAuthUpdateAnswerDiscoveryAuth) Known() bool {
+	return v == "" || slices.Contains(PossibleValuesForIscsiAuthUpdateAnswerDiscoveryAuth(), string(v))
+}
+
 // IscsiAuthUpdateDataDiscoveryAuth is the "IscsiAuthUpdateDataDiscoveryAuth" enum.
 //
-// Authentication method for target discovery. If "CHAP_MUTUAL" is selected for target discovery, it is only     permitted for a single entry systemwide.
+// Authentication method for target discovery. If "CHAP_MUTUAL" is selected for target discovery, it is only permitted for a single entry systemwide.
 type IscsiAuthUpdateDataDiscoveryAuth string
 
 // Values of IscsiAuthUpdateDataDiscoveryAuth.

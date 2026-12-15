@@ -6,25 +6,25 @@ import "errors"
 
 // PoolSnapshottaskCreateResponse is the result of PoolSnapshottaskCreate.
 //
-// Answer is the PoolSnapshotTaskQueryResultItem answered, nil when the server answered none (a 204), which
+// Answer is the PeriodicSnapshotTaskQueryResultItem answered, nil when the server answered none (a 204), which
 // Answered tells. The same record is embedded, so res.Answer.Name may be read as
 // res.Name; when nothing was answered the embedded record is a zero one, so that
 // read is empty rather than a panic. Only the method sets the two; a response built
 // by hand sets both or neither.
 type PoolSnapshottaskCreateResponse struct {
-	Answer *PoolSnapshotTaskQueryResultItem
-	*PoolSnapshotTaskQueryResultItem
+	Answer *PeriodicSnapshotTaskQueryResultItem
+	*PeriodicSnapshotTaskQueryResultItem
 }
 
 // Answered reports whether the server answered and the answer was decoded:
 // false for a call that failed.
 func (r PoolSnapshottaskCreateResponse) Answered() bool { return r.Answer != nil }
 
-// Record is the PoolSnapshotTaskQueryResultItem answered, as a value to change and write back, or an
+// Record is the PeriodicSnapshotTaskQueryResultItem answered, as a value to change and write back, or an
 // error when the server answered none.
-func (r PoolSnapshottaskCreateResponse) Record() (PoolSnapshotTaskQueryResultItem, error) {
+func (r PoolSnapshottaskCreateResponse) Record() (PeriodicSnapshotTaskQueryResultItem, error) {
 	if r.Answer == nil {
-		return PoolSnapshotTaskQueryResultItem{}, errors.New("no PoolSnapshotTaskQueryResultItem answered by PoolSnapshottaskCreate")
+		return PeriodicSnapshotTaskQueryResultItem{}, errors.New("no PeriodicSnapshotTaskQueryResultItem answered by PoolSnapshottaskCreate")
 	}
 
 	return *r.Answer, nil

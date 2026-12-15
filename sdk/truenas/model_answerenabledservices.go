@@ -4,10 +4,13 @@ package truenas
 
 // AnswerEnabledServices is the "AnswerEnabledServices" schema.
 //
-// JSON object with key denoting service, and value containing a JSON array of what aspects of this service are     being audited. In the case of the SMB audit, the list contains share names of shares for which auditing is     enabled.
+// JSON object with key denoting service, and value containing a JSON array of what aspects of this service are being audited. In the case of the SMB audit, the list contains share names of shares for which auditing is enabled.
 type AnswerEnabledServices struct {
 	// Array of middleware audit event types that are enabled.
 	MIDDLEWARE []any `json:"MIDDLEWARE,omitzero"`
+
+	// Array of S3 bucket names for which auditing is enabled.
+	S3 []any `json:"S3,omitzero"`
 
 	// Array of SMB share names or audit event types that are enabled.
 	SMB []any `json:"SMB,omitzero"`

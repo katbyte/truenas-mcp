@@ -6,25 +6,25 @@ import "errors"
 
 // SharingSmbGetInstanceResponse is the result of SharingSmbGetInstance.
 //
-// Answer is the SmbShareQueryResultItem answered, nil when the server answered none (a 204), which
+// Answer is the SharingSMBQueryResultItem answered, nil when the server answered none (a 204), which
 // Answered tells. The same record is embedded, so res.Answer.Name may be read as
 // res.Name; when nothing was answered the embedded record is a zero one, so that
 // read is empty rather than a panic. Only the method sets the two; a response built
 // by hand sets both or neither.
 type SharingSmbGetInstanceResponse struct {
-	Answer *SmbShareQueryResultItem
-	*SmbShareQueryResultItem
+	Answer *SharingSMBQueryResultItem
+	*SharingSMBQueryResultItem
 }
 
 // Answered reports whether the server answered and the answer was decoded:
 // false for a call that failed.
 func (r SharingSmbGetInstanceResponse) Answered() bool { return r.Answer != nil }
 
-// Record is the SmbShareQueryResultItem answered, as a value to change and write back, or an
+// Record is the SharingSMBQueryResultItem answered, as a value to change and write back, or an
 // error when the server answered none.
-func (r SharingSmbGetInstanceResponse) Record() (SmbShareQueryResultItem, error) {
+func (r SharingSmbGetInstanceResponse) Record() (SharingSMBQueryResultItem, error) {
 	if r.Answer == nil {
-		return SmbShareQueryResultItem{}, errors.New("no SmbShareQueryResultItem answered by SharingSmbGetInstance")
+		return SharingSMBQueryResultItem{}, errors.New("no SharingSMBQueryResultItem answered by SharingSmbGetInstance")
 	}
 
 	return *r.Answer, nil

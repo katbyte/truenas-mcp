@@ -1,0 +1,1551 @@
+{
+  "Name": "ZfsResource",
+  "Tag": "zfs.resource",
+  "Operations": [
+    {
+      "Name": "ZfsResourceCreate",
+      "OperationId": "zfs.resource.create",
+      "Method": "CALL",
+      "Path": "zfs.resource.create",
+      "Description": "Create a ZFS resource (filesystem or volume) and mount it.\n\nProperties are given by native ZFS property name - exactly the names\n:method:`zfs.resource.query` returns - and are handed to ZFS as-is. The created\nresource is re-queried after creation and returned, so the entry reflects the\nvalues as canonicalized by ZFS, not the input.\n\nTo create snapshots, use :method:`zfs.resource.snapshot.create` instead.\n\nA validation error is raised when:\n\n- a snapshot path (containing ``@``) is supplied\n  (use :method:`zfs.resource.snapshot.create`)\n- the resource already exists (``EEXIST``)\n- the pool, or the parent dataset when ``create_ancestors`` is ``false``, does\n  not exist (``ENOENT``)\n- the target is a pool root filesystem, the path is absolute, ends with ``/``,\n  or is not a valid ZFS name (``EINVAL``)\n- the path references a protected internal resource (``EACCES``)\n- a property outside the allowed creation set is supplied, or an allowed\n  property is invalid for the resource type or has an invalid value\n  (``EINVAL``)\n- an encryption or ZFS native sharing property is supplied through\n  ``properties``, ``volsize`` is missing for a VOLUME, or a user property name\n  lacks a colon (``EINVAL``)\n- ``encryption`` provides a hex key beneath a passphrase-encrypted parent, or\n  would create an encryption root beneath an unencrypted dataset that itself\n  sits inside an encrypted one (``EINVAL``)\n- a thick volume's reservation would consume more than 80% of the available\n  space - create a sparse volume (``refreservation`` of ``none``) to\n  deliberately oversubscribe (``EINVAL``)\n- the effective ``acltype`` and ``aclmode`` combination is unusable - a posix\n  or off acltype requires a discard aclmode and a discard aclmode may not be\n  combined with the nfsv4 acltype (``EINVAL``)\n- the nearest existing ancestor is readonly - the new filesystem could not be\n  mounted beneath it (``EINVAL``)\n- deduplication is requested on a system that is not entitled to it - licensed\n  systems must carry the DEDUP feature (``EINVAL``)\n- ``special_small_blocks`` is supplied while ZFS tiering is enabled - placement\n  is managed with :method:`zfs.tier.dataset_set_tier` (``EINVAL``)\n- deduplication is requested for a filesystem whose data would be placed on the\n  SPECIAL vdev (the PERFORMANCE tier) while ZFS tiering is enabled (``EINVAL``)\n\nExamples:\n\nCreate a filesystem:\n\n.. code:: json\n\n    {\"path\": \"tank/documents\"}\n\nCreate a filesystem with properties, creating missing ancestors:\n\n.. code:: json\n\n    {\n        \"path\": \"tank/a/b/documents\",\n        \"properties\": {\"compression\": \"lz4\", \"atime\": \"off\"},\n        \"create_ancestors\": true\n    }\n\nCreate a sparse 10GiB volume:\n\n.. code:: json\n\n    {\n        \"path\": \"tank/vol1\",\n        \"type\": \"VOLUME\",\n        \"properties\": {\"volsize\": 10737418240, \"refreservation\": \"none\"}\n    }\n\nCreate an encryption root with a generated key:\n\n.. code:: json\n\n    {\"path\": \"tank/secure\", \"encryption\": {\"generate_key\": true}}\n\nCreate an encryption root protected by a passphrase:\n\n.. code:: json\n\n    {\"path\": \"tank/private\", \"encryption\": {\"passphrase\": \"correct horse battery staple\"}}",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "ZfsResourceCreateAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.resource.create",
+        "Roles": [
+          "SHARING_ADMIN",
+          "ZFS_RESOURCE_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsResourceCreateData"
+          },
+          "Required": true,
+          "Description": "Create parameters for creating a ZFS resource."
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceDestroy",
+      "OperationId": "zfs.resource.destroy",
+      "Method": "CALL",
+      "Path": "zfs.resource.destroy",
+      "Description": "Destroy a ZFS resource (filesystem or volume).\n\nThis method provides an interface for destroying ZFS datasets and volumes         with support for recursive deletion.\n\nNOTE: To destroy snapshots, use `zfs.resource.snapshot.destroy`.\n\nArgs:\n    data (dict): Dictionary containing destruction parameters:\n        - path (str): Path of the ZFS resource to destroy. Must be in the form                     'pool/name' or 'pool/zvol'. Snapshot paths (containing '@') are                     not accepted - use `zfs.resource.snapshot.destroy` instead.\n            Cannot be an absolute path or end with a forward slash.\n        - recursive (bool, optional): If True, recursively destroy all descendants                     including their snapshots, clones, and holds. Default: False.\n\nReturns:\n    None: On successful destruction.\n\nRaises:\n    ValidationError: Raised in the following cases:\n        - Snapshot path provided (use zfs.resource.snapshot.destroy)\n        - Resource does not exist (ENOENT)\n        - Resource has children and recursive=False (EBUSY)\n        - Resource has snapshots and recursive=False\n        - Attempting to destroy root filesystem\n        - Path is absolute (starts with /)\n        - Path ends with forward slash\n        - Path references protected internal resources\n\nExamples:\n    # Destroy a simple filesystem\n    destroy({\"path\": \"tank/temp\"})\n\n    # Recursively destroy filesystem and all descendants\n    destroy({\"path\": \"tank/parent\", \"recursive\": True})\n\nNotes:\n    - Root filesystem destruction is not allowed for safety\n    - Protected system paths cannot be destroyed via API\n    - Datasets with snapshots require recursive=True\n    - To destroy snapshots, use `zfs.resource.snapshot.destroy`",
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.resource.destroy",
+        "Roles": [
+          "ZFS_RESOURCE_DELETE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsResourceDestroyData"
+          },
+          "Required": true,
+          "Description": "Parameters."
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceQuery",
+      "OperationId": "zfs.resource.query",
+      "Method": "CALL",
+      "Path": "zfs.resource.query",
+      "Description": "Query ZFS resources (datasets and volumes) with flexible filtering options.\n\nThis method provides a high-performance interface for retrieving information         about ZFS resources, including their properties, hierarchical relationships,         and metadata. The query can be customized to retrieve specific resources,         properties, and control the output format.\n\nNOTE: To query snapshots, use `zfs.resource.snapshot.query`.\n\nRaises:\n    ValidationError: If:\n        - Snapshot paths are provided (use zfs.resource.snapshot.query)\n        - Overlapping paths are provided with get_children=True\n\nExamples:\n    # Query all resources with default properties\n    query()\n\n    # Query specific resources with all properties\n    query({\"paths\": [\"tank/documents\", \"tank/media\"]})\n\n    # Query with specific properties and children\n    query({\n        \"paths\": [\"tank\"],\n        \"properties\": [\"mounted\", \"compression\", \"used\"],\n        \"get_children\": True\n    })\n\n    # Get hierarchical view of resources\n    query({\"paths\": [\"tank\"], \"nest_results\": True, \"get_children\": True})",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "ZFSResourceEntry"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "zfs.resource.query",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "ZFS_RESOURCE_READ",
+          "ZFS_RESOURCE_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsResourceQueryData"
+          },
+          "Description": "Query parameters for retrieving ZFS resource information."
+        }
+      ]
+    }
+  ],
+  "Models": [
+    {
+      "Name": "ZFSPropertiesEntry",
+      "SchemaName": "ZFSPropertiesEntry",
+      "Fields": [
+        {
+          "Name": "Aclinherit",
+          "JsonName": "aclinherit",
+          "Description": "Controls how ACEs are inherited for new files/directories.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZFSPropertiesEntryAclinherit"
+          }
+        },
+        {
+          "Name": "Aclmode",
+          "JsonName": "aclmode",
+          "Description": "Determines how ACLs are modified during chmod operations.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Acltype",
+          "JsonName": "acltype",
+          "Description": "Specifies type of ACL to use (off, nfsv4, posix).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Atime",
+          "JsonName": "atime",
+          "Description": "Controls whether access time is updated on file reads.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Available",
+          "JsonName": "available",
+          "Description": "Amount of space available to dataset and its children.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Canmount",
+          "JsonName": "canmount",
+          "Description": "Controls whether filesystem can be mounted.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Casesensitivity",
+          "JsonName": "casesensitivity",
+          "Description": "Determines filename matching algorithm sensitivity.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Checksum",
+          "JsonName": "checksum",
+          "Description": "Controls checksum algorithm used to verify data integrity.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Compression",
+          "JsonName": "compression",
+          "Description": "Controls compression algorithm used for this dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Compressratio",
+          "JsonName": "compressratio",
+          "Description": "(READ-ONLY): Property showing achieved compression ratio.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Context",
+          "JsonName": "context",
+          "Description": "SELinux security context for the dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Copies",
+          "JsonName": "copies",
+          "Description": "Controls number of copies of data stored (1, 2, or 3).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Createtxg",
+          "JsonName": "createtxg",
+          "Description": "(READ-ONLY): Transaction group when dataset was created.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Creation",
+          "JsonName": "creation",
+          "Description": "(READ-ONLY): Timestamp when dataset was created.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Dedup",
+          "JsonName": "dedup",
+          "Description": "Controls data deduplication for the dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Defaultgroupobjquota",
+          "JsonName": "defaultgroupobjquota",
+          "Description": "Default object quota for new groups.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Defaultgroupquota",
+          "JsonName": "defaultgroupquota",
+          "Description": "Default space quota for new groups.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Defaultprojectobjquota",
+          "JsonName": "defaultprojectobjquota",
+          "Description": "Default object quota for new projects.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Defaultprojectquota",
+          "JsonName": "defaultprojectquota",
+          "Description": "Default space quota for new projects.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Defaultuserobjquota",
+          "JsonName": "defaultuserobjquota",
+          "Description": "Default object quota for new users.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Defaultuserquota",
+          "JsonName": "defaultuserquota",
+          "Description": "Default space quota for new users.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Defcontext",
+          "JsonName": "defcontext",
+          "Description": "SELinux default security context for new files.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Devices",
+          "JsonName": "devices",
+          "Description": "Controls whether device files can be opened.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Direct",
+          "JsonName": "direct",
+          "Description": "Controls direct I/O behavior (standard or always).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Dnodesize",
+          "JsonName": "dnodesize",
+          "Description": "Controls dnode size for new objects.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Encryption",
+          "JsonName": "encryption",
+          "Description": "Controls encryption cipher suite for the dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Encryptionroot",
+          "JsonName": "encryptionroot",
+          "Description": "(READ-ONLY): Property showing encryption root dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Exec",
+          "JsonName": "exec",
+          "Description": "Controls whether programs can be executed from filesystem.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "FilesystemCount",
+          "JsonName": "filesystem_count",
+          "Description": "(READ-ONLY): Count of child filesystems.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "FilesystemLimit",
+          "JsonName": "filesystem_limit",
+          "Description": "Maximum number of child filesystems allowed.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Fscontext",
+          "JsonName": "fscontext",
+          "Description": "SELinux filesystem security context.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Guid",
+          "JsonName": "guid",
+          "Description": "(READ-ONLY): Globally unique identifier for the dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Keyformat",
+          "JsonName": "keyformat",
+          "Description": "Encryption key format (raw, hex, or passphrase).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Keylocation",
+          "JsonName": "keylocation",
+          "Description": "Location where encryption key is stored.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Keystatus",
+          "JsonName": "keystatus",
+          "Description": "(READ-ONLY): Encryption key status (available/unavailable).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Logbias",
+          "JsonName": "logbias",
+          "Description": "Controls ZIL write behavior (latency or throughput).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Logicalreferenced",
+          "JsonName": "logicalreferenced",
+          "Description": "(READ-ONLY): Logical space referenced by dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Logicalused",
+          "JsonName": "logicalused",
+          "Description": "(READ-ONLY): Logical space used by dataset and descendants.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Longname",
+          "JsonName": "longname",
+          "Description": "Controls support for long filenames.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Mlslabel",
+          "JsonName": "mlslabel",
+          "Description": "Multi-level security label for the dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Mounted",
+          "JsonName": "mounted",
+          "Description": "(READ-ONLY): Property indicating if filesystem is mounted.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Mountpoint",
+          "JsonName": "mountpoint",
+          "Description": "Controls mount point used for this filesystem.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Nbmand",
+          "JsonName": "nbmand",
+          "Description": "Controls non-blocking mandatory locking behavior.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Normalization",
+          "JsonName": "normalization",
+          "Description": "Unicode normalization property for filenames.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Objsetid",
+          "JsonName": "objsetid",
+          "Description": "(READ-ONLY): Object set identifier for the dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Origin",
+          "JsonName": "origin",
+          "Description": "(READ-ONLY): Snapshot this dataset was cloned from.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Overlay",
+          "JsonName": "overlay",
+          "Description": "Controls overlay mount behavior.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Pbkdf2iters",
+          "JsonName": "pbkdf2iters",
+          "Description": "Number of PBKDF2 iterations for key derivation.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Prefetch",
+          "JsonName": "prefetch",
+          "Description": "Controls prefetch behavior (all, metadata, or none).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Primarycache",
+          "JsonName": "primarycache",
+          "Description": "Controls primary cache usage (all, metadata, or none).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Quota",
+          "JsonName": "quota",
+          "Description": "Limits space consumed by dataset and descendants.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Readonly",
+          "JsonName": "readonly",
+          "Description": "Controls whether dataset can be modified.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "ReceiveResumeToken",
+          "JsonName": "receive_resume_token",
+          "Description": "(READ-ONLY): Token for resuming interrupted zfs receive.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Recordsize",
+          "JsonName": "recordsize",
+          "Description": "Maximum block size for files in this filesystem.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "RedactSnaps",
+          "JsonName": "redact_snaps",
+          "Description": "(READ-ONLY): List of redaction snapshots.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "RedundantMetadata",
+          "JsonName": "redundant_metadata",
+          "Description": "Controls redundant metadata storage (all or most).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Refcompressratio",
+          "JsonName": "refcompressratio",
+          "Description": "(READ-ONLY): Compression ratio for referenced data.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Referenced",
+          "JsonName": "referenced",
+          "Description": "(READ-ONLY): Space referenced by this dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Refquota",
+          "JsonName": "refquota",
+          "Description": "Limits space consumed by dataset itself (no descendants).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Refreservation",
+          "JsonName": "refreservation",
+          "Description": "Minimum space reserved for volume itself.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Relatime",
+          "JsonName": "relatime",
+          "Description": "Controls relative access time updates.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Reservation",
+          "JsonName": "reservation",
+          "Description": "Minimum space reserved for dataset and descendants.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Rootcontext",
+          "JsonName": "rootcontext",
+          "Description": "SELinux root directory security context.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Secondarycache",
+          "JsonName": "secondarycache",
+          "Description": "Controls secondary cache usage (all, metadata, or none).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Setuid",
+          "JsonName": "setuid",
+          "Description": "Controls setuid/setgid bit respect on executable files.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Sharenfs",
+          "JsonName": "sharenfs",
+          "Description": "Controls NFS sharing options for the filesystem.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Sharesmb",
+          "JsonName": "sharesmb",
+          "Description": "Controls SMB/CIFS sharing options for the filesystem.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Snapdev",
+          "JsonName": "snapdev",
+          "Description": "Controls snapshot device visibility (hidden or visible).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Snapdir",
+          "JsonName": "snapdir",
+          "Description": "Controls snapshot directory visibility (hidden or visible).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "SnapshotCount",
+          "JsonName": "snapshot_count",
+          "Description": "(READ-ONLY): Count of snapshots in this dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "SnapshotLimit",
+          "JsonName": "snapshot_limit",
+          "Description": "Maximum number of snapshots allowed.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "SnapshotsChanged",
+          "JsonName": "snapshots_changed",
+          "Description": "(READ-ONLY): Property indicating snapshot changes.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "SpecialSmallBlocks",
+          "JsonName": "special_small_blocks",
+          "Description": "Size threshold for storing blocks on special vdevs.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Sync",
+          "JsonName": "sync",
+          "Description": "Controls synchronous write behavior (standard, always, disabled).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Description": "(READ-ONLY): Type of ZFS dataset (filesystem, volume, etc).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Used",
+          "JsonName": "used",
+          "Description": "(READ-ONLY): Space used by dataset and descendants.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Usedbychildren",
+          "JsonName": "usedbychildren",
+          "Description": "(READ-ONLY): Space used by child datasets.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Usedbydataset",
+          "JsonName": "usedbydataset",
+          "Description": "(READ-ONLY): Space used by this dataset itself.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Usedbyrefreservation",
+          "JsonName": "usedbyrefreservation",
+          "Description": "(READ-ONLY): Space used by refreservation.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Usedbysnapshots",
+          "JsonName": "usedbysnapshots",
+          "Description": "(READ-ONLY): Space used by snapshots.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Utf8only",
+          "JsonName": "utf8only",
+          "Description": "Controls whether only UTF-8 filenames are allowed.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Version",
+          "JsonName": "version",
+          "Description": "(READ-ONLY): Filesystem version number.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Volblocksize",
+          "JsonName": "volblocksize",
+          "Description": "Block size for volume (typically 8K or 16K).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Volmode",
+          "JsonName": "volmode",
+          "Description": "Controls volume mode (default, geom, dev, none).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Volsize",
+          "JsonName": "volsize",
+          "Description": "Logical size of the volume.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Volthreading",
+          "JsonName": "volthreading",
+          "Description": "Controls volume threading behavior.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Vscan",
+          "JsonName": "vscan",
+          "Description": "Controls virus scanning behavior.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Written",
+          "JsonName": "written",
+          "Description": "(READ-ONLY): Space referenced since previous snapshot.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Xattr",
+          "JsonName": "xattr",
+          "Description": "Controls extended attribute behavior (on, off, sa, dir).",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        },
+        {
+          "Name": "Zoned",
+          "JsonName": "zoned",
+          "Description": "Controls whether filesystem is managed from a zone.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PropertyValue"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZFSPropertiesEntryAclinherit",
+      "SchemaName": "ZFSPropertiesEntryAclinherit",
+      "Description": "Controls how ACEs are inherited for new files/directories.",
+      "Fields": [
+        {
+          "Name": "Raw",
+          "JsonName": "raw",
+          "Description": "The raw value of the property.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Description": "The source from where this property received its value.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SourceValue"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Value",
+          "JsonName": "value",
+          "Description": "The parsed raw value of the property.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "ZFSResourceEntry",
+      "SchemaName": "ZFSResourceEntry",
+      "Fields": [
+        {
+          "Name": "Children",
+          "JsonName": "children",
+          "Description": "The children of this zfs resource.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Createtxg",
+          "JsonName": "createtxg",
+          "Description": "Transaction group when resource was created.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Guid",
+          "JsonName": "guid",
+          "Description": "Globally unique identifier for the resource.",
+          "Type": {
+            "Type": "Named",
+            "GoType": "uint64"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "The name of the zfs resource.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Pool",
+          "JsonName": "pool",
+          "Description": "The name of the zpool that the zfs resouce is associated to.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Properties",
+          "JsonName": "properties",
+          "Description": "The zfs properties for the resource.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZFSPropertiesEntry"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Tier",
+          "JsonName": "tier",
+          "Description": "Tier classification for FILESYSTEM resources. None if not requested, not applicable, or deduplication is enabled on the dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "TierInfo"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Description": "The type of ZFS resource.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZFSResourceEntryType"
+          }
+        },
+        {
+          "Name": "UserProperties",
+          "JsonName": "user_properties",
+          "Description": "Custom metadata properties with colon-separated names (max 256 chars).",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "String"
+            }
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceCreateAnswer",
+      "SchemaName": "ZfsResourceCreateAnswer",
+      "Fields": [
+        {
+          "Name": "Children",
+          "JsonName": "children",
+          "Description": "The children of this zfs resource.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Createtxg",
+          "JsonName": "createtxg",
+          "Description": "Transaction group when resource was created.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Guid",
+          "JsonName": "guid",
+          "Description": "Globally unique identifier for the resource.",
+          "Type": {
+            "Type": "Named",
+            "GoType": "uint64"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "The name of the zfs resource.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Pool",
+          "JsonName": "pool",
+          "Description": "The name of the zpool that the zfs resouce is associated to.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Properties",
+          "JsonName": "properties",
+          "Description": "The zfs properties for the resource.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZFSPropertiesEntry"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Tier",
+          "JsonName": "tier",
+          "Description": "Tier classification for FILESYSTEM resources. None if not requested, not applicable, or deduplication is enabled on the dataset.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "TierInfo"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Description": "The type of ZFS resource.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsResourceCreateType"
+          }
+        },
+        {
+          "Name": "UserProperties",
+          "JsonName": "user_properties",
+          "Description": "Custom metadata properties with colon-separated names (max 256 chars).",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "String"
+            }
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceCreateData",
+      "SchemaName": "ZfsResourceCreateData",
+      "Description": "Create parameters for creating a ZFS resource.",
+      "Fields": [
+        {
+          "Name": "CreateAncestors",
+          "JsonName": "create_ancestors",
+          "Description": "Create any missing ancestor filesystems.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Encryption",
+          "JsonName": "encryption",
+          "Description": "Make the new resource its own ZFS encryption root, encrypted (aes-256-gcm) with the given key or passphrase. When omitted (the default), the resource simply inherits its parent's encryption state. A child of an encrypted parent is encrypted as part of the parent's encryption root, a child of an unencrypted parent is unencrypted.\n\nA key-encrypted root may NOT be created beneath a passphrase-encrypted parent. Such a child could not be unlocked while its parent is locked.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZFSResourceCreateEncryption"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Description": "Path of the zfs resource (dataset or volume) to be created. Must be of the form 'pool/name'. It cannot be an absolute path or end with '/'. Snapshot paths (containing '@') are not accepted one must use `zfs.resource.snapshot.create` instead.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Properties",
+          "JsonName": "properties",
+          "Description": "ZFS properties to set at creation time. Values are handed to ZFS verbatim and canonicalized by ZFS itself. Read the returned entry for the effective values. A property left as null is simply not sent to ZFS and inherits from the parent as usual. Any property not in this model may not be set at creation time.\n\nCreating a VOLUME requires 'volsize'. Volumes are thick-provisioned by default ('refreservation' defaults to 'auto', which reserves the volsize plus metadata and raidz/draid overhead, like `zfs create -V`). Set 'refreservation' to 'none' to create a sparse (thin) volume.\n\nA FILESYSTEM defaults 'xattr' to 'sa' (a TrueNAS performance default) unless explicitly specified. An explicit 'acltype' also defaults the coupled acl properties. An nfsv4 acltype defaults 'aclinherit' to 'passthrough' while a posix or off acltype defaults both 'aclmode' and 'aclinherit' to 'discard'.\n\nEncryption is configured through the `encryption` argument and shares are managed with the `sharing.nfs` and `sharing.smb` APIs. Neither may be configured through these properties.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsResourceCreateDataProperties"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Description": "The type of ZFS resource to create. A FILESYSTEM is a mountable dataset; a VOLUME (zvol) is a virtual block device.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ZfsResourceCreateType"
+          }
+        },
+        {
+          "Name": "UserProperties",
+          "JsonName": "user_properties",
+          "Description": "User properties to set at creation time. Property names must contain a colon (e.g. 'org.truenas:custom').",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceCreateDataProperties",
+      "SchemaName": "ZfsResourceCreateDataProperties",
+      "Description": "ZFS properties to set at creation time. Values are handed to ZFS verbatim and canonicalized by ZFS itself. Read the returned entry for the effective values. A property left as null is simply not sent to ZFS and inherits from the parent as usual. Any property not in this model may not be set at creation time.\n\nCreating a VOLUME requires 'volsize'. Volumes are thick-provisioned by default ('refreservation' defaults to 'auto', which reserves the volsize plus metadata and raidz/draid overhead, like `zfs create -V`). Set 'refreservation' to 'none' to create a sparse (thin) volume.\n\nA FILESYSTEM defaults 'xattr' to 'sa' (a TrueNAS performance default) unless explicitly specified. An explicit 'acltype' also defaults the coupled acl properties. An nfsv4 acltype defaults 'aclinherit' to 'passthrough' while a posix or off acltype defaults both 'aclmode' and 'aclinherit' to 'discard'.\n\nEncryption is configured through the `encryption` argument and shares are managed with the `sharing.nfs` and `sharing.smb` APIs. Neither may be configured through these properties.",
+      "Fields": [
+        {
+          "Name": "Aclinherit",
+          "JsonName": "aclinherit",
+          "Description": "ACL inheritance behavior for new files and directories.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Aclmode",
+          "JsonName": "aclmode",
+          "Description": "How ACLs are modified during chmod operations.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Acltype",
+          "JsonName": "acltype",
+          "Description": "The type of ACL to use (off, posix, or nfsv4).",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Atime",
+          "JsonName": "atime",
+          "Description": "Whether file access times are updated on read.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Casesensitivity",
+          "JsonName": "casesensitivity",
+          "Description": "Filename matching sensitivity. Settable at creation time only.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Checksum",
+          "JsonName": "checksum",
+          "Description": "Checksum algorithm used to verify data integrity.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Compression",
+          "JsonName": "compression",
+          "Description": "Compression algorithm for the resource.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Copies",
+          "JsonName": "copies",
+          "Description": "Number of copies of data blocks to store.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Dedup",
+          "JsonName": "dedup",
+          "Description": "Deduplication setting for the resource.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Exec",
+          "JsonName": "exec",
+          "Description": "Whether programs can be executed from the filesystem.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Quota",
+          "JsonName": "quota",
+          "Description": "Maximum space the dataset and its descendants may consume.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Readonly",
+          "JsonName": "readonly",
+          "Description": "Whether the resource can be modified.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Recordsize",
+          "JsonName": "recordsize",
+          "Description": "Suggested block size for files in the filesystem.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Refquota",
+          "JsonName": "refquota",
+          "Description": "Maximum space the dataset itself may consume.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Refreservation",
+          "JsonName": "refreservation",
+          "Description": "Minimum space reserved for the resource itself. For a VOLUME, 'auto' (the default) reserves the volsize plus metadata and raidz/draid overhead, and 'none' creates a sparse volume.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Reservation",
+          "JsonName": "reservation",
+          "Description": "Minimum space reserved for the dataset and its descendants.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Snapdev",
+          "JsonName": "snapdev",
+          "Description": "Snapshot device visibility under /dev/zvol.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Snapdir",
+          "JsonName": "snapdir",
+          "Description": "Visibility of the .zfs/snapshot directory.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "SpecialSmallBlocks",
+          "JsonName": "special_small_blocks",
+          "Description": "Size threshold below which blocks are stored on the SPECIAL vdev.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Sync",
+          "JsonName": "sync",
+          "Description": "Synchronous write behavior.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Volblocksize",
+          "JsonName": "volblocksize",
+          "Description": "Block size of the volume. Settable at creation time only.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Volsize",
+          "JsonName": "volsize",
+          "Description": "Logical size of the volume in bytes. Required when creating a VOLUME.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Xattr",
+          "JsonName": "xattr",
+          "Description": "Extended attribute storage mode. Defaults to 'sa' for performance.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceDestroyData",
+      "SchemaName": "ZfsResourceDestroyData",
+      "Description": "Parameters.",
+      "Fields": [
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Description": "Path of the zfs resource (dataset or volume) to be destroyed. Must be of the form 'pool/name'. It cannot be an absolute path or end with '/'. Snapshot paths (containing '@') are not accepted. One must use `zfs.resource.snapshot.destroy` instead.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Recursive",
+          "JsonName": "recursive",
+          "Description": "Recursively destroy all descendants of the resource, including child datasets, snapshots, clones, and holds.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceQueryData",
+      "SchemaName": "ZfsResourceQueryData",
+      "Description": "Query parameters for retrieving ZFS resource information.",
+      "Fields": [
+        {
+          "Name": "GetChildren",
+          "JsonName": "get_children",
+          "Description": "Retrieve children information for the zfs resource.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "GetSource",
+          "JsonName": "get_source",
+          "Description": "Retrieve source information for a zfs property.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "GetTier",
+          "JsonName": "get_tier",
+          "Description": "Retrieve tier classification (REGULAR/PERFORMANCE) for FILESYSTEM resources. Requires an active Enterprise license with ZFS tiering enabled.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "GetUserProperties",
+          "JsonName": "get_user_properties",
+          "Description": "Retrieve user properties for zfs resource(s).",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "MaxDepth",
+          "JsonName": "max_depth",
+          "Description": "Maximum depth to recurse when retrieving children. A value of 0 means unlimited recursion (default behavior). A value greater than 0 limits the recursion to that many levels deep.\n\nWhen max_depth > 0, get_children is automatically enabled if not already set.\n\nExamples:\n    max_depth=0: Retrieve all descendants (unlimited depth).\n    max_depth=1: Retrieve only immediate children.\n    max_depth=2: Retrieve children and grandchildren.\n    max_depth=3: Retrieve up to great-grandchildren.\n\nNote: When max_depth > 0 is specified, it takes priority over get_children. The depth is measured from the specified path(s), not from the pool root.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "NestResults",
+          "JsonName": "nest_results",
+          "Description": "Return a nested object that associates all children to their respective parents in the filesystem. By default, each zfs resource is returned as a separate item in the array and is not associated to its parent.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Paths",
+          "JsonName": "paths",
+          "Description": "A list of zfs filesystem or volume paths to be queried. In almost all scenarios, you should provide a path of what you want to query. By providing path(s) here, it allows the API to apply optimizations so that the requested information is retrieved as efficiently and quickly as possible.\n\nExample 1:\n    {\"paths\": [\"tank/foo\"]} will query the relevant information for this resource only.\nExample 2:\n    {\"paths\": [\"tank/foo\", \"dozer/test\"]} will query the relevant information for these resources only.\n\nNOTE:\n    paths must be non-overlapping if `get_children` is True.\n    (i.e. this won't work and will raise a validation error)\n        {\n            \"paths\": [\"tank/foo1\", \"tank/foo1/foo2\"],\n            \"get_children\": True\n        }",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Properties",
+          "JsonName": "properties",
+          "Description": "A list of zfs properties to be retrieved. Defaults to an empty list which will return a default set of zfs properties. Setting this to None will retrieve no zfs properties.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          },
+          "Nullable": true
+        }
+      ]
+    }
+  ],
+  "Constants": [
+    {
+      "Name": "ZFSResourceEntryType",
+      "SchemaName": "ZFSResourceEntryType",
+      "Description": "The type of ZFS resource.",
+      "Values": [
+        {
+          "Name": "ZFSResourceEntryTypeFILESYSTEM",
+          "Value": "FILESYSTEM"
+        },
+        {
+          "Name": "ZFSResourceEntryTypeVOLUME",
+          "Value": "VOLUME"
+        }
+      ]
+    },
+    {
+      "Name": "ZfsResourceCreateType",
+      "SchemaName": "ZfsResourceCreateType",
+      "Description": "The type of ZFS resource to create. A FILESYSTEM is a mountable dataset; a VOLUME (zvol) is a virtual block device.",
+      "Values": [
+        {
+          "Name": "ZfsResourceCreateTypeFILESYSTEM",
+          "Value": "FILESYSTEM"
+        },
+        {
+          "Name": "ZfsResourceCreateTypeVOLUME",
+          "Value": "VOLUME"
+        }
+      ]
+    }
+  ]
+}

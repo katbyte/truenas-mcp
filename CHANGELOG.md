@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Built for and tested on TrueNAS 27.** The Go client is made from 27's description; the tools still run on 25.10.
+
+### Fixed
+
+- **A damaged pool is unhealthy on TrueNAS 27 too.** A 27 calls it healthy; `pool_list` and `audit_pools` now go by what ZFS says.
+
 ## v0.3.0 (2026-12-12)
 
 ### Changed

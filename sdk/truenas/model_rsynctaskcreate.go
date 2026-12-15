@@ -48,7 +48,7 @@ type RsyncTaskCreate struct {
 	// Recursively transfer subdirectories.
 	Recursive *bool `json:"recursive,omitempty"`
 
-	// IP address or hostname of the remote system. If username differs on the remote host, "username@remote_host"     format should be used.
+	// IP address or hostname of the remote system. If username differs on the remote host, "username@remote_host" format should be used.
 	Remotehost string `json:"remotehost,omitempty"`
 
 	// Name of remote module, this attribute should be specified when `mode` is set to MODULE.

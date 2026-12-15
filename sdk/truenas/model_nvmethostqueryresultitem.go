@@ -6,7 +6,10 @@ package truenas
 //
 // The created NVMe-oF host configuration.
 type NVMetHostQueryResultItem struct {
-	// If set, the secret that this TrueNAS will present to the host when the host is connecting (Bi-Directional     Authentication).
+	// Description of the NVMet host.
+	Description string `json:"description,omitempty"`
+
+	// If set, the secret that this TrueNAS will present to the host when the host is connecting (Bi-Directional Authentication).
 	//
 	// A suitable secret can be generated using `nvme gen-dhchap-key`, or by using the `nvmet.host.generate_key` API.
 	DhchapCtrlKey string `json:"dhchap_ctrl_key,omitempty"`

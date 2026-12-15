@@ -9,23 +9,37 @@ type ZfsResourceQueryData struct {
 	// Retrieve children information for the zfs resource.
 	GetChildren *bool `json:"get_children,omitempty"`
 
-	// Hidden field to retrieve source information for a zfs property.
-	//
-	// NOTE: This should only ever be toggled by internal consumers and     you should know what you're doing by toggling this to False.
+	// Retrieve source information for a zfs property.
 	GetSource *bool `json:"get_source,omitempty"`
+
+	// Retrieve tier classification (REGULAR/PERFORMANCE) for FILESYSTEM resources. Requires an active Enterprise license with ZFS tiering enabled.
+	GetTier *bool `json:"get_tier,omitempty"`
 
 	// Retrieve user properties for zfs resource(s).
 	GetUserProperties *bool `json:"get_user_properties,omitempty"`
 
-	// Return a nested object that associates all children to their     respective parents in the filesystem. By default, each zfs resource     is returned as a separate item in the array and is not associated     to its parent.
+	// Maximum depth to recurse when retrieving children. A value of 0 means unlimited recursion (default behavior). A value greater than 0 limits the recursion to that many levels deep.
+	//
+	// When max_depth > 0, get_children is automatically enabled if not already set.
+	//
+	// Examples:
+	//     max_depth=0: Retrieve all descendants (unlimited depth).
+	//     max_depth=1: Retrieve only immediate children.
+	//     max_depth=2: Retrieve children and grandchildren.
+	//     max_depth=3: Retrieve up to great-grandchildren.
+	//
+	// Note: When max_depth > 0 is specified, it takes priority over get_children. The depth is measured from the specified path(s), not from the pool root.
+	MaxDepth int `json:"max_depth,omitempty"`
+
+	// Return a nested object that associates all children to their respective parents in the filesystem. By default, each zfs resource is returned as a separate item in the array and is not associated to its parent.
 	NestResults *bool `json:"nest_results,omitempty"`
 
-	// A list of zfs filesystem or volume paths to be queried.     In almost all scenarios, you should provide a path of what you     want to query. By providing path(s) here, it allows the API to     apply optimizations so that the requested information is retrieved     as efficiently and quickly as possible.
+	// A list of zfs filesystem or volume paths to be queried. In almost all scenarios, you should provide a path of what you want to query. By providing path(s) here, it allows the API to apply optimizations so that the requested information is retrieved as efficiently and quickly as possible.
 	//
 	// Example 1:
-	//     {"paths": ["tank/foo"]} will query the relevant information for             this resource only.
+	//     {"paths": ["tank/foo"]} will query the relevant information for this resource only.
 	// Example 2:
-	//     {"paths": ["tank/foo", "dozer/test"]} will query the relevant             information for these resources only.
+	//     {"paths": ["tank/foo", "dozer/test"]} will query the relevant information for these resources only.
 	//
 	// NOTE:
 	//     paths must be non-overlapping if `get_children` is True.
@@ -36,7 +50,6 @@ type ZfsResourceQueryData struct {
 	//         }
 	Paths []string `json:"paths,omitzero"`
 
-	// A list of zfs properties to be retrieved. Defaults to an     empty list which will return a default set of zfs properties.
-	// Setting this to None will retrieve no zfs properties.
+	// A list of zfs properties to be retrieved. Defaults to an empty list which will return a default set of zfs properties. Setting this to None will retrieve no zfs properties.
 	Properties []string `json:"properties,omitzero"`
 }

@@ -2,13 +2,13 @@
 
 package truenas
 
-// AclTemplateQueryResultItem is the "AclTemplateQueryResultItem" schema.
-type AclTemplateQueryResultItem struct {
+// ACLTemplateQueryResultItem is the "ACLTemplateQueryResultItem" schema.
+type ACLTemplateQueryResultItem struct {
 	// Array of Access Control Entries defined by this template.
 	Acl []any `json:"acl,omitzero"`
 
 	// ACL type this template provides.
-	Acltype AclTemplateAcltype `json:"acltype,omitempty"`
+	Acltype ACLTemplateAcltype `json:"acltype,omitempty"`
 
 	// Whether this is a built-in system template or user-created.
 	Builtin bool `json:"builtin"`
@@ -24,7 +24,7 @@ type AclTemplateQueryResultItem struct {
 }
 
 // GetName is the record's Name, for code that handles records of several types alike.
-func (m AclTemplateQueryResultItem) GetName() string { return m.Name }
+func (m ACLTemplateQueryResultItem) GetName() string { return m.Name }
 
 // GetId is the record's Id, for code that handles records of several types alike.
-func (m AclTemplateQueryResultItem) GetId() int { return m.Id }
+func (m ACLTemplateQueryResultItem) GetId() int { return m.Id }

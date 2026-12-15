@@ -2,9 +2,11 @@
 
 package truenas
 
+import "encoding/json"
+
 // PoolDatasetGetQuotaResponse is the result of PoolDatasetGetQuota.
 type PoolDatasetGetQuotaResponse struct {
-	Answer []PoolDatasetGetQuotaAnswer
+	Answer json.RawMessage
 }
 
 // Answered reports whether the server answered and the answer was decoded:

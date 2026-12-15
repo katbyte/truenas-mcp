@@ -14,7 +14,7 @@ import (
 // nfsUpdate: NFSUpdateArgs parameters.
 func (c Client) Update(ctx context.Context, nfsUpdate truenas.NfsUpdate) (result truenas.NfsUpdateResponse, err error) {
 	result.NfsUpdateAnswer = &truenas.NfsUpdateAnswer{}
-	params := client.CallParams(1, nfsUpdate)
+	params := client.CallParams(0, nfsUpdate)
 	var answer truenas.NfsUpdateAnswer
 	if err := c.Caller.Call(ctx, "nfs.update", params, &answer); err != nil {
 		return result, err

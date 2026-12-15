@@ -14,7 +14,7 @@ func TestOperationVmDeviceDelete(t *testing.T) {
 	t.Parallel()
 
 	c, r := newCallRecorder(t, "true", nil)
-	result, err := c.Delete(t.Context(), 7, truenas.VmDeviceDeleteOptions{})
+	result, err := c.Delete(t.Context(), 7, truenas.DeviceDeleteOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,20 +30,20 @@ func TestOperationVmDeviceDelete(t *testing.T) {
 
 	// an answer that does not decode is an error
 	c, _ = newCallRecorder(t, "<html>", nil)
-	if _, err = c.Delete(t.Context(), 7, truenas.VmDeviceDeleteOptions{}); err == nil {
+	if _, err = c.Delete(t.Context(), 7, truenas.DeviceDeleteOptions{}); err == nil {
 		t.Error("an answer that does not decode succeeded")
 	}
 
 	// a call the server refuses is an error carrying what it said
 	c, _ = newCallRecorder(t, "", &client.CallError{Method: "vm.device.delete", Code: -32001, Errno: 2, ErrName: "ENOENT", Reason: "not there"})
-	result, err = c.Delete(t.Context(), 7, truenas.VmDeviceDeleteOptions{})
+	result, err = c.Delete(t.Context(), 7, truenas.DeviceDeleteOptions{})
 	if !client.IsNotFound(err) || client.CallErrorOf(err) == nil || result.Answered() {
 		t.Errorf("a refused call = %v, answered %t", err, result.Answered())
 	}
 
 	// an argument the server does not insist on is left off the end when it is not set
 	c, r = newCallRecorder(t, "true", nil)
-	if _, err = c.Delete(t.Context(), 7, truenas.VmDeviceDeleteOptions{}); err != nil {
+	if _, err = c.Delete(t.Context(), 7, truenas.DeviceDeleteOptions{}); err != nil {
 		t.Fatal(err)
 	}
 	if want := []any{7}; !reflect.DeepEqual(r.params, want) {

@@ -6,7 +6,7 @@ package truenas
 //
 // File or directory statistics information.
 type FilesystemStatAnswer struct {
-	// Specifies whether ACL is present on the entry. If this is the case then file permission     bits as reported in `mode` may not be representative of the actual permissions.
+	// Specifies whether ACL is present on the entry. If this is the case then file permission bits as reported in `mode` may not be representative of the actual permissions.
 	Acl bool `json:"acl"`
 
 	// Allocated size of file. Calculated by multiplying stx_blocks by 512.
@@ -24,7 +24,7 @@ type FilesystemStatAnswer struct {
 	// Time of last status change. Corresponds with stx_ctime.
 	Ctime float64 `json:"ctime,omitempty"`
 
-	// The ID of the device containing the filesystem where the file resides. This is not sufficient to uniquely     identify a particular filesystem mount. mount_id must be used for that purpose. This corresponds with st_dev.
+	// The ID of the device containing the filesystem where the file resides. This is not sufficient to uniquely identify a particular filesystem mount. mount_id must be used for that purpose. This corresponds with st_dev.
 	Dev int `json:"dev,omitempty"`
 
 	// Group ID of the entry's owner. This corresponds with stx_gid.
@@ -45,7 +45,7 @@ type FilesystemStatAnswer struct {
 	// Entry's mode including file type information and file permission bits. This corresponds with stx_mode.
 	Mode int `json:"mode,omitempty"`
 
-	// The mount ID of the mount containing the entry. This corresponds to the number in first     field of /proc/self/mountinfo and stx_mnt_id.
+	// The mount ID of the mount containing the entry. This corresponds to the number in first field of /proc/self/mountinfo and stx_mnt_id.
 	MountId int `json:"mount_id,omitempty"`
 
 	// Time of last modification. Corresponds with stx_mtime. This is mutable from userspace.

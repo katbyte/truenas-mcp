@@ -14,7 +14,7 @@ import (
 // smbUpdate: SMBUpdateArgs parameters.
 func (c Client) Update(ctx context.Context, smbUpdate truenas.SmbUpdate) (result truenas.SmbUpdateResponse, err error) {
 	result.SmbUpdateAnswer = &truenas.SmbUpdateAnswer{}
-	params := client.CallParams(1, smbUpdate)
+	params := client.CallParams(0, smbUpdate)
 	var answer truenas.SmbUpdateAnswer
 	if err := c.Caller.Call(ctx, "smb.update", params, &answer); err != nil {
 		return result, err

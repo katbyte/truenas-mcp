@@ -4,7 +4,7 @@ package truenas
 
 import "github.com/katbyte/pandorest/client"
 
-// DataTopologyData is one of several records, held as it came: PoolCreateTopologyDataVdevDRAID (type "DRAID1", "DRAID2", "DRAID3"), PoolCreateTopologyDataVdevNonDRAID (type "MIRROR", "RAIDZ1", "RAIDZ2", "RAIDZ3", "STRIPE").
+// DataTopologyData is one of several records, held as it came: PoolCreateTopologyVdevDRAID (type "DRAID1", "DRAID2", "DRAID3"), PoolCreateTopologyVdevNonDRAID (type "MIRROR", "RAIDZ1", "RAIDZ2", "RAIDZ3", "STRIPE").
 // Kind is the "type" the record names itself by, and each As method hands the record over as that member, or an
 // error for a record of another kind. One is built from a member with client.UnionOf.
 type DataTopologyData struct {
@@ -14,12 +14,12 @@ type DataTopologyData struct {
 // Kind is the "type" the record names itself by, "" for a union holding nothing.
 func (u DataTopologyData) Kind() string { return u.Union.Kind("type") }
 
-// AsPoolCreateTopologyDataVdevDRAID hands the record over as a PoolCreateTopologyDataVdevDRAID.
-func (u DataTopologyData) AsPoolCreateTopologyDataVdevDRAID() (PoolCreateTopologyDataVdevDRAID, error) {
-	return client.UnionAs[PoolCreateTopologyDataVdevDRAID](u.Union, "type", "DRAID1", "DRAID2", "DRAID3")
+// AsPoolCreateTopologyVdevDRAID hands the record over as a PoolCreateTopologyVdevDRAID.
+func (u DataTopologyData) AsPoolCreateTopologyVdevDRAID() (PoolCreateTopologyVdevDRAID, error) {
+	return client.UnionAs[PoolCreateTopologyVdevDRAID](u.Union, "type", "DRAID1", "DRAID2", "DRAID3")
 }
 
-// AsPoolCreateTopologyDataVdevNonDRAID hands the record over as a PoolCreateTopologyDataVdevNonDRAID.
-func (u DataTopologyData) AsPoolCreateTopologyDataVdevNonDRAID() (PoolCreateTopologyDataVdevNonDRAID, error) {
-	return client.UnionAs[PoolCreateTopologyDataVdevNonDRAID](u.Union, "type", "MIRROR", "RAIDZ1", "RAIDZ2", "RAIDZ3", "STRIPE")
+// AsPoolCreateTopologyVdevNonDRAID hands the record over as a PoolCreateTopologyVdevNonDRAID.
+func (u DataTopologyData) AsPoolCreateTopologyVdevNonDRAID() (PoolCreateTopologyVdevNonDRAID, error) {
+	return client.UnionAs[PoolCreateTopologyVdevNonDRAID](u.Union, "type", "MIRROR", "RAIDZ1", "RAIDZ2", "RAIDZ3", "STRIPE")
 }

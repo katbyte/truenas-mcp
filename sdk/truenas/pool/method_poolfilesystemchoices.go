@@ -9,7 +9,7 @@ import (
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 )
 
-// FilesystemChoices calls pool.filesystem_choices. Returns all available datasets, except the following:.
+// FilesystemChoices calls pool.filesystem_choices. Returns all available zfs resources based on `types`.
 //
 // types: Dataset types to include in the results.
 //

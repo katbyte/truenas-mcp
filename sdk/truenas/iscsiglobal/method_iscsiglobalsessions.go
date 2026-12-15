@@ -11,13 +11,13 @@ import (
 
 // Sessions calls iscsi.global.sessions. Get a list of currently running iSCSI sessions.
 //
-// queryFilters: Query filters to apply to the session listing.
+// filters: List of filters for query results.
 //
-// queryOptions: Query options for sorting and pagination.
+// options: Query options including pagination, ordering, and additional parameters.
 //
 // It changes nothing on the server.
-func (c Client) Sessions(ctx context.Context, queryFilters []any, queryOptions truenas.QueryOptions) (result truenas.IscsiGlobalSessionsResponse, err error) {
-	params := client.CallParams(0, queryFilters, queryOptions)
+func (c Client) Sessions(ctx context.Context, filters []any, options truenas.IscsiGlobalSessionsOptions) (result truenas.IscsiGlobalSessionsResponse, err error) {
+	params := client.CallParams(0, filters, options)
 	err = c.Caller.Call(ctx, "iscsi.global.sessions", params, &result.Answer)
 
 	return result, err

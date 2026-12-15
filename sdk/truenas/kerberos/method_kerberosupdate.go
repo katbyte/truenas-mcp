@@ -14,7 +14,7 @@ import (
 // kerberosUpdate: KerberosUpdateArgs parameters.
 func (c Client) Update(ctx context.Context, kerberosUpdate truenas.KerberosUpdate) (result truenas.KerberosUpdateResponse, err error) {
 	result.KerberosUpdateAnswer = &truenas.KerberosUpdateAnswer{}
-	params := client.CallParams(1, kerberosUpdate)
+	params := client.CallParams(0, kerberosUpdate)
 	var answer truenas.KerberosUpdateAnswer
 	if err := c.Caller.Call(ctx, "kerberos.update", params, &answer); err != nil {
 		return result, err

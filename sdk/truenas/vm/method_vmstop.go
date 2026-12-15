@@ -17,7 +17,7 @@ import (
 //
 // The server runs it as a job and answers when the job is done, on a connection that asked for that; one that did not is
 // answered the job's number instead.
-func (c Client) Stop(ctx context.Context, id int, options truenas.VmStopOptions) (result truenas.VmStopResponse, err error) {
+func (c Client) Stop(ctx context.Context, id int, options truenas.StopOptions) (result truenas.VmStopResponse, err error) {
 	params := client.CallParams(1, id, options)
 	err = c.Caller.Call(ctx, "vm.stop", params, nil)
 
@@ -26,6 +26,6 @@ func (c Client) Stop(ctx context.Context, id int, options truenas.VmStopOptions)
 
 // StopCall is the call Stop makes, the method's name and its arguments as sent, for a connection that starts the job and
 // follows it rather than waiting for it.
-func StopCall(id int, options truenas.VmStopOptions) (call string, params []any) {
+func StopCall(id int, options truenas.StopOptions) (call string, params []any) {
 	return "vm.stop", client.CallParams(1, id, options)
 }

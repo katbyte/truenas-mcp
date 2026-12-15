@@ -69,7 +69,7 @@ type CertificateCreate struct {
 	// PEM-encoded private key to import or `null`.
 	Privatekey string `json:"privatekey,omitempty"`
 
-	// Number of days before the certificate expiration date to attempt certificate renewal. If certificate renewal     fails, renewal will be reattempted every day until expiration.
+	// Number of days before the certificate expiration date to attempt certificate renewal. If certificate renewal fails, renewal will be reattempted every day until expiration.
 	RenewDays int `json:"renew_days,omitempty"`
 
 	// Subject alternative names for the certificate.

@@ -6,25 +6,25 @@ import "errors"
 
 // FilesystemAcltemplateQueryOneResponse is the result of FilesystemAcltemplateQueryOne.
 //
-// Answer is the AclTemplateQueryResultItem answered, nil when the server answered none (a 204), which
+// Answer is the ACLTemplateQueryResultItem answered, nil when the server answered none (a 204), which
 // Answered tells. The same record is embedded, so res.Answer.Name may be read as
 // res.Name; when nothing was answered the embedded record is a zero one, so that
 // read is empty rather than a panic. Only the method sets the two; a response built
 // by hand sets both or neither.
 type FilesystemAcltemplateQueryOneResponse struct {
-	Answer *AclTemplateQueryResultItem
-	*AclTemplateQueryResultItem
+	Answer *ACLTemplateQueryResultItem
+	*ACLTemplateQueryResultItem
 }
 
 // Answered reports whether the server answered and the answer was decoded:
 // false for a call that failed.
 func (r FilesystemAcltemplateQueryOneResponse) Answered() bool { return r.Answer != nil }
 
-// Record is the AclTemplateQueryResultItem answered, as a value to change and write back, or an
+// Record is the ACLTemplateQueryResultItem answered, as a value to change and write back, or an
 // error when the server answered none.
-func (r FilesystemAcltemplateQueryOneResponse) Record() (AclTemplateQueryResultItem, error) {
+func (r FilesystemAcltemplateQueryOneResponse) Record() (ACLTemplateQueryResultItem, error) {
 	if r.Answer == nil {
-		return AclTemplateQueryResultItem{}, errors.New("no AclTemplateQueryResultItem answered by FilesystemAcltemplateQueryOne")
+		return ACLTemplateQueryResultItem{}, errors.New("no ACLTemplateQueryResultItem answered by FilesystemAcltemplateQueryOne")
 	}
 
 	return *r.Answer, nil

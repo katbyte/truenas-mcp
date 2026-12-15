@@ -11,11 +11,11 @@ import (
 
 // Apps calls catalog.apps. Retrieve apps details for `label` catalog.
 //
-// catalogAppsOptions: CatalogAppsArgs parameters.
+// data: Catalog apps query parameters.
 //
 // It changes nothing on the server.
-func (c Client) Apps(ctx context.Context, catalogAppsOptions truenas.CatalogAppsOptions) (result truenas.CatalogAppsResponse, err error) {
-	params := client.CallParams(1, catalogAppsOptions)
+func (c Client) Apps(ctx context.Context, data truenas.CatalogAppsData) (result truenas.CatalogAppsResponse, err error) {
+	params := client.CallParams(1, data)
 	err = c.Caller.Call(ctx, "catalog.apps", params, &result.Answer)
 
 	return result, err

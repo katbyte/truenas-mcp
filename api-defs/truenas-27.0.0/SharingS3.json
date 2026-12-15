@@ -1,0 +1,2407 @@
+{
+  "Name": "SharingS3",
+  "Tag": "sharing.s3",
+  "Operations": [
+    {
+      "Name": "SharingS3AuditChoices",
+      "OperationId": "sharing.s3.audit_choices",
+      "Method": "CALL",
+      "Path": "sharing.s3.audit_choices",
+      "Description": "Returns the actions an audit mask may name.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Dictionary",
+          "NestedItem": {
+            "Type": "String"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "sharing.s3.audit_choices",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "SHARING_READ",
+          "SHARING_S3_READ",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      }
+    },
+    {
+      "Name": "SharingS3Create",
+      "OperationId": "sharing.s3.create",
+      "Method": "CALL",
+      "Path": "sharing.s3.create",
+      "Description": "Create an S3 bucket.\n\nWith the ``BUCKET`` layout, the dataset is created with the properties\nthe S3 service requires and must not exist beforehand. It may not be\nwhere a writable share, task, home directory or anonymous FTP root\ncould write to it. If ``dataset`` is omitted, it is created under the\nS3 service's ``managed_root_dataset`` with the name of the bucket, plus\na ``_N`` suffix if that name is in use. Buckets created through the S3\nprotocol always use that default. Use :method:`sharing.s3.recover` for\na dataset that already holds a bucket.\n\nWith the ``DATASET`` layout, ``dataset`` is required and must be an\nexisting mounted dataset that is not a system dataset, is not used by\nanother bucket and does not already hold an S3 bucket.\n``permissions_model`` defaults to ``MULTIPROTOCOL``. ``versioning``,\n``object_lock`` and ``snapshot_versions`` are not supported.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "SharingS3CreateAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "sharing.s3.create",
+        "Roles": [
+          "SHARING_ADMIN",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3CreateData"
+          },
+          "Required": true,
+          "Description": "Configuration for the new bucket."
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3Delete",
+      "OperationId": "sharing.s3.delete",
+      "Method": "CALL",
+      "Path": "sharing.s3.delete",
+      "Description": "Deregister S3 bucket ``id``.\n\nThe bucket's dataset and every object in it are left in place,\nretained objects included. The S3 service stops serving them. Reloads\nthe S3 service.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Boolean"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "sharing.s3.delete",
+        "Roles": [
+          "SHARING_ADMIN",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "id",
+          "Argument": "id",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Required": true,
+          "Description": "ID of the bucket to delete."
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3ForceDisableVersioning",
+      "OperationId": "sharing.s3.force_disable_versioning",
+      "Method": "CALL",
+      "Path": "sharing.s3.force_disable_versioning",
+      "Description": "Force versioning off for S3 bucket ``id``, destroying its version history.\n\n:method:`sharing.s3.update` refuses to turn versioning off once it has\nbeen enabled or suspended. This method sets ``versioning`` to ``OFF``,\nclears ``snapshot_versions`` and restarts the S3 service. A bucket with\nobject lock enabled is refused.\n\n.. warning:: This operation is destructive and irreversible. Every prior\n   version of every object and every delete marker is lost. The S3 service\n   removes the stored version files in the background, so space is\n   reclaimed gradually. ZFS snapshots of the dataset still hold the old\n   versions until they are destroyed. Enabling versioning again starts\n   new history and does not restore what was destroyed.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "SharingS3ForceDisableVersioningAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "sharing.s3.force_disable_versioning",
+        "Roles": [
+          "SHARING_ADMIN",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "id",
+          "Argument": "id",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Required": true,
+          "Description": "ID of the bucket whose versioning is forced off."
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3GetInstance",
+      "OperationId": "sharing.s3.get_instance",
+      "Method": "CALL",
+      "Path": "sharing.s3.get_instance",
+      "Description": "Returns instance matching `id`. If `id` is not found, Validation error is raised.\n\nPlease see `query` method documentation for `options`.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "SharingS3GetInstanceAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "sharing.s3.get_instance",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "SHARING_READ",
+          "SHARING_S3_READ",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "id",
+          "Argument": "id",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Required": true
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3GetInstanceOptions"
+          },
+          "Description": "Query options customize the results returned by a query method. More complete documentation with examples     are covered in the \"Query methods\" section of the TrueNAS API documentation."
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3Query",
+      "OperationId": "sharing.s3.query",
+      "Method": "CALL",
+      "Path": "sharing.s3.query",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3QueryResultItem"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "sharing.s3.query",
+        "Filterable": true,
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "SHARING_READ",
+          "SHARING_S3_READ",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "filters",
+          "Argument": "filters",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Description": "List of filters for query results. See API documentation for \"Query Methods\" for more guidance."
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3QueryOptions"
+          },
+          "Description": "Query options including pagination, ordering, and additional parameters."
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3QueryCount",
+      "OperationId": "sharing.s3.query#count",
+      "Method": "CALL",
+      "Path": "sharing.s3.query#count",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Integer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "sharing.s3.query",
+        "Filterable": true,
+        "Form": "count",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "SHARING_READ",
+          "SHARING_S3_READ",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "filters",
+          "Argument": "filters",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Description": "List of filters for query results. See API documentation for \"Query Methods\" for more guidance."
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3QueryOptions"
+          },
+          "Required": true,
+          "Description": "Query options including pagination, ordering, and additional parameters."
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3QueryOne",
+      "OperationId": "sharing.s3.query#get",
+      "Method": "CALL",
+      "Path": "sharing.s3.query#get",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "SharingS3QueryResultItem"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "sharing.s3.query",
+        "Filterable": true,
+        "Form": "get",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "SHARING_READ",
+          "SHARING_S3_READ",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "filters",
+          "Argument": "filters",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          },
+          "Description": "List of filters for query results. See API documentation for \"Query Methods\" for more guidance."
+        },
+        {
+          "Name": "options",
+          "Argument": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3QueryOptions"
+          },
+          "Required": true,
+          "Description": "Query options including pagination, ordering, and additional parameters."
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3Recover",
+      "OperationId": "sharing.s3.recover",
+      "Method": "CALL",
+      "Path": "sharing.s3.recover",
+      "Description": "Recover buckets from datasets that already hold their objects.\n\n:method:`sharing.s3.delete` leaves the dataset and its objects in place.\nThis method registers such a dataset again from the configuration backup\nmiddleware keeps in ``.truenas_s3/config_backup.json``.\n:method:`sharing.s3.recoverable_buckets` lists what can be recovered. A\ndataset with no backup is refused. So is one where a writable share,\ntask, home directory or anonymous FTP root could write to it. A\n``DATASET`` bucket has no backup. Create it again instead.\n\n``name_override`` and ``owner_override`` replace the stored name and\nowner. Change anything else with :method:`sharing.s3.update` after\nrecovering.\n\nEach dataset gets its own result, in the order requested. A dataset that\ncannot be recovered does not stop the others. The S3 service is reloaded\nonce at the end.\n\n.. warning:: A recovered bucket keeps its grants and any stored S3 ACLs,\n   which may now name reused uids.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3RecoveredBucket"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "sharing.s3.recover",
+        "Roles": [
+          "SHARING_ADMIN",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "buckets",
+          "Argument": "buckets",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "SharingS3RecoverBucket"
+            }
+          },
+          "Required": true,
+          "Description": "Array of datasets to recover. Each dataset gets a separate success / failure answer."
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3RecoverableBuckets",
+      "OperationId": "sharing.s3.recoverable_buckets",
+      "Method": "CALL",
+      "Path": "sharing.s3.recoverable_buckets",
+      "Description": "Returns buckets that are no longer registered but whose datasets still\nexist.\n\nEvery mounted dataset no bucket uses is scanned for a configuration\nbackup, and the configuration each backup holds is returned.\n:method:`sharing.s3.recover` registers exactly that. Unmounted datasets\nand backups this version cannot read are skipped. A ``DATASET`` bucket\nhas no backup and is never listed.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3RecoverableBucket"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "sharing.s3.recoverable_buckets",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN",
+          "SHARING_READ",
+          "SHARING_S3_READ",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      }
+    },
+    {
+      "Name": "SharingS3Update",
+      "OperationId": "sharing.s3.update",
+      "Method": "CALL",
+      "Path": "sharing.s3.update",
+      "Description": "Update S3 bucket ``id``.\n\n``grants`` replaces the whole grant list. The dataset and the layout\ncannot be changed. Object lock cannot be disabled once enabled.\nVersioning cannot return to ``OFF`` except through\n:method:`sharing.s3.force_disable_versioning`. Changing\n``permissions_model`` from ``MULTIPROTOCOL`` requires ``object_ownership``\nin the same call.\n\nEnabling or disabling the bucket and changing the owner, the grants or\nthe audit settings reload the S3 service. Changing the permissions model,\nthe object ownership, the ETag mode, the snapshot selection or object-lock\nenablement restarts it.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "SharingS3UpdateAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "sharing.s3.update",
+        "Roles": [
+          "SHARING_ADMIN",
+          "SHARING_S3_WRITE",
+          "SHARING_WRITE"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "id",
+          "Argument": "id",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Required": true,
+          "Description": "ID of the bucket to update."
+        },
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3UpdateData"
+          },
+          "Required": true,
+          "Description": "Bucket changes to apply. `grants` replaces the whole list."
+        }
+      ]
+    }
+  ],
+  "Models": [
+    {
+      "Name": "SharingS3CreateAnswer",
+      "SchemaName": "SharingS3CreateAnswer",
+      "Description": "The created bucket.",
+      "Fields": [
+        {
+          "Name": "Audit",
+          "JsonName": "audit",
+          "Description": "Actions audited on this bucket, `ALL`, or an empty list to audit nothing. `null` inherits the service's `default_audit`. `CreateBucket` and `ListAllMyBuckets` never match here — the service `default_audit` governs both — while `DeleteBucket` does match this bucket's own deletion. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuditOverflow",
+          "JsonName": "audit_overflow",
+          "Description": "Overflow behavior for this bucket's audit records, or `null` to inherit the service's default.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3AuditOverflow"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "The ZFS dataset of the bucket. The location of S3 data within the dataset depends on the `layout` field.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Enabled",
+          "JsonName": "enabled",
+          "Description": "Whether the bucket is served. Changing it reloads the S3 service.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Grants",
+          "JsonName": "grants",
+          "Description": "Who may access the bucket and how, beyond its owner.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "S3GrantEntry"
+            }
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Unique identifier for the bucket.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Layout",
+          "JsonName": "layout",
+          "Description": "This create-time mutable field determines where S3 objects are located within the share. If set to `BUCKET` (the default), then the S3 share is a conventional S3 bucket that supports writes through the S3 protocol. Data must be accessed through the `s3data` directory inside the dataset. If set to `DATASET`, then the entire dataset contents are exposed as S3 objects, but S3 protocol access is restricted to read only operations. This setting is available to S3 protocol access to non-S3 data, for example, SMB or NFS shares.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3Layout"
+          }
+        },
+        {
+          "Name": "Locked",
+          "JsonName": "locked",
+          "Description": "Whether the bucket's dataset is locked. Read only.",
+          "Type": {
+            "Type": "Boolean"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "MultipartEtag",
+          "JsonName": "multipart_etag",
+          "Description": "ETag format for objects created by multipart upload. `MINTED` gives the object an opaque token. `COMPOSITE` gives it the standard S3 multipart ETag, built from the MD5 of each part. Choose `COMPOSITE` if a client verifies or resumes uploads by computing that ETag itself and comparing.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3MultipartEtag"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Bucket name must be three to 63 characters of lowercase letters, digits, dots and hyphens, starting and ending with a letter or digit, no adjacent dots, and not an IP address.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ObjectLock",
+          "JsonName": "object_lock",
+          "Description": "Whether object lock is enabled. Requires `versioning` to be `ENABLED` and a permissions model other than `MULTIPROTOCOL`: a locked bucket is the S3 service's alone. One-way: the lock is latched on the bucket's dataset and cannot be disabled once enabled. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ObjectLockDefaultDays",
+          "JsonName": "object_lock_default_days",
+          "Description": "Retention period of the default object lock rule in days, up to 36500 (a hundred years).",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ObjectLockDefaultMode",
+          "JsonName": "object_lock_default_mode",
+          "Description": "Retention mode of the default object lock rule, or `null` for no default rule.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3ObjectLockDefaultMode"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ObjectOwnership",
+          "JsonName": "object_ownership",
+          "Description": "S3 Object Ownership, the bucket-level setting that controls ownership of objects uploaded to the bucket and disables or enables ACLs, and what `GetBucketOwnershipControls` reports. `BUCKET_OWNER_ENFORCED` (the default): ACLs are disabled, and the bucket owner automatically owns and has full control over every object in the bucket. ACLs no longer affect permissions to data in the bucket, and the bucket uses its grants to define access control. Requests to set or update ACLs fail with `AccessControlListNotSupported`; requests to read ACLs are supported. Only uploads with bucket owner full control ACLs, or uploads that do not specify an ACL, are accepted. `BUCKET_OWNER_PREFERRED`: the bucket owner owns and has full control over new objects that other accounts write to the bucket with the `bucket-owner-full-control` canned ACL. Objects uploaded with other ACLs are owned by the writing account. ACLs can be updated and can grant permissions. `OBJECT_WRITER`: the account that uploads an object owns the object, has full control over it, and can grant other users access to it through ACLs. A `MULTIPROTOCOL` bucket is always `OBJECT_WRITER` whatever is given here, and its ACLs stay disabled: the other protocols' users own the filesystem permissions on the tree.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3ObjectOwnership"
+          }
+        },
+        {
+          "Name": "Owner",
+          "JsonName": "owner",
+          "Description": "Account that owns the bucket and bypasses its grants, owns the `s3data` directory when the S3 service creates it, and owns every object written under the `BUCKET_OWNER_ENFORCED` object ownership setting.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "OwnerUid",
+          "JsonName": "owner_uid",
+          "Description": "The uid that owns the bucket.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "PermissionsModel",
+          "JsonName": "permissions_model",
+          "Description": "How the S3 service treats the filesystem permissions on the bucket's tree. When `S3` is set, access is solely determined by the bucket's grants and object ACL if the `object_ownership` bucket configuration field is not set to `BUCKET_OWNER_ENFORCED`. In this configuration, filesystem ACLs are not evaluated by the S3 server. When `MULTIPROTOCOL` is set, filesystem ACLs are enforced in addition to S3 protocol access control mechanisms. S3 shares with `DATASET` layout default to the `MULTIPROTOCOL` permissions model.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3PermissionsModel"
+          }
+        },
+        {
+          "Name": "SnapshotVersions",
+          "JsonName": "snapshot_versions",
+          "Description": "Patterns over the names of the bucket dataset's ZFS snapshots, `*` and `?` the only metacharacters, each matched against a whole name. Every snapshot a pattern selects serves each object's state frozen in it as a read-only version: listed by `ListObjectVersions` and read by its version id. Empty serves none. Requires `versioning` to be `ENABLED` or `SUSPENDED`.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "SnapshotVersionsMax",
+          "JsonName": "snapshot_versions_max",
+          "Description": "How many of the newest selected snapshots one `ListObjectVersions` listing consults. Bounds the listing alone: a selected snapshot beyond it still serves by its version id.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Tier",
+          "JsonName": "tier",
+          "Description": "Storage tier in which the bucket's dataset is located. This field is read-only; configure the dataset's tier via `zfs.tier.dataset_set_tier`. NOTE: this is a licensed feature. Will be `null` if TrueNAS is unlicensed, if tiering is disabled, or if the pool has no SPECIAL vdev.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "TierInfo"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Versioning",
+          "JsonName": "versioning",
+          "Description": "Bucket versioning state. One-way: a bucket that has been `ENABLED` or `SUSPENDED` cannot return to `OFF` here, only move between those two, so its stored versions never go unreachable. `sharing.s3.force_disable_versioning` is the one destructive way back, and it destroys every prior object version. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3Versioning"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3CreateData",
+      "SchemaName": "SharingS3CreateData",
+      "Description": "Configuration for the new bucket.",
+      "Fields": [
+        {
+          "Name": "Audit",
+          "JsonName": "audit",
+          "Description": "Actions audited on this bucket, `ALL`, or an empty list to audit nothing. `null` inherits the service's `default_audit`. `CreateBucket` and `ListAllMyBuckets` never match here — the service `default_audit` governs both — while `DeleteBucket` does match this bucket's own deletion. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuditOverflow",
+          "JsonName": "audit_overflow",
+          "Description": "Overflow behavior for this bucket's audit records, or `null` to inherit the service's default.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3AuditOverflow"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "The ZFS dataset for the bucket. With the `BUCKET` layout, `sharing.s3.create` creates the dataset, which must not exist. When this field is omitted, the dataset is created under the S3 service's `managed_root_dataset` with the name of the bucket, plus a `_N` suffix if that name is in use. With the `DATASET` layout, this field is required and must name an existing dataset.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Enabled",
+          "JsonName": "enabled",
+          "Description": "Whether the bucket is served. Changing it reloads the S3 service.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Grants",
+          "JsonName": "grants",
+          "Description": "Who may access the bucket and how, beyond its owner.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "S3Grant"
+            }
+          }
+        },
+        {
+          "Name": "Layout",
+          "JsonName": "layout",
+          "Description": "This create-time mutable field determines where S3 objects are located within the share. If set to `BUCKET` (the default), then the S3 share is a conventional S3 bucket that supports writes through the S3 protocol. Data must be accessed through the `s3data` directory inside the dataset. If set to `DATASET`, then the entire dataset contents are exposed as S3 objects, but S3 protocol access is restricted to read only operations. This setting is available to S3 protocol access to non-S3 data, for example, SMB or NFS shares.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3Layout"
+          }
+        },
+        {
+          "Name": "MultipartEtag",
+          "JsonName": "multipart_etag",
+          "Description": "ETag format for objects created by multipart upload. `MINTED` gives the object an opaque token. `COMPOSITE` gives it the standard S3 multipart ETag, built from the MD5 of each part. Choose `COMPOSITE` if a client verifies or resumes uploads by computing that ETag itself and comparing.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3MultipartEtag"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Bucket name must be three to 63 characters of lowercase letters, digits, dots and hyphens, starting and ending with a letter or digit, no adjacent dots, and not an IP address.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ObjectLock",
+          "JsonName": "object_lock",
+          "Description": "Whether object lock is enabled. Requires `versioning` to be `ENABLED` and a permissions model other than `MULTIPROTOCOL`: a locked bucket is the S3 service's alone. One-way: the lock is latched on the bucket's dataset and cannot be disabled once enabled. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ObjectLockDefaultDays",
+          "JsonName": "object_lock_default_days",
+          "Description": "Retention period of the default object lock rule in days, up to 36500 (a hundred years).",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ObjectLockDefaultMode",
+          "JsonName": "object_lock_default_mode",
+          "Description": "Retention mode of the default object lock rule, or `null` for no default rule.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3ObjectLockDefaultMode"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ObjectOwnership",
+          "JsonName": "object_ownership",
+          "Description": "S3 Object Ownership, the bucket-level setting that controls ownership of objects uploaded to the bucket and disables or enables ACLs, and what `GetBucketOwnershipControls` reports. `BUCKET_OWNER_ENFORCED` (the default): ACLs are disabled, and the bucket owner automatically owns and has full control over every object in the bucket. ACLs no longer affect permissions to data in the bucket, and the bucket uses its grants to define access control. Requests to set or update ACLs fail with `AccessControlListNotSupported`; requests to read ACLs are supported. Only uploads with bucket owner full control ACLs, or uploads that do not specify an ACL, are accepted. `BUCKET_OWNER_PREFERRED`: the bucket owner owns and has full control over new objects that other accounts write to the bucket with the `bucket-owner-full-control` canned ACL. Objects uploaded with other ACLs are owned by the writing account. ACLs can be updated and can grant permissions. `OBJECT_WRITER`: the account that uploads an object owns the object, has full control over it, and can grant other users access to it through ACLs. A `MULTIPROTOCOL` bucket is always `OBJECT_WRITER` whatever is given here, and its ACLs stay disabled: the other protocols' users own the filesystem permissions on the tree.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3ObjectOwnership"
+          }
+        },
+        {
+          "Name": "Owner",
+          "JsonName": "owner",
+          "Description": "Account that owns the bucket and bypasses its grants, owns the `s3data` directory when the S3 service creates it, and owns every object written under the `BUCKET_OWNER_ENFORCED` object ownership setting.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "PermissionsModel",
+          "JsonName": "permissions_model",
+          "Description": "How the S3 service treats the filesystem permissions on the bucket's tree. When `S3` is set, access is solely determined by the bucket's grants and object ACL if the `object_ownership` bucket configuration field is not set to `BUCKET_OWNER_ENFORCED`. In this configuration, filesystem ACLs are not evaluated by the S3 server. When `MULTIPROTOCOL` is set, filesystem ACLs are enforced in addition to S3 protocol access control mechanisms. S3 shares with `DATASET` layout default to the `MULTIPROTOCOL` permissions model.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3PermissionsModel"
+          }
+        },
+        {
+          "Name": "SnapshotVersions",
+          "JsonName": "snapshot_versions",
+          "Description": "Patterns over the names of the bucket dataset's ZFS snapshots, `*` and `?` the only metacharacters, each matched against a whole name. Every snapshot a pattern selects serves each object's state frozen in it as a read-only version: listed by `ListObjectVersions` and read by its version id. Empty serves none. Requires `versioning` to be `ENABLED` or `SUSPENDED`.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "SnapshotVersionsMax",
+          "JsonName": "snapshot_versions_max",
+          "Description": "How many of the newest selected snapshots one `ListObjectVersions` listing consults. Bounds the listing alone: a selected snapshot beyond it still serves by its version id.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Versioning",
+          "JsonName": "versioning",
+          "Description": "Bucket versioning state. One-way: a bucket that has been `ENABLED` or `SUSPENDED` cannot return to `OFF` here, only move between those two, so its stored versions never go unreachable. `sharing.s3.force_disable_versioning` is the one destructive way back, and it destroys every prior object version. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3Versioning"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3Entry",
+      "SchemaName": "SharingS3Entry",
+      "Fields": [
+        {
+          "Name": "Audit",
+          "JsonName": "audit",
+          "Description": "Actions audited on this bucket, `ALL`, or an empty list to audit nothing. `null` inherits the service's `default_audit`. `CreateBucket` and `ListAllMyBuckets` never match here — the service `default_audit` governs both — while `DeleteBucket` does match this bucket's own deletion. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuditOverflow",
+          "JsonName": "audit_overflow",
+          "Description": "Overflow behavior for this bucket's audit records, or `null` to inherit the service's default.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3AuditOverflow"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "The ZFS dataset of the bucket. The location of S3 data within the dataset depends on the `layout` field.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Enabled",
+          "JsonName": "enabled",
+          "Description": "Whether the bucket is served. Changing it reloads the S3 service.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Grants",
+          "JsonName": "grants",
+          "Description": "Who may access the bucket and how, beyond its owner.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "S3GrantEntry"
+            }
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Unique identifier for the bucket.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Layout",
+          "JsonName": "layout",
+          "Description": "This create-time mutable field determines where S3 objects are located within the share. If set to `BUCKET` (the default), then the S3 share is a conventional S3 bucket that supports writes through the S3 protocol. Data must be accessed through the `s3data` directory inside the dataset. If set to `DATASET`, then the entire dataset contents are exposed as S3 objects, but S3 protocol access is restricted to read only operations. This setting is available to S3 protocol access to non-S3 data, for example, SMB or NFS shares.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3Layout"
+          }
+        },
+        {
+          "Name": "Locked",
+          "JsonName": "locked",
+          "Description": "Whether the bucket's dataset is locked. Read only.",
+          "Type": {
+            "Type": "Boolean"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "MultipartEtag",
+          "JsonName": "multipart_etag",
+          "Description": "ETag format for objects created by multipart upload. `MINTED` gives the object an opaque token. `COMPOSITE` gives it the standard S3 multipart ETag, built from the MD5 of each part. Choose `COMPOSITE` if a client verifies or resumes uploads by computing that ETag itself and comparing.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3MultipartEtag"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Bucket name must be three to 63 characters of lowercase letters, digits, dots and hyphens, starting and ending with a letter or digit, no adjacent dots, and not an IP address.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ObjectLock",
+          "JsonName": "object_lock",
+          "Description": "Whether object lock is enabled. Requires `versioning` to be `ENABLED` and a permissions model other than `MULTIPROTOCOL`: a locked bucket is the S3 service's alone. One-way: the lock is latched on the bucket's dataset and cannot be disabled once enabled. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ObjectLockDefaultDays",
+          "JsonName": "object_lock_default_days",
+          "Description": "Retention period of the default object lock rule in days, up to 36500 (a hundred years).",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ObjectLockDefaultMode",
+          "JsonName": "object_lock_default_mode",
+          "Description": "Retention mode of the default object lock rule, or `null` for no default rule.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3ObjectLockDefaultMode"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ObjectOwnership",
+          "JsonName": "object_ownership",
+          "Description": "S3 Object Ownership, the bucket-level setting that controls ownership of objects uploaded to the bucket and disables or enables ACLs, and what `GetBucketOwnershipControls` reports. `BUCKET_OWNER_ENFORCED` (the default): ACLs are disabled, and the bucket owner automatically owns and has full control over every object in the bucket. ACLs no longer affect permissions to data in the bucket, and the bucket uses its grants to define access control. Requests to set or update ACLs fail with `AccessControlListNotSupported`; requests to read ACLs are supported. Only uploads with bucket owner full control ACLs, or uploads that do not specify an ACL, are accepted. `BUCKET_OWNER_PREFERRED`: the bucket owner owns and has full control over new objects that other accounts write to the bucket with the `bucket-owner-full-control` canned ACL. Objects uploaded with other ACLs are owned by the writing account. ACLs can be updated and can grant permissions. `OBJECT_WRITER`: the account that uploads an object owns the object, has full control over it, and can grant other users access to it through ACLs. A `MULTIPROTOCOL` bucket is always `OBJECT_WRITER` whatever is given here, and its ACLs stay disabled: the other protocols' users own the filesystem permissions on the tree.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3ObjectOwnership"
+          }
+        },
+        {
+          "Name": "Owner",
+          "JsonName": "owner",
+          "Description": "Account that owns the bucket and bypasses its grants, owns the `s3data` directory when the S3 service creates it, and owns every object written under the `BUCKET_OWNER_ENFORCED` object ownership setting.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "OwnerUid",
+          "JsonName": "owner_uid",
+          "Description": "The uid that owns the bucket.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "PermissionsModel",
+          "JsonName": "permissions_model",
+          "Description": "How the S3 service treats the filesystem permissions on the bucket's tree. When `S3` is set, access is solely determined by the bucket's grants and object ACL if the `object_ownership` bucket configuration field is not set to `BUCKET_OWNER_ENFORCED`. In this configuration, filesystem ACLs are not evaluated by the S3 server. When `MULTIPROTOCOL` is set, filesystem ACLs are enforced in addition to S3 protocol access control mechanisms. S3 shares with `DATASET` layout default to the `MULTIPROTOCOL` permissions model.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3PermissionsModel"
+          }
+        },
+        {
+          "Name": "SnapshotVersions",
+          "JsonName": "snapshot_versions",
+          "Description": "Patterns over the names of the bucket dataset's ZFS snapshots, `*` and `?` the only metacharacters, each matched against a whole name. Every snapshot a pattern selects serves each object's state frozen in it as a read-only version: listed by `ListObjectVersions` and read by its version id. Empty serves none. Requires `versioning` to be `ENABLED` or `SUSPENDED`.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "SnapshotVersionsMax",
+          "JsonName": "snapshot_versions_max",
+          "Description": "How many of the newest selected snapshots one `ListObjectVersions` listing consults. Bounds the listing alone: a selected snapshot beyond it still serves by its version id.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Tier",
+          "JsonName": "tier",
+          "Description": "Storage tier in which the bucket's dataset is located. This field is read-only; configure the dataset's tier via `zfs.tier.dataset_set_tier`. NOTE: this is a licensed feature. Will be `null` if TrueNAS is unlicensed, if tiering is disabled, or if the pool has no SPECIAL vdev.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "TierInfo"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Versioning",
+          "JsonName": "versioning",
+          "Description": "Bucket versioning state. One-way: a bucket that has been `ENABLED` or `SUSPENDED` cannot return to `OFF` here, only move between those two, so its stored versions never go unreachable. `sharing.s3.force_disable_versioning` is the one destructive way back, and it destroys every prior object version. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3Versioning"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3ForceDisableVersioningAnswer",
+      "SchemaName": "SharingS3ForceDisableVersioningAnswer",
+      "Description": "The updated bucket, with versioning `OFF`.",
+      "Fields": [
+        {
+          "Name": "Audit",
+          "JsonName": "audit",
+          "Description": "Actions audited on this bucket, `ALL`, or an empty list to audit nothing. `null` inherits the service's `default_audit`. `CreateBucket` and `ListAllMyBuckets` never match here — the service `default_audit` governs both — while `DeleteBucket` does match this bucket's own deletion. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuditOverflow",
+          "JsonName": "audit_overflow",
+          "Description": "Overflow behavior for this bucket's audit records, or `null` to inherit the service's default.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3AuditOverflow"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "The ZFS dataset of the bucket. The location of S3 data within the dataset depends on the `layout` field.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Enabled",
+          "JsonName": "enabled",
+          "Description": "Whether the bucket is served. Changing it reloads the S3 service.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Grants",
+          "JsonName": "grants",
+          "Description": "Who may access the bucket and how, beyond its owner.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "S3GrantEntry"
+            }
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Unique identifier for the bucket.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Layout",
+          "JsonName": "layout",
+          "Description": "This create-time mutable field determines where S3 objects are located within the share. If set to `BUCKET` (the default), then the S3 share is a conventional S3 bucket that supports writes through the S3 protocol. Data must be accessed through the `s3data` directory inside the dataset. If set to `DATASET`, then the entire dataset contents are exposed as S3 objects, but S3 protocol access is restricted to read only operations. This setting is available to S3 protocol access to non-S3 data, for example, SMB or NFS shares.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3Layout"
+          }
+        },
+        {
+          "Name": "Locked",
+          "JsonName": "locked",
+          "Description": "Whether the bucket's dataset is locked. Read only.",
+          "Type": {
+            "Type": "Boolean"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "MultipartEtag",
+          "JsonName": "multipart_etag",
+          "Description": "ETag format for objects created by multipart upload. `MINTED` gives the object an opaque token. `COMPOSITE` gives it the standard S3 multipart ETag, built from the MD5 of each part. Choose `COMPOSITE` if a client verifies or resumes uploads by computing that ETag itself and comparing.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3MultipartEtag"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Bucket name must be three to 63 characters of lowercase letters, digits, dots and hyphens, starting and ending with a letter or digit, no adjacent dots, and not an IP address.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ObjectLock",
+          "JsonName": "object_lock",
+          "Description": "Whether object lock is enabled. Requires `versioning` to be `ENABLED` and a permissions model other than `MULTIPROTOCOL`: a locked bucket is the S3 service's alone. One-way: the lock is latched on the bucket's dataset and cannot be disabled once enabled. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ObjectLockDefaultDays",
+          "JsonName": "object_lock_default_days",
+          "Description": "Retention period of the default object lock rule in days, up to 36500 (a hundred years).",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ObjectLockDefaultMode",
+          "JsonName": "object_lock_default_mode",
+          "Description": "Retention mode of the default object lock rule, or `null` for no default rule.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3ObjectLockDefaultMode"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ObjectOwnership",
+          "JsonName": "object_ownership",
+          "Description": "S3 Object Ownership, the bucket-level setting that controls ownership of objects uploaded to the bucket and disables or enables ACLs, and what `GetBucketOwnershipControls` reports. `BUCKET_OWNER_ENFORCED` (the default): ACLs are disabled, and the bucket owner automatically owns and has full control over every object in the bucket. ACLs no longer affect permissions to data in the bucket, and the bucket uses its grants to define access control. Requests to set or update ACLs fail with `AccessControlListNotSupported`; requests to read ACLs are supported. Only uploads with bucket owner full control ACLs, or uploads that do not specify an ACL, are accepted. `BUCKET_OWNER_PREFERRED`: the bucket owner owns and has full control over new objects that other accounts write to the bucket with the `bucket-owner-full-control` canned ACL. Objects uploaded with other ACLs are owned by the writing account. ACLs can be updated and can grant permissions. `OBJECT_WRITER`: the account that uploads an object owns the object, has full control over it, and can grant other users access to it through ACLs. A `MULTIPROTOCOL` bucket is always `OBJECT_WRITER` whatever is given here, and its ACLs stay disabled: the other protocols' users own the filesystem permissions on the tree.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3ObjectOwnership"
+          }
+        },
+        {
+          "Name": "Owner",
+          "JsonName": "owner",
+          "Description": "Account that owns the bucket and bypasses its grants, owns the `s3data` directory when the S3 service creates it, and owns every object written under the `BUCKET_OWNER_ENFORCED` object ownership setting.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "OwnerUid",
+          "JsonName": "owner_uid",
+          "Description": "The uid that owns the bucket.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "PermissionsModel",
+          "JsonName": "permissions_model",
+          "Description": "How the S3 service treats the filesystem permissions on the bucket's tree. When `S3` is set, access is solely determined by the bucket's grants and object ACL if the `object_ownership` bucket configuration field is not set to `BUCKET_OWNER_ENFORCED`. In this configuration, filesystem ACLs are not evaluated by the S3 server. When `MULTIPROTOCOL` is set, filesystem ACLs are enforced in addition to S3 protocol access control mechanisms. S3 shares with `DATASET` layout default to the `MULTIPROTOCOL` permissions model.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3PermissionsModel"
+          }
+        },
+        {
+          "Name": "SnapshotVersions",
+          "JsonName": "snapshot_versions",
+          "Description": "Patterns over the names of the bucket dataset's ZFS snapshots, `*` and `?` the only metacharacters, each matched against a whole name. Every snapshot a pattern selects serves each object's state frozen in it as a read-only version: listed by `ListObjectVersions` and read by its version id. Empty serves none. Requires `versioning` to be `ENABLED` or `SUSPENDED`.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "SnapshotVersionsMax",
+          "JsonName": "snapshot_versions_max",
+          "Description": "How many of the newest selected snapshots one `ListObjectVersions` listing consults. Bounds the listing alone: a selected snapshot beyond it still serves by its version id.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Tier",
+          "JsonName": "tier",
+          "Description": "Storage tier in which the bucket's dataset is located. This field is read-only; configure the dataset's tier via `zfs.tier.dataset_set_tier`. NOTE: this is a licensed feature. Will be `null` if TrueNAS is unlicensed, if tiering is disabled, or if the pool has no SPECIAL vdev.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "TierInfo"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Versioning",
+          "JsonName": "versioning",
+          "Description": "Bucket versioning state. One-way: a bucket that has been `ENABLED` or `SUSPENDED` cannot return to `OFF` here, only move between those two, so its stored versions never go unreachable. `sharing.s3.force_disable_versioning` is the one destructive way back, and it destroys every prior object version. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3Versioning"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3GetInstanceAnswer",
+      "SchemaName": "SharingS3GetInstanceAnswer",
+      "Fields": [
+        {
+          "Name": "Audit",
+          "JsonName": "audit",
+          "Description": "Actions audited on this bucket, `ALL`, or an empty list to audit nothing. `null` inherits the service's `default_audit`. `CreateBucket` and `ListAllMyBuckets` never match here — the service `default_audit` governs both — while `DeleteBucket` does match this bucket's own deletion. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuditOverflow",
+          "JsonName": "audit_overflow",
+          "Description": "Overflow behavior for this bucket's audit records, or `null` to inherit the service's default.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3AuditOverflow"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "The ZFS dataset of the bucket. The location of S3 data within the dataset depends on the `layout` field.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Enabled",
+          "JsonName": "enabled",
+          "Description": "Whether the bucket is served. Changing it reloads the S3 service.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Grants",
+          "JsonName": "grants",
+          "Description": "Who may access the bucket and how, beyond its owner.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "S3GrantEntry"
+            }
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Unique identifier for the bucket.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Layout",
+          "JsonName": "layout",
+          "Description": "This create-time mutable field determines where S3 objects are located within the share. If set to `BUCKET` (the default), then the S3 share is a conventional S3 bucket that supports writes through the S3 protocol. Data must be accessed through the `s3data` directory inside the dataset. If set to `DATASET`, then the entire dataset contents are exposed as S3 objects, but S3 protocol access is restricted to read only operations. This setting is available to S3 protocol access to non-S3 data, for example, SMB or NFS shares.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3Layout"
+          }
+        },
+        {
+          "Name": "Locked",
+          "JsonName": "locked",
+          "Description": "Whether the bucket's dataset is locked. Read only.",
+          "Type": {
+            "Type": "Boolean"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "MultipartEtag",
+          "JsonName": "multipart_etag",
+          "Description": "ETag format for objects created by multipart upload. `MINTED` gives the object an opaque token. `COMPOSITE` gives it the standard S3 multipart ETag, built from the MD5 of each part. Choose `COMPOSITE` if a client verifies or resumes uploads by computing that ETag itself and comparing.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3MultipartEtag"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Bucket name must be three to 63 characters of lowercase letters, digits, dots and hyphens, starting and ending with a letter or digit, no adjacent dots, and not an IP address.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ObjectLock",
+          "JsonName": "object_lock",
+          "Description": "Whether object lock is enabled. Requires `versioning` to be `ENABLED` and a permissions model other than `MULTIPROTOCOL`: a locked bucket is the S3 service's alone. One-way: the lock is latched on the bucket's dataset and cannot be disabled once enabled. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ObjectLockDefaultDays",
+          "JsonName": "object_lock_default_days",
+          "Description": "Retention period of the default object lock rule in days, up to 36500 (a hundred years).",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ObjectLockDefaultMode",
+          "JsonName": "object_lock_default_mode",
+          "Description": "Retention mode of the default object lock rule, or `null` for no default rule.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3ObjectLockDefaultMode"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ObjectOwnership",
+          "JsonName": "object_ownership",
+          "Description": "S3 Object Ownership, the bucket-level setting that controls ownership of objects uploaded to the bucket and disables or enables ACLs, and what `GetBucketOwnershipControls` reports. `BUCKET_OWNER_ENFORCED` (the default): ACLs are disabled, and the bucket owner automatically owns and has full control over every object in the bucket. ACLs no longer affect permissions to data in the bucket, and the bucket uses its grants to define access control. Requests to set or update ACLs fail with `AccessControlListNotSupported`; requests to read ACLs are supported. Only uploads with bucket owner full control ACLs, or uploads that do not specify an ACL, are accepted. `BUCKET_OWNER_PREFERRED`: the bucket owner owns and has full control over new objects that other accounts write to the bucket with the `bucket-owner-full-control` canned ACL. Objects uploaded with other ACLs are owned by the writing account. ACLs can be updated and can grant permissions. `OBJECT_WRITER`: the account that uploads an object owns the object, has full control over it, and can grant other users access to it through ACLs. A `MULTIPROTOCOL` bucket is always `OBJECT_WRITER` whatever is given here, and its ACLs stay disabled: the other protocols' users own the filesystem permissions on the tree.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3ObjectOwnership"
+          }
+        },
+        {
+          "Name": "Owner",
+          "JsonName": "owner",
+          "Description": "Account that owns the bucket and bypasses its grants, owns the `s3data` directory when the S3 service creates it, and owns every object written under the `BUCKET_OWNER_ENFORCED` object ownership setting.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "OwnerUid",
+          "JsonName": "owner_uid",
+          "Description": "The uid that owns the bucket.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "PermissionsModel",
+          "JsonName": "permissions_model",
+          "Description": "How the S3 service treats the filesystem permissions on the bucket's tree. When `S3` is set, access is solely determined by the bucket's grants and object ACL if the `object_ownership` bucket configuration field is not set to `BUCKET_OWNER_ENFORCED`. In this configuration, filesystem ACLs are not evaluated by the S3 server. When `MULTIPROTOCOL` is set, filesystem ACLs are enforced in addition to S3 protocol access control mechanisms. S3 shares with `DATASET` layout default to the `MULTIPROTOCOL` permissions model.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3PermissionsModel"
+          }
+        },
+        {
+          "Name": "SnapshotVersions",
+          "JsonName": "snapshot_versions",
+          "Description": "Patterns over the names of the bucket dataset's ZFS snapshots, `*` and `?` the only metacharacters, each matched against a whole name. Every snapshot a pattern selects serves each object's state frozen in it as a read-only version: listed by `ListObjectVersions` and read by its version id. Empty serves none. Requires `versioning` to be `ENABLED` or `SUSPENDED`.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "SnapshotVersionsMax",
+          "JsonName": "snapshot_versions_max",
+          "Description": "How many of the newest selected snapshots one `ListObjectVersions` listing consults. Bounds the listing alone: a selected snapshot beyond it still serves by its version id.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Tier",
+          "JsonName": "tier",
+          "Description": "Storage tier in which the bucket's dataset is located. This field is read-only; configure the dataset's tier via `zfs.tier.dataset_set_tier`. NOTE: this is a licensed feature. Will be `null` if TrueNAS is unlicensed, if tiering is disabled, or if the pool has no SPECIAL vdev.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "TierInfo"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Versioning",
+          "JsonName": "versioning",
+          "Description": "Bucket versioning state. One-way: a bucket that has been `ENABLED` or `SUSPENDED` cannot return to `OFF` here, only move between those two, so its stored versions never go unreachable. `sharing.s3.force_disable_versioning` is the one destructive way back, and it destroys every prior object version. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3Versioning"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3GetInstanceOptions",
+      "SchemaName": "SharingS3GetInstanceOptions",
+      "Description": "Query options customize the results returned by a query method. More complete documentation with examples     are covered in the \"Query methods\" section of the TrueNAS API documentation.",
+      "Fields": [
+        {
+          "Name": "Extra",
+          "JsonName": "extra",
+          "Description": "Extra options are defined on a per-endpoint basis and are described in the documentation for the associated query method.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "ForceSqlFilters",
+          "JsonName": "force_sql_filters",
+          "Description": "Force use of SQL for result filtering to reduce response time. May not work for all methods.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Limit",
+          "JsonName": "limit",
+          "Description": "This specifies the maximum number of results matching the specified `query-filters` to return. When combined wtih the `offset` query-option it may be used to implement pagination of large results arrays.\n\nWARNING: Some query methods provide volatile results and the onus is on the developer to understand whether pagination is appropriate for a particular query API method.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Offset",
+          "JsonName": "offset",
+          "Description": "This specifies the beginning offset of the results array. When combined with the `limit` query-option it may be used to implement pagination of large results arrays. WARNING: some query methods provide volatile results and the onus is on the developer to understand whether pagination is appropriate for a particular query API method.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "OrderBy",
+          "JsonName": "order_by",
+          "Description": "An array of field names describing the manner in which query results should be ordered. The field names may also have one of more of the following special prefixes: `-` (reverse sort direction), `nulls_first:` (place any null values at the head of the results list), `nulls_last:` (place any null values at the tail of the results list).",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Select",
+          "JsonName": "select",
+          "Description": "An array of field names specifying the exact fields to include in the query return. The dot character `.` may be used to explicitly select only subkeys of the query result.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3QueryOptions",
+      "SchemaName": "SharingS3QueryOptions",
+      "Description": "Query options including pagination, ordering, and additional parameters.",
+      "Fields": [
+        {
+          "Name": "Extra",
+          "JsonName": "extra",
+          "Description": "Extra options are defined on a per-endpoint basis and are described in the documentation for the associated query method.",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "ForceSqlFilters",
+          "JsonName": "force_sql_filters",
+          "Description": "Force use of SQL for result filtering to reduce response time. May not work for all methods.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Limit",
+          "JsonName": "limit",
+          "Description": "This specifies the maximum number of results matching the specified `query-filters` to return. When combined wtih the `offset` query-option it may be used to implement pagination of large results arrays.\n\nWARNING: Some query methods provide volatile results and the onus is on the developer to understand whether pagination is appropriate for a particular query API method.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Offset",
+          "JsonName": "offset",
+          "Description": "This specifies the beginning offset of the results array. When combined with the `limit` query-option it may be used to implement pagination of large results arrays. WARNING: some query methods provide volatile results and the onus is on the developer to understand whether pagination is appropriate for a particular query API method.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "OrderBy",
+          "JsonName": "order_by",
+          "Description": "An array of field names describing the manner in which query results should be ordered. The field names may also have one of more of the following special prefixes: `-` (reverse sort direction), `nulls_first:` (place any null values at the head of the results list), `nulls_last:` (place any null values at the tail of the results list).",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Select",
+          "JsonName": "select",
+          "Description": "An array of field names specifying the exact fields to include in the query return. The dot character `.` may be used to explicitly select only subkeys of the query result.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3QueryResultItem",
+      "SchemaName": "SharingS3QueryResultItem",
+      "Fields": [
+        {
+          "Name": "Audit",
+          "JsonName": "audit",
+          "Description": "Actions audited on this bucket, `ALL`, or an empty list to audit nothing. `null` inherits the service's `default_audit`. `CreateBucket` and `ListAllMyBuckets` never match here — the service `default_audit` governs both — while `DeleteBucket` does match this bucket's own deletion. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuditOverflow",
+          "JsonName": "audit_overflow",
+          "Description": "Overflow behavior for this bucket's audit records, or `null` to inherit the service's default.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3AuditOverflow"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "The ZFS dataset of the bucket. The location of S3 data within the dataset depends on the `layout` field.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Enabled",
+          "JsonName": "enabled",
+          "Description": "Whether the bucket is served. Changing it reloads the S3 service.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Grants",
+          "JsonName": "grants",
+          "Description": "Who may access the bucket and how, beyond its owner.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "S3GrantEntry"
+            }
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Unique identifier for the bucket.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Layout",
+          "JsonName": "layout",
+          "Description": "This create-time mutable field determines where S3 objects are located within the share. If set to `BUCKET` (the default), then the S3 share is a conventional S3 bucket that supports writes through the S3 protocol. Data must be accessed through the `s3data` directory inside the dataset. If set to `DATASET`, then the entire dataset contents are exposed as S3 objects, but S3 protocol access is restricted to read only operations. This setting is available to S3 protocol access to non-S3 data, for example, SMB or NFS shares.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3Layout"
+          }
+        },
+        {
+          "Name": "Locked",
+          "JsonName": "locked",
+          "Description": "Whether the bucket's dataset is locked. Read only.",
+          "Type": {
+            "Type": "Boolean"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "MultipartEtag",
+          "JsonName": "multipart_etag",
+          "Description": "ETag format for objects created by multipart upload. `MINTED` gives the object an opaque token. `COMPOSITE` gives it the standard S3 multipart ETag, built from the MD5 of each part. Choose `COMPOSITE` if a client verifies or resumes uploads by computing that ETag itself and comparing.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3MultipartEtag"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Bucket name must be three to 63 characters of lowercase letters, digits, dots and hyphens, starting and ending with a letter or digit, no adjacent dots, and not an IP address.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ObjectLock",
+          "JsonName": "object_lock",
+          "Description": "Whether object lock is enabled. Requires `versioning` to be `ENABLED` and a permissions model other than `MULTIPROTOCOL`: a locked bucket is the S3 service's alone. One-way: the lock is latched on the bucket's dataset and cannot be disabled once enabled. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ObjectLockDefaultDays",
+          "JsonName": "object_lock_default_days",
+          "Description": "Retention period of the default object lock rule in days, up to 36500 (a hundred years).",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ObjectLockDefaultMode",
+          "JsonName": "object_lock_default_mode",
+          "Description": "Retention mode of the default object lock rule, or `null` for no default rule.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3ObjectLockDefaultMode"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ObjectOwnership",
+          "JsonName": "object_ownership",
+          "Description": "S3 Object Ownership, the bucket-level setting that controls ownership of objects uploaded to the bucket and disables or enables ACLs, and what `GetBucketOwnershipControls` reports. `BUCKET_OWNER_ENFORCED` (the default): ACLs are disabled, and the bucket owner automatically owns and has full control over every object in the bucket. ACLs no longer affect permissions to data in the bucket, and the bucket uses its grants to define access control. Requests to set or update ACLs fail with `AccessControlListNotSupported`; requests to read ACLs are supported. Only uploads with bucket owner full control ACLs, or uploads that do not specify an ACL, are accepted. `BUCKET_OWNER_PREFERRED`: the bucket owner owns and has full control over new objects that other accounts write to the bucket with the `bucket-owner-full-control` canned ACL. Objects uploaded with other ACLs are owned by the writing account. ACLs can be updated and can grant permissions. `OBJECT_WRITER`: the account that uploads an object owns the object, has full control over it, and can grant other users access to it through ACLs. A `MULTIPROTOCOL` bucket is always `OBJECT_WRITER` whatever is given here, and its ACLs stay disabled: the other protocols' users own the filesystem permissions on the tree.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3ObjectOwnership"
+          }
+        },
+        {
+          "Name": "Owner",
+          "JsonName": "owner",
+          "Description": "Account that owns the bucket and bypasses its grants, owns the `s3data` directory when the S3 service creates it, and owns every object written under the `BUCKET_OWNER_ENFORCED` object ownership setting.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "OwnerUid",
+          "JsonName": "owner_uid",
+          "Description": "The uid that owns the bucket.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "PermissionsModel",
+          "JsonName": "permissions_model",
+          "Description": "How the S3 service treats the filesystem permissions on the bucket's tree. When `S3` is set, access is solely determined by the bucket's grants and object ACL if the `object_ownership` bucket configuration field is not set to `BUCKET_OWNER_ENFORCED`. In this configuration, filesystem ACLs are not evaluated by the S3 server. When `MULTIPROTOCOL` is set, filesystem ACLs are enforced in addition to S3 protocol access control mechanisms. S3 shares with `DATASET` layout default to the `MULTIPROTOCOL` permissions model.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3PermissionsModel"
+          }
+        },
+        {
+          "Name": "SnapshotVersions",
+          "JsonName": "snapshot_versions",
+          "Description": "Patterns over the names of the bucket dataset's ZFS snapshots, `*` and `?` the only metacharacters, each matched against a whole name. Every snapshot a pattern selects serves each object's state frozen in it as a read-only version: listed by `ListObjectVersions` and read by its version id. Empty serves none. Requires `versioning` to be `ENABLED` or `SUSPENDED`.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "SnapshotVersionsMax",
+          "JsonName": "snapshot_versions_max",
+          "Description": "How many of the newest selected snapshots one `ListObjectVersions` listing consults. Bounds the listing alone: a selected snapshot beyond it still serves by its version id.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Tier",
+          "JsonName": "tier",
+          "Description": "Storage tier in which the bucket's dataset is located. This field is read-only; configure the dataset's tier via `zfs.tier.dataset_set_tier`. NOTE: this is a licensed feature. Will be `null` if TrueNAS is unlicensed, if tiering is disabled, or if the pool has no SPECIAL vdev.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "TierInfo"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Versioning",
+          "JsonName": "versioning",
+          "Description": "Bucket versioning state. One-way: a bucket that has been `ENABLED` or `SUSPENDED` cannot return to `OFF` here, only move between those two, so its stored versions never go unreachable. `sharing.s3.force_disable_versioning` is the one destructive way back, and it destroys every prior object version. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3Versioning"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3RecoverBucket",
+      "SchemaName": "SharingS3RecoverBucket",
+      "Fields": [
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "The dataset from which to recover the bucket.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "NameOverride",
+          "JsonName": "name_override",
+          "Description": "Manual override for bucket name. Replaces stored configuration. Use `null` to keep original.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "OwnerOverride",
+          "JsonName": "owner_override",
+          "Description": "Manual override for bucket owner. Replaces stored configuration. Use `null` to keep original.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3RecoverableBucket",
+      "SchemaName": "SharingS3RecoverableBucket",
+      "Description": "The stored configuration of a bucket that is no longer registered.",
+      "Fields": [
+        {
+          "Name": "Audit",
+          "JsonName": "audit",
+          "Description": "Actions audited on this bucket, `ALL`, or an empty list to audit nothing. `null` inherits the service's `default_audit`. `CreateBucket` and `ListAllMyBuckets` never match here — the service `default_audit` governs both — while `DeleteBucket` does match this bucket's own deletion. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuditOverflow",
+          "JsonName": "audit_overflow",
+          "Description": "Overflow behavior for this bucket's audit records, or `null` to inherit the service's default.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3AuditOverflow"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "The ZFS dataset of the bucket. The location of S3 data within the dataset depends on the `layout` field.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Enabled",
+          "JsonName": "enabled",
+          "Description": "Whether the bucket is served. Changing it reloads the S3 service.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Grants",
+          "JsonName": "grants",
+          "Description": "Who may access the bucket and how, beyond its owner.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "S3GrantEntry"
+            }
+          }
+        },
+        {
+          "Name": "Layout",
+          "JsonName": "layout",
+          "Description": "This create-time mutable field determines where S3 objects are located within the share. If set to `BUCKET` (the default), then the S3 share is a conventional S3 bucket that supports writes through the S3 protocol. Data must be accessed through the `s3data` directory inside the dataset. If set to `DATASET`, then the entire dataset contents are exposed as S3 objects, but S3 protocol access is restricted to read only operations. This setting is available to S3 protocol access to non-S3 data, for example, SMB or NFS shares.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3Layout"
+          }
+        },
+        {
+          "Name": "MultipartEtag",
+          "JsonName": "multipart_etag",
+          "Description": "ETag format for objects created by multipart upload. `MINTED` gives the object an opaque token. `COMPOSITE` gives it the standard S3 multipart ETag, built from the MD5 of each part. Choose `COMPOSITE` if a client verifies or resumes uploads by computing that ETag itself and comparing.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3MultipartEtag"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Bucket name must be three to 63 characters of lowercase letters, digits, dots and hyphens, starting and ending with a letter or digit, no adjacent dots, and not an IP address.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ObjectLock",
+          "JsonName": "object_lock",
+          "Description": "Whether object lock is enabled. Requires `versioning` to be `ENABLED` and a permissions model other than `MULTIPROTOCOL`: a locked bucket is the S3 service's alone. One-way: the lock is latched on the bucket's dataset and cannot be disabled once enabled. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ObjectLockDefaultDays",
+          "JsonName": "object_lock_default_days",
+          "Description": "Retention period of the default object lock rule in days, up to 36500 (a hundred years).",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ObjectLockDefaultMode",
+          "JsonName": "object_lock_default_mode",
+          "Description": "Retention mode of the default object lock rule, or `null` for no default rule.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3ObjectLockDefaultMode"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ObjectOwnership",
+          "JsonName": "object_ownership",
+          "Description": "S3 Object Ownership, the bucket-level setting that controls ownership of objects uploaded to the bucket and disables or enables ACLs, and what `GetBucketOwnershipControls` reports. `BUCKET_OWNER_ENFORCED` (the default): ACLs are disabled, and the bucket owner automatically owns and has full control over every object in the bucket. ACLs no longer affect permissions to data in the bucket, and the bucket uses its grants to define access control. Requests to set or update ACLs fail with `AccessControlListNotSupported`; requests to read ACLs are supported. Only uploads with bucket owner full control ACLs, or uploads that do not specify an ACL, are accepted. `BUCKET_OWNER_PREFERRED`: the bucket owner owns and has full control over new objects that other accounts write to the bucket with the `bucket-owner-full-control` canned ACL. Objects uploaded with other ACLs are owned by the writing account. ACLs can be updated and can grant permissions. `OBJECT_WRITER`: the account that uploads an object owns the object, has full control over it, and can grant other users access to it through ACLs. A `MULTIPROTOCOL` bucket is always `OBJECT_WRITER` whatever is given here, and its ACLs stay disabled: the other protocols' users own the filesystem permissions on the tree.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3ObjectOwnership"
+          }
+        },
+        {
+          "Name": "Owner",
+          "JsonName": "owner",
+          "Description": "Account that owns the bucket and bypasses its grants, owns the `s3data` directory when the S3 service creates it, and owns every object written under the `BUCKET_OWNER_ENFORCED` object ownership setting.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "OwnerUid",
+          "JsonName": "owner_uid",
+          "Description": "The uid that owns the bucket.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "PermissionsModel",
+          "JsonName": "permissions_model",
+          "Description": "How the S3 service treats the filesystem permissions on the bucket's tree. When `S3` is set, access is solely determined by the bucket's grants and object ACL if the `object_ownership` bucket configuration field is not set to `BUCKET_OWNER_ENFORCED`. In this configuration, filesystem ACLs are not evaluated by the S3 server. When `MULTIPROTOCOL` is set, filesystem ACLs are enforced in addition to S3 protocol access control mechanisms. S3 shares with `DATASET` layout default to the `MULTIPROTOCOL` permissions model.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3PermissionsModel"
+          }
+        },
+        {
+          "Name": "SnapshotVersions",
+          "JsonName": "snapshot_versions",
+          "Description": "Patterns over the names of the bucket dataset's ZFS snapshots, `*` and `?` the only metacharacters, each matched against a whole name. Every snapshot a pattern selects serves each object's state frozen in it as a read-only version: listed by `ListObjectVersions` and read by its version id. Empty serves none. Requires `versioning` to be `ENABLED` or `SUSPENDED`.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "SnapshotVersionsMax",
+          "JsonName": "snapshot_versions_max",
+          "Description": "How many of the newest selected snapshots one `ListObjectVersions` listing consults. Bounds the listing alone: a selected snapshot beyond it still serves by its version id.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Versioning",
+          "JsonName": "versioning",
+          "Description": "Bucket versioning state. One-way: a bucket that has been `ENABLED` or `SUSPENDED` cannot return to `OFF` here, only move between those two, so its stored versions never go unreachable. `sharing.s3.force_disable_versioning` is the one destructive way back, and it destroys every prior object version. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3Versioning"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3RecoveredBucket",
+      "SchemaName": "SharingS3RecoveredBucket",
+      "Fields": [
+        {
+          "Name": "Bucket",
+          "JsonName": "bucket",
+          "Description": "Recovered bucket configuration or `null` when not recovered.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3Entry"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "The dataset this answer is for.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Error",
+          "JsonName": "error",
+          "Description": "Reason why bucket restore failed. `null` on success.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3UpdateAnswer",
+      "SchemaName": "SharingS3UpdateAnswer",
+      "Description": "The updated bucket.",
+      "Fields": [
+        {
+          "Name": "Audit",
+          "JsonName": "audit",
+          "Description": "Actions audited on this bucket, `ALL`, or an empty list to audit nothing. `null` inherits the service's `default_audit`. `CreateBucket` and `ListAllMyBuckets` never match here — the service `default_audit` governs both — while `DeleteBucket` does match this bucket's own deletion. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuditOverflow",
+          "JsonName": "audit_overflow",
+          "Description": "Overflow behavior for this bucket's audit records, or `null` to inherit the service's default.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3AuditOverflow"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "The ZFS dataset of the bucket. The location of S3 data within the dataset depends on the `layout` field.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Enabled",
+          "JsonName": "enabled",
+          "Description": "Whether the bucket is served. Changing it reloads the S3 service.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Grants",
+          "JsonName": "grants",
+          "Description": "Who may access the bucket and how, beyond its owner.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "S3GrantEntry"
+            }
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Description": "Unique identifier for the bucket.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Layout",
+          "JsonName": "layout",
+          "Description": "This create-time mutable field determines where S3 objects are located within the share. If set to `BUCKET` (the default), then the S3 share is a conventional S3 bucket that supports writes through the S3 protocol. Data must be accessed through the `s3data` directory inside the dataset. If set to `DATASET`, then the entire dataset contents are exposed as S3 objects, but S3 protocol access is restricted to read only operations. This setting is available to S3 protocol access to non-S3 data, for example, SMB or NFS shares.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3Layout"
+          }
+        },
+        {
+          "Name": "Locked",
+          "JsonName": "locked",
+          "Description": "Whether the bucket's dataset is locked. Read only.",
+          "Type": {
+            "Type": "Boolean"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "MultipartEtag",
+          "JsonName": "multipart_etag",
+          "Description": "ETag format for objects created by multipart upload. `MINTED` gives the object an opaque token. `COMPOSITE` gives it the standard S3 multipart ETag, built from the MD5 of each part. Choose `COMPOSITE` if a client verifies or resumes uploads by computing that ETag itself and comparing.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3MultipartEtag"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Bucket name must be three to 63 characters of lowercase letters, digits, dots and hyphens, starting and ending with a letter or digit, no adjacent dots, and not an IP address.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ObjectLock",
+          "JsonName": "object_lock",
+          "Description": "Whether object lock is enabled. Requires `versioning` to be `ENABLED` and a permissions model other than `MULTIPROTOCOL`: a locked bucket is the S3 service's alone. One-way: the lock is latched on the bucket's dataset and cannot be disabled once enabled. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ObjectLockDefaultDays",
+          "JsonName": "object_lock_default_days",
+          "Description": "Retention period of the default object lock rule in days, up to 36500 (a hundred years).",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ObjectLockDefaultMode",
+          "JsonName": "object_lock_default_mode",
+          "Description": "Retention mode of the default object lock rule, or `null` for no default rule.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3ObjectLockDefaultMode"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ObjectOwnership",
+          "JsonName": "object_ownership",
+          "Description": "S3 Object Ownership, the bucket-level setting that controls ownership of objects uploaded to the bucket and disables or enables ACLs, and what `GetBucketOwnershipControls` reports. `BUCKET_OWNER_ENFORCED` (the default): ACLs are disabled, and the bucket owner automatically owns and has full control over every object in the bucket. ACLs no longer affect permissions to data in the bucket, and the bucket uses its grants to define access control. Requests to set or update ACLs fail with `AccessControlListNotSupported`; requests to read ACLs are supported. Only uploads with bucket owner full control ACLs, or uploads that do not specify an ACL, are accepted. `BUCKET_OWNER_PREFERRED`: the bucket owner owns and has full control over new objects that other accounts write to the bucket with the `bucket-owner-full-control` canned ACL. Objects uploaded with other ACLs are owned by the writing account. ACLs can be updated and can grant permissions. `OBJECT_WRITER`: the account that uploads an object owns the object, has full control over it, and can grant other users access to it through ACLs. A `MULTIPROTOCOL` bucket is always `OBJECT_WRITER` whatever is given here, and its ACLs stay disabled: the other protocols' users own the filesystem permissions on the tree.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3ObjectOwnership"
+          }
+        },
+        {
+          "Name": "Owner",
+          "JsonName": "owner",
+          "Description": "Account that owns the bucket and bypasses its grants, owns the `s3data` directory when the S3 service creates it, and owns every object written under the `BUCKET_OWNER_ENFORCED` object ownership setting.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "OwnerUid",
+          "JsonName": "owner_uid",
+          "Description": "The uid that owns the bucket.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "PermissionsModel",
+          "JsonName": "permissions_model",
+          "Description": "How the S3 service treats the filesystem permissions on the bucket's tree. When `S3` is set, access is solely determined by the bucket's grants and object ACL if the `object_ownership` bucket configuration field is not set to `BUCKET_OWNER_ENFORCED`. In this configuration, filesystem ACLs are not evaluated by the S3 server. When `MULTIPROTOCOL` is set, filesystem ACLs are enforced in addition to S3 protocol access control mechanisms. S3 shares with `DATASET` layout default to the `MULTIPROTOCOL` permissions model.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3PermissionsModel"
+          }
+        },
+        {
+          "Name": "SnapshotVersions",
+          "JsonName": "snapshot_versions",
+          "Description": "Patterns over the names of the bucket dataset's ZFS snapshots, `*` and `?` the only metacharacters, each matched against a whole name. Every snapshot a pattern selects serves each object's state frozen in it as a read-only version: listed by `ListObjectVersions` and read by its version id. Empty serves none. Requires `versioning` to be `ENABLED` or `SUSPENDED`.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "SnapshotVersionsMax",
+          "JsonName": "snapshot_versions_max",
+          "Description": "How many of the newest selected snapshots one `ListObjectVersions` listing consults. Bounds the listing alone: a selected snapshot beyond it still serves by its version id.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Tier",
+          "JsonName": "tier",
+          "Description": "Storage tier in which the bucket's dataset is located. This field is read-only; configure the dataset's tier via `zfs.tier.dataset_set_tier`. NOTE: this is a licensed feature. Will be `null` if TrueNAS is unlicensed, if tiering is disabled, or if the pool has no SPECIAL vdev.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "TierInfo"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Versioning",
+          "JsonName": "versioning",
+          "Description": "Bucket versioning state. One-way: a bucket that has been `ENABLED` or `SUSPENDED` cannot return to `OFF` here, only move between those two, so its stored versions never go unreachable. `sharing.s3.force_disable_versioning` is the one destructive way back, and it destroys every prior object version. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3Versioning"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3UpdateData",
+      "SchemaName": "SharingS3UpdateData",
+      "Description": "Bucket changes to apply. `grants` replaces the whole list.",
+      "Fields": [
+        {
+          "Name": "Audit",
+          "JsonName": "audit",
+          "Description": "Actions audited on this bucket, `ALL`, or an empty list to audit nothing. `null` inherits the service's `default_audit`. `CreateBucket` and `ListAllMyBuckets` never match here — the service `default_audit` governs both — while `DeleteBucket` does match this bucket's own deletion. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuditOverflow",
+          "JsonName": "audit_overflow",
+          "Description": "Overflow behavior for this bucket's audit records, or `null` to inherit the service's default.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3AuditOverflow"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Enabled",
+          "JsonName": "enabled",
+          "Description": "Whether the bucket is served. Changing it reloads the S3 service.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Grants",
+          "JsonName": "grants",
+          "Description": "Who may access the bucket and how, beyond its owner.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "S3Grant"
+            }
+          }
+        },
+        {
+          "Name": "MultipartEtag",
+          "JsonName": "multipart_etag",
+          "Description": "ETag format for objects created by multipart upload. `MINTED` gives the object an opaque token. `COMPOSITE` gives it the standard S3 multipart ETag, built from the MD5 of each part. Choose `COMPOSITE` if a client verifies or resumes uploads by computing that ETag itself and comparing.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3MultipartEtag"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Bucket name must be three to 63 characters of lowercase letters, digits, dots and hyphens, starting and ending with a letter or digit, no adjacent dots, and not an IP address.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ObjectLock",
+          "JsonName": "object_lock",
+          "Description": "Whether object lock is enabled. Requires `versioning` to be `ENABLED` and a permissions model other than `MULTIPROTOCOL`: a locked bucket is the S3 service's alone. One-way: the lock is latched on the bucket's dataset and cannot be disabled once enabled. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ObjectLockDefaultDays",
+          "JsonName": "object_lock_default_days",
+          "Description": "Retention period of the default object lock rule in days, up to 36500 (a hundred years).",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ObjectLockDefaultMode",
+          "JsonName": "object_lock_default_mode",
+          "Description": "Retention mode of the default object lock rule, or `null` for no default rule.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3ObjectLockDefaultMode"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ObjectOwnership",
+          "JsonName": "object_ownership",
+          "Description": "S3 Object Ownership, the bucket-level setting that controls ownership of objects uploaded to the bucket and disables or enables ACLs, and what `GetBucketOwnershipControls` reports. `BUCKET_OWNER_ENFORCED` (the default): ACLs are disabled, and the bucket owner automatically owns and has full control over every object in the bucket. ACLs no longer affect permissions to data in the bucket, and the bucket uses its grants to define access control. Requests to set or update ACLs fail with `AccessControlListNotSupported`; requests to read ACLs are supported. Only uploads with bucket owner full control ACLs, or uploads that do not specify an ACL, are accepted. `BUCKET_OWNER_PREFERRED`: the bucket owner owns and has full control over new objects that other accounts write to the bucket with the `bucket-owner-full-control` canned ACL. Objects uploaded with other ACLs are owned by the writing account. ACLs can be updated and can grant permissions. `OBJECT_WRITER`: the account that uploads an object owns the object, has full control over it, and can grant other users access to it through ACLs. A `MULTIPROTOCOL` bucket is always `OBJECT_WRITER` whatever is given here, and its ACLs stay disabled: the other protocols' users own the filesystem permissions on the tree.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3ObjectOwnership"
+          }
+        },
+        {
+          "Name": "Owner",
+          "JsonName": "owner",
+          "Description": "Account that owns the bucket and bypasses its grants, owns the `s3data` directory when the S3 service creates it, and owns every object written under the `BUCKET_OWNER_ENFORCED` object ownership setting.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "PermissionsModel",
+          "JsonName": "permissions_model",
+          "Description": "How the S3 service treats the filesystem permissions on the bucket's tree. When `S3` is set, access is solely determined by the bucket's grants and object ACL if the `object_ownership` bucket configuration field is not set to `BUCKET_OWNER_ENFORCED`. In this configuration, filesystem ACLs are not evaluated by the S3 server. When `MULTIPROTOCOL` is set, filesystem ACLs are enforced in addition to S3 protocol access control mechanisms. S3 shares with `DATASET` layout default to the `MULTIPROTOCOL` permissions model.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3PermissionsModel"
+          }
+        },
+        {
+          "Name": "SnapshotVersions",
+          "JsonName": "snapshot_versions",
+          "Description": "Patterns over the names of the bucket dataset's ZFS snapshots, `*` and `?` the only metacharacters, each matched against a whole name. Every snapshot a pattern selects serves each object's state frozen in it as a read-only version: listed by `ListObjectVersions` and read by its version id. Empty serves none. Requires `versioning` to be `ENABLED` or `SUSPENDED`.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "SnapshotVersionsMax",
+          "JsonName": "snapshot_versions_max",
+          "Description": "How many of the newest selected snapshots one `ListObjectVersions` listing consults. Bounds the listing alone: a selected snapshot beyond it still serves by its version id.",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Versioning",
+          "JsonName": "versioning",
+          "Description": "Bucket versioning state. One-way: a bucket that has been `ENABLED` or `SUSPENDED` cannot return to `OFF` here, only move between those two, so its stored versions never go unreachable. `sharing.s3.force_disable_versioning` is the one destructive way back, and it destroys every prior object version. NOTE: this is a licensed feature.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "SharingS3Versioning"
+          }
+        }
+      ]
+    }
+  ],
+  "Constants": [
+    {
+      "Name": "SharingS3AuditOverflow",
+      "SchemaName": "SharingS3AuditOverflow",
+      "Values": [
+        {
+          "Name": "SharingS3AuditOverflowDROP",
+          "Value": "DROP"
+        },
+        {
+          "Name": "SharingS3AuditOverflowBACKPRESSURE",
+          "Value": "BACKPRESSURE"
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3Layout",
+      "SchemaName": "SharingS3Layout",
+      "Description": "This create-time mutable field determines where S3 objects are located within the share. If set to `BUCKET` (the default), then the S3 share is a conventional S3 bucket that supports writes through the S3 protocol. Data must be accessed through the `s3data` directory inside the dataset. If set to `DATASET`, then the entire dataset contents are exposed as S3 objects, but S3 protocol access is restricted to read only operations. This setting is available to S3 protocol access to non-S3 data, for example, SMB or NFS shares.",
+      "Values": [
+        {
+          "Name": "SharingS3LayoutBUCKET",
+          "Value": "BUCKET"
+        },
+        {
+          "Name": "SharingS3LayoutDATASET",
+          "Value": "DATASET"
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3MultipartEtag",
+      "SchemaName": "SharingS3MultipartEtag",
+      "Description": "ETag format for objects created by multipart upload. `MINTED` gives the object an opaque token. `COMPOSITE` gives it the standard S3 multipart ETag, built from the MD5 of each part. Choose `COMPOSITE` if a client verifies or resumes uploads by computing that ETag itself and comparing.",
+      "Values": [
+        {
+          "Name": "SharingS3MultipartEtagCOMPOSITE",
+          "Value": "COMPOSITE"
+        },
+        {
+          "Name": "SharingS3MultipartEtagMINTED",
+          "Value": "MINTED"
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3ObjectLockDefaultMode",
+      "SchemaName": "SharingS3ObjectLockDefaultMode",
+      "Values": [
+        {
+          "Name": "SharingS3ObjectLockDefaultModeGOVERNANCE",
+          "Value": "GOVERNANCE"
+        },
+        {
+          "Name": "SharingS3ObjectLockDefaultModeCOMPLIANCE",
+          "Value": "COMPLIANCE"
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3ObjectOwnership",
+      "SchemaName": "SharingS3ObjectOwnership",
+      "Description": "S3 Object Ownership, the bucket-level setting that controls ownership of objects uploaded to the bucket and disables or enables ACLs, and what `GetBucketOwnershipControls` reports. `BUCKET_OWNER_ENFORCED` (the default): ACLs are disabled, and the bucket owner automatically owns and has full control over every object in the bucket. ACLs no longer affect permissions to data in the bucket, and the bucket uses its grants to define access control. Requests to set or update ACLs fail with `AccessControlListNotSupported`; requests to read ACLs are supported. Only uploads with bucket owner full control ACLs, or uploads that do not specify an ACL, are accepted. `BUCKET_OWNER_PREFERRED`: the bucket owner owns and has full control over new objects that other accounts write to the bucket with the `bucket-owner-full-control` canned ACL. Objects uploaded with other ACLs are owned by the writing account. ACLs can be updated and can grant permissions. `OBJECT_WRITER`: the account that uploads an object owns the object, has full control over it, and can grant other users access to it through ACLs. A `MULTIPROTOCOL` bucket is always `OBJECT_WRITER` whatever is given here, and its ACLs stay disabled: the other protocols' users own the filesystem permissions on the tree.",
+      "Values": [
+        {
+          "Name": "SharingS3ObjectOwnershipBUCKETOWNERENFORCED",
+          "Value": "BUCKET_OWNER_ENFORCED"
+        },
+        {
+          "Name": "SharingS3ObjectOwnershipBUCKETOWNERPREFERRED",
+          "Value": "BUCKET_OWNER_PREFERRED"
+        },
+        {
+          "Name": "SharingS3ObjectOwnershipOBJECTWRITER",
+          "Value": "OBJECT_WRITER"
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3PermissionsModel",
+      "SchemaName": "SharingS3PermissionsModel",
+      "Description": "How the S3 service treats the filesystem permissions on the bucket's tree. When `S3` is set, access is solely determined by the bucket's grants and object ACL if the `object_ownership` bucket configuration field is not set to `BUCKET_OWNER_ENFORCED`. In this configuration, filesystem ACLs are not evaluated by the S3 server. When `MULTIPROTOCOL` is set, filesystem ACLs are enforced in addition to S3 protocol access control mechanisms. S3 shares with `DATASET` layout default to the `MULTIPROTOCOL` permissions model.",
+      "Values": [
+        {
+          "Name": "SharingS3PermissionsModelS3",
+          "Value": "S3"
+        },
+        {
+          "Name": "SharingS3PermissionsModelMULTIPROTOCOL",
+          "Value": "MULTIPROTOCOL"
+        }
+      ]
+    },
+    {
+      "Name": "SharingS3Versioning",
+      "SchemaName": "SharingS3Versioning",
+      "Description": "Bucket versioning state. One-way: a bucket that has been `ENABLED` or `SUSPENDED` cannot return to `OFF` here, only move between those two, so its stored versions never go unreachable. `sharing.s3.force_disable_versioning` is the one destructive way back, and it destroys every prior object version. NOTE: this is a licensed feature.",
+      "Values": [
+        {
+          "Name": "SharingS3VersioningOFF",
+          "Value": "OFF"
+        },
+        {
+          "Name": "SharingS3VersioningENABLED",
+          "Value": "ENABLED"
+        },
+        {
+          "Name": "SharingS3VersioningSUSPENDED",
+          "Value": "SUSPENDED"
+        }
+      ]
+    }
+  ]
+}

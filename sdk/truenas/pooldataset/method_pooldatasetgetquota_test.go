@@ -13,7 +13,7 @@ import (
 func TestOperationPoolDatasetGetQuota(t *testing.T) {
 	t.Parallel()
 
-	c, r := newCallRecorder(t, "[{}]", nil)
+	c, r := newCallRecorder(t, "{}", nil)
 	result, err := c.GetQuota(t.Context(), "v-Arg", truenas.PoolDatasetGetQuotaQuotaTypeUSER, []any{"s"}, truenas.PoolDatasetGetQuotaOptions{})
 	if err != nil {
 		t.Fatal(err)
@@ -42,7 +42,7 @@ func TestOperationPoolDatasetGetQuota(t *testing.T) {
 	}
 
 	// an argument the server does not insist on is left off the end when it is not set
-	c, r = newCallRecorder(t, "[{}]", nil)
+	c, r = newCallRecorder(t, "{}", nil)
 	if _, err = c.GetQuota(t.Context(), "v-Arg", truenas.PoolDatasetGetQuotaQuotaTypeUSER, nil, truenas.PoolDatasetGetQuotaOptions{}); err != nil {
 		t.Fatal(err)
 	}

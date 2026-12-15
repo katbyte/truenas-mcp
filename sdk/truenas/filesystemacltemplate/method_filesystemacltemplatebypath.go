@@ -15,7 +15,7 @@ import (
 //
 // It changes nothing on the server.
 func (c Client) ByPath(ctx context.Context, filesystemAcl truenas.FilesystemAcl) (result truenas.FilesystemAcltemplateByPathResponse, err error) {
-	params := client.CallParams(1, filesystemAcl)
+	params := client.CallParams(0, filesystemAcl)
 	err = c.Caller.Call(ctx, "filesystem.acltemplate.by_path", params, &result.Answer)
 
 	return result, err

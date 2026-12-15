@@ -1,0 +1,444 @@
+{
+  "Name": "Truesearch",
+  "Tag": "truesearch",
+  "Operations": [
+    {
+      "Name": "TruesearchQuery",
+      "OperationId": "truesearch.query",
+      "Method": "CALL",
+      "Path": "truesearch.query",
+      "Description": "Search the TrueSearch index for files and directories in ``path`` and its subdirectories.\n\nTrueSearch uses the index that answers macOS Spotlight searches through SMB. Middleware converts the filters\ninto a Spotlight query. Thus, a query gets the same results as a Spotlight search from a Mac.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "TruesearchEntry"
+          }
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "truesearch.query",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SHARING_ADMIN"
+        ]
+      },
+      "Arguments": [
+        {
+          "Name": "data",
+          "Argument": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "TruesearchQueryData"
+          },
+          "Required": true,
+          "Description": "The directory to search, the filters, the options, and the user."
+        }
+      ]
+    },
+    {
+      "Name": "TruesearchStatus",
+      "OperationId": "truesearch.status",
+      "Method": "CALL",
+      "Path": "truesearch.status",
+      "Description": "Get the status of the index of each dataset that TrueSearch indexes.\n\nFor each dataset, the status gives the state of the index, the number of entries in it, and the time of the\nlast update. It also tells whether searches use the index.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "TruesearchStatusAnswer"
+        }
+      },
+      "ExpectedStatusCodes": null,
+      "Call": {
+        "Method": "truesearch.status",
+        "Read": true,
+        "Roles": [
+          "READONLY_ADMIN",
+          "SERVICE_READ",
+          "SHARING_ADMIN"
+        ]
+      }
+    }
+  ],
+  "Models": [
+    {
+      "Name": "TruesearchDatasetStatus",
+      "SchemaName": "TruesearchDatasetStatus",
+      "Fields": [
+        {
+          "Name": "Dataset",
+          "JsonName": "dataset",
+          "Description": "The name of the ZFS dataset.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Entries",
+          "JsonName": "entries",
+          "Description": "The number of files and directories in the index.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "IndexSize",
+          "JsonName": "index_size",
+          "Description": "The size of the index of this dataset, in bytes.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "LastDirectoryPass",
+          "JsonName": "last_directory_pass",
+          "Description": "The time that the last pass over all directories ended.",
+          "Type": {
+            "Type": "DateTime"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "LastFullPass",
+          "JsonName": "last_full_pass",
+          "Description": "The time that the last pass over all files ended.",
+          "Type": {
+            "Type": "DateTime"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Description": "The directory that TrueSearch indexes in the dataset. It is the deepest directory that contains all of the indexed shares in the dataset.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Reason",
+          "JsonName": "reason",
+          "Description": "The reason that the dataset is unavailable. This is `null` for the other states.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Served",
+          "JsonName": "served",
+          "Description": "Whether searches use this index.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "State",
+          "JsonName": "state",
+          "Description": "The state of the index of this dataset:\n\n* `READY`: The index is up to date.\n* `INDEXING`: The indexer builds or updates the index. During the first build, a search finds nothing in this dataset.\n* `UNAVAILABLE`: TrueSearch does not index or search the dataset now. `reason` gives the reason.\n* `STOPPED`: The indexer does not run.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "TruesearchDatasetStatusState"
+          }
+        },
+        {
+          "Name": "Watching",
+          "JsonName": "watching",
+          "Description": "Whether the indexer adds changes when they occur.",
+          "Type": {
+            "Type": "Boolean"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "TruesearchEntry",
+      "SchemaName": "TruesearchEntry",
+      "Fields": [
+        {
+          "Name": "Atime",
+          "JsonName": "atime",
+          "Description": "The last time that the file was read.",
+          "Type": {
+            "Type": "DateTime"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Btime",
+          "JsonName": "btime",
+          "Description": "The time that the file was created.",
+          "Type": {
+            "Type": "DateTime"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Gid",
+          "JsonName": "gid",
+          "Description": "The group ID of the owner group.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Handle",
+          "JsonName": "handle",
+          "Description": "A file handle, encoded in base64. Use it on the NAS to open the file in a race-free manner. It identifies the file uniquely in its dataset for the lifetime of the file.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Inode",
+          "JsonName": "inode",
+          "Description": "The inode number, as `st_ino` gives it.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Mode",
+          "JsonName": "mode",
+          "Description": "The file mode, as `st_mode` gives it.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Mtime",
+          "JsonName": "mtime",
+          "Description": "The last time that the data changed.",
+          "Type": {
+            "Type": "DateTime"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "The name of the file or directory.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Description": "The absolute path of the file or directory.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Size",
+          "JsonName": "size",
+          "Description": "The size in bytes.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Description": "The type of the file or directory. `OTHER` is a FIFO, a socket, or a device file.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "TruesearchEntryType"
+          }
+        },
+        {
+          "Name": "Uid",
+          "JsonName": "uid",
+          "Description": "The user ID of the owner.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "TruesearchQueryData",
+      "SchemaName": "TruesearchQueryData",
+      "Description": "The directory to search, the filters, the options, and the user.",
+      "Fields": [
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Description": "The directory to search. Use an absolute path in a dataset that TrueSearch indexes. TrueSearch indexes each dataset that contains an SMB share with Spotlight search enabled, or a WebShare share with search enabled. If `path` is above the indexed directory of the dataset, TrueSearch searches all of the indexed directory.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "QueryFilters",
+          "JsonName": "query-filters",
+          "Description": "Filters can also use `macos_kind`, `tags`, and `comment`. These fields are not in the results.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "QueryOptions",
+          "JsonName": "query-options",
+          "Description": "Options for the results of the query.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "TruesearchQueryDataQueryOptions"
+          }
+        },
+        {
+          "Name": "Recursive",
+          "JsonName": "recursive",
+          "Description": "Also search the indexed datasets that are mounted beneath `path`. Each dataset has a separate index. Without `recursive`, the query searches only the dataset that contains `path`. With `recursive`, the query merges the results of all datasets, newest first. `limit` applies to the merged results.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Username",
+          "JsonName": "username",
+          "Description": "The user to search as. The user must be able to access `path`. The results include only the files and directories that this user can access. An administrator can use this to see what the user can find. If `username` is `null`, the search runs as root and returns all matches.",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "TruesearchQueryDataQueryOptions",
+      "SchemaName": "TruesearchQueryDataQueryOptions",
+      "Description": "Options for the results of the query.",
+      "Fields": [
+        {
+          "Name": "Limit",
+          "JsonName": "limit",
+          "Description": "The maximum number of entries to return.",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "TruesearchStatusAnswer",
+      "SchemaName": "TruesearchStatusAnswer",
+      "Description": "The indexing status of TrueSearch.",
+      "Fields": [
+        {
+          "Name": "Datasets",
+          "JsonName": "datasets",
+          "Description": "The status of each dataset that TrueSearch indexes.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "TruesearchDatasetStatus"
+            }
+          }
+        },
+        {
+          "Name": "FreeBytes",
+          "JsonName": "free_bytes",
+          "Description": "The free space in the index dataset, in bytes.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "IndexBytes",
+          "JsonName": "index_bytes",
+          "Description": "The size of all indexes, in bytes. The indexes are in the index dataset. It is the dataset `.system/truesearchd` on the pool of the system dataset. Its mountpoint is `/var/db/system/truesearchd`.",
+          "Type": {
+            "Type": "Integer"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Running",
+          "JsonName": "running",
+          "Description": "Whether the indexer responds.",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "SpaceLow",
+          "JsonName": "space_low",
+          "Description": "Whether the free space in the index dataset is less than twice the size of the largest index, or less than a rebuild of that index needs.",
+          "Type": {
+            "Type": "Boolean"
+          },
+          "Nullable": true
+        }
+      ]
+    }
+  ],
+  "Constants": [
+    {
+      "Name": "TruesearchDatasetStatusState",
+      "SchemaName": "TruesearchDatasetStatusState",
+      "Description": "The state of the index of this dataset:\n\n* `READY`: The index is up to date.\n* `INDEXING`: The indexer builds or updates the index. During the first build, a search finds nothing in this dataset.\n* `UNAVAILABLE`: TrueSearch does not index or search the dataset now. `reason` gives the reason.\n* `STOPPED`: The indexer does not run.",
+      "Values": [
+        {
+          "Name": "TruesearchDatasetStatusStateREADY",
+          "Value": "READY"
+        },
+        {
+          "Name": "TruesearchDatasetStatusStateINDEXING",
+          "Value": "INDEXING"
+        },
+        {
+          "Name": "TruesearchDatasetStatusStateUNAVAILABLE",
+          "Value": "UNAVAILABLE"
+        },
+        {
+          "Name": "TruesearchDatasetStatusStateSTOPPED",
+          "Value": "STOPPED"
+        }
+      ]
+    },
+    {
+      "Name": "TruesearchEntryType",
+      "SchemaName": "TruesearchEntryType",
+      "Description": "The type of the file or directory. `OTHER` is a FIFO, a socket, or a device file.",
+      "Values": [
+        {
+          "Name": "TruesearchEntryTypeDIRECTORY",
+          "Value": "DIRECTORY"
+        },
+        {
+          "Name": "TruesearchEntryTypeFILE",
+          "Value": "FILE"
+        },
+        {
+          "Name": "TruesearchEntryTypeSYMLINK",
+          "Value": "SYMLINK"
+        },
+        {
+          "Name": "TruesearchEntryTypeOTHER",
+          "Value": "OTHER"
+        }
+      ]
+    }
+  ]
+}

@@ -27,9 +27,6 @@ type PoolDatasetQueryResultItem struct {
 	// Array of child dataset objects nested under this dataset.
 	Children []any `json:"children,omitzero"`
 
-	// ZFS comments property for storing descriptive text about the dataset.
-	Comments *PoolDatasetQueryResultItemComments `json:"comments,omitempty"`
-
 	// Compression algorithm and level applied to data in this dataset.
 	Compression *PoolDatasetQueryResultItemCompression `json:"compression,omitempty"`
 
@@ -69,9 +66,6 @@ type PoolDatasetQueryResultItem struct {
 	// Whether an encrypted dataset is currently locked (key not loaded).
 	Locked bool `json:"locked"`
 
-	// Identifies which service or system manages this dataset.
-	Managedby *PoolDatasetQueryResultItemManagedby `json:"managedby,omitempty"`
-
 	// Filesystem path where this dataset is mounted. Null for unmounted datasets or volumes.
 	Mountpoint string `json:"mountpoint,omitempty"`
 
@@ -90,12 +84,6 @@ type PoolDatasetQueryResultItem struct {
 	// Maximum amount of disk space this dataset and its children can consume.
 	Quota *PoolDatasetQueryResultItemQuota `json:"quota,omitempty"`
 
-	// ZFS quota critical threshold property as a percentage.
-	QuotaCritical *PoolDatasetQueryResultItemQuotaCritical `json:"quota_critical,omitempty"`
-
-	// ZFS quota warning threshold property as a percentage.
-	QuotaWarning *PoolDatasetQueryResultItemQuotaWarning `json:"quota_warning,omitempty"`
-
 	// Whether the dataset is read-only.
 	Readonly *PoolDatasetQueryResultItemReadonly `json:"readonly,omitempty"`
 
@@ -104,12 +92,6 @@ type PoolDatasetQueryResultItem struct {
 
 	// Maximum amount of disk space this dataset itself can consume (excluding children).
 	Refquota *PoolDatasetQueryResultItemRefquota `json:"refquota,omitempty"`
-
-	// ZFS reference quota critical threshold property as a percentage.
-	RefquotaCritical *PoolDatasetQueryResultItemRefquotaCritical `json:"refquota_critical,omitempty"`
-
-	// ZFS reference quota warning threshold property as a percentage.
-	RefquotaWarning *PoolDatasetQueryResultItemRefquotaWarning `json:"refquota_warning,omitempty"`
 
 	// Minimum amount of disk space guaranteed to be available to this dataset itself.
 	Refreservation *PoolDatasetQueryResultItemRefreservation `json:"refreservation,omitempty"`
@@ -135,6 +117,9 @@ type PoolDatasetQueryResultItem struct {
 	// Synchronous write behavior (standard/always/disabled).
 	Sync *PoolDatasetQueryResultItemSync `json:"sync,omitempty"`
 
+	// Performance tier. `null` if tiering disabled, if underlying pool does not support tiering, or if deduplication is enabled on the dataset.
+	Tier *TierInfo `json:"tier,omitempty"`
+
 	// The dataset type.
 	Type string `json:"type,omitempty"`
 
@@ -154,7 +139,7 @@ type PoolDatasetQueryResultItem struct {
 	Usedbysnapshots *PoolDatasetQueryResultItemUsedbysnapshots `json:"usedbysnapshots,omitempty"`
 
 	// Custom user-defined ZFS properties set on this dataset as key-value pairs.
-	UserProperties map[string]any `json:"user_properties,omitzero"`
+	UserProperties *UserProperties `json:"user_properties,omitempty"`
 
 	// For volumes, the block size used by the volume.
 	Volblocksize *PoolDatasetQueryResultItemVolblocksize `json:"volblocksize,omitempty"`

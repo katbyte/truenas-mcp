@@ -12,20 +12,27 @@ type SystemSecurityUpdate struct {
 	// When set, enables compatibility with the General Purpose Operating System STIG.
 	EnableGposStig *bool `json:"enable_gpos_stig,omitempty"`
 
-	// The number of days after which a password is considered to be expired. After expiration no login will be possible     for the user. The user should contact the administrator for a password reset. The value of None means that there     is no maximum password age, and password aging is disabled.
+	// The number of days after which a password is considered to be expired. After expiration no login will be possible for the user. The user should contact the administrator for a password reset. The value of None means that there is no maximum password age, and password aging is disabled.
 	//
 	// NOTE: User passwords will never expire if password aging is disabled.
 	MaxPasswordAge int `json:"max_password_age,omitempty"`
 
-	// The number of days local users will have to wait before they will be allowed to change password again. One reason     for setting this parameter is to prevent users from bypassing password history restrictions by rapidly changing     their passwords. The value of None means that there is no minimum password age.
+	// The number of days local users will have to wait before they will be allowed to change password again. One reason for setting this parameter is to prevent users from bypassing password history restrictions by rapidly changing their passwords. The value of None means that there is no minimum password age.
 	MinPasswordAge int `json:"min_password_age,omitempty"`
 
-	// The minimum length of passwords used for local accounts. The value of None means that there is no minimum     password length.
+	// The minimum length of passwords used for local accounts. The value of None means that there is no minimum password length.
 	MinPasswordLength int `json:"min_password_length,omitempty"`
 
-	// The password complexity ruleset defines what character types are required for passwords used by local accounts.     The value of None means that there are no password complexity requirements. List items indicate a requirement for     at least one character in the password to be of the specified character set type.
+	// The password complexity ruleset defines what character types are required for passwords used by local accounts. The value of None means that there are no password complexity requirements. List items indicate a requirement for at least one character in the password to be of the specified character set type.
 	PasswordComplexityRuleset []SystemSecurityPasswordComplexityRuleset `json:"password_complexity_ruleset,omitzero"`
 
-	// The number of password generations to keep in history for checks against password reuse for local user accounts.     The value of None means that history checks for password reuse are not performed.
+	// The number of password generations to keep in history for checks against password reuse for local user accounts. The value of None means that history checks for password reuse are not performed.
 	PasswordHistoryLength int `json:"password_history_length,omitempty"`
+
+	// Use only NTP servers with Network Time Security (NTS) to adjust the system clock.
+	//
+	// The system ignores servers without NTS. This includes servers from DHCP. If no NTS server is reachable, the system does not adjust the clock.
+	//
+	// This option requires at least one configured NTS server. While this option is enabled, the system does not save a server without NTS. It also does not delete the last NTS server.
+	RequireNts *bool `json:"require_nts,omitempty"`
 }

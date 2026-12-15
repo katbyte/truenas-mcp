@@ -13,14 +13,14 @@ import (
 //
 // reportingExporterCreate: ReportingExportsCreateArgs parameters.
 func (c Client) Create(ctx context.Context, reportingExporterCreate truenas.ReportingExporterCreate) (result truenas.ReportingExportersCreateResponse, err error) {
-	result.ReportingExporterQueryResultItem = &truenas.ReportingExporterQueryResultItem{}
+	result.ReportingExportsQueryResultItem = &truenas.ReportingExportsQueryResultItem{}
 	params := client.CallParams(1, reportingExporterCreate)
-	var answer truenas.ReportingExporterQueryResultItem
+	var answer truenas.ReportingExportsQueryResultItem
 	if err := c.Caller.Call(ctx, "reporting.exporters.create", params, &answer); err != nil {
 		return result, err
 	}
 	result.Answer = &answer
-	result.ReportingExporterQueryResultItem = result.Answer
+	result.ReportingExportsQueryResultItem = result.Answer
 
 	return result, nil
 }
