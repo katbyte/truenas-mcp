@@ -19,6 +19,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path"
 	"slices"
@@ -344,9 +345,11 @@ func (l *loader) surveyRecord(s *schema, name string) {
 		} else if name != "" {
 			l.owners[key] = append(l.owners[key], name)
 		}
+		// a record keyed by labels is a map, so what it holds is named by nothing of its own
+		labelled := openapi.Labelled(maps.Keys(s.Properties))
 		for _, prop := range openapi.SortedKeys(s.Properties) {
 			child := ""
-			if own != "" {
+			if own != "" && !labelled {
 				child = own + openapi.Camel(prop)
 			}
 			l.surveyRecord(s.Properties[prop], child)
@@ -666,6 +669,10 @@ func (l *loader) plain(s *schema, owner string) *openapi.Schema {
 		}
 	case typeObject:
 		out.Type = openapi.TypeObject
+		if openapi.Labelled(maps.Keys(s.Properties)) {
+			// a record keyed by labels is a map, and what it holds is left for the importer to read, rather than named for labels
+			owner = ""
+		}
 		for _, name := range openapi.SortedKeys(s.Properties) {
 			p := s.Properties[name]
 			if out.Properties == nil {

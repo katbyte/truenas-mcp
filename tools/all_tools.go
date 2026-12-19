@@ -167,6 +167,9 @@ func (r *registry) queued() *mcpregistry.Registry {
 			CleanAnswers:   answerLength,
 			LeaveAsIs:      handles,
 			BlankAddresses: serverSaid,
+			// a tool's schemas are built when it is first called, as most of what an idle server holds is them; the server is made with
+			// server.FixedTools, and the tests build every one
+			SchemasOnFirstCall: true,
 		})
 	}
 

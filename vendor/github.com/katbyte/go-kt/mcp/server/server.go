@@ -50,6 +50,14 @@ func Instructions(own ...string) string {
 	return strings.Join(paragraphs, "\n\n")
 }
 
+// FixedTools is the capabilities of a server whose tools never change while it runs: what the SDK says unasked, less the promise to tell clients of
+// a changed tool list. A server whose registry builds schemas on first call (registry.Config.SchemasOnFirstCall) is made with it. Prompts and
+// resources, when a server has them, are still added by the SDK.
+func FixedTools() *mcp.ServerCapabilities {
+	//nolint:staticcheck // logging is on its way out of the protocol, and the SDK still says it for a server that names no capabilities
+	return &mcp.ServerCapabilities{Logging: &mcp.LoggingCapabilities{}, Tools: &mcp.ToolCapabilities{}}
+}
+
 // Options says how to serve.
 type Options struct {
 	// Listen is the address to serve Streamable HTTP on, ":8080" say. Empty serves stdio.

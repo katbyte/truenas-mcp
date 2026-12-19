@@ -41,8 +41,6 @@ var fixes = []workarounds.Workaround{
 	workarounds.DeclaredShapes(workarounds.About{Name: "truenas-pool-shapes", Service: "truenas", Bug: "a pool's expand and autotrim are described as records of no fields"}, poolFields),
 	vdevLists{},
 	datasetExtras{},
-	// a record named by labels no Go field can be named by (names.go)
-	keyedRecords{},
 	// a task's state and its last run, which the description leaves shapeless (tasks.go)
 	workarounds.DeclaredSchemas(workarounds.About{Name: "truenas-task-records", Service: "truenas", Bug: "a snapshot task's and a replication's state are described as values of no shape, and a NAS writes each the same way"}, taskShapes),
 	workarounds.DeclaredShapes(workarounds.About{Name: "truenas-task-shapes", Service: "truenas", Bug: "a task's state and its last run (job) are described as values or records of no shape, and a NAS writes the job as core.get_jobs lists one"}, taskFields),

@@ -1078,40 +1078,6 @@
       ]
     },
     {
-      "Name": "CertExtensions",
-      "SchemaName": "CertExtensions",
-      "Description": "Certificate extensions configuration for RSA certificates.",
-      "Fields": [
-        {
-          "Name": "BasicConstraints",
-          "JsonName": "BasicConstraints",
-          "Description": "Basic constraints extension configuration.",
-          "Type": {
-            "Type": "Reference",
-            "ReferenceName": "BasicConstraints2"
-          }
-        },
-        {
-          "Name": "ExtendedKeyUsage",
-          "JsonName": "ExtendedKeyUsage",
-          "Description": "Extended key usage extension configuration.",
-          "Type": {
-            "Type": "Reference",
-            "ReferenceName": "ExtendedKeyUsage2"
-          }
-        },
-        {
-          "Name": "KeyUsage",
-          "JsonName": "KeyUsage",
-          "Description": "Key usage extension configuration for client certificates.",
-          "Type": {
-            "Type": "Reference",
-            "ReferenceName": "KeyUsage2"
-          }
-        }
-      ]
-    },
-    {
       "Name": "CloudFlareSchema",
       "SchemaName": "CloudFlareSchema",
       "Fields": [

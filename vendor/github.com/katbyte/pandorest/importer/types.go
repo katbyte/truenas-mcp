@@ -1,8 +1,11 @@
 package importer
 
 import (
+	"bytes"
 	"cmp"
+	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -32,6 +35,9 @@ func (im *importer) kindOf(schemaName string) schemaKind {
 		return kindEnum
 	case s.IsUnion():
 		return kindUnion
+	case len(s.Properties) > 0 && openapi.Labelled(maps.Keys(s.Properties)):
+		// a record keyed by labels is a map, resolved where it is referenced
+		return kindAlias
 	case len(s.Properties) == 0 && len(s.AdditionalProperties) > 0 && string(s.AdditionalProperties) != "false":
 		// a named map (Emby's ProviderIdDictionary): the map, not an empty struct
 		return kindAlias
@@ -124,6 +130,16 @@ func (im *importer) typeRef(s *openapi.Schema, owner, field string) definitions.
 		item := im.typeRef(s.Items, owner, field)
 		return definitions.TypeRef{Type: definitions.List, NestedItem: &item}
 	case openapi.TypeObject, "":
+		if len(s.Properties) > 0 && openapi.Labelled(maps.Keys(s.Properties)) {
+			// a record keyed by labels, as TrueNAS's "TLS Client (e.g. Syslog, LDAP, KMIP) - EC", is a map of the one shape its values share,
+			// or of anything
+			item := definitions.TypeRef{Type: definitions.Any}
+			if shared := sharedValue(s); shared != nil {
+				item = im.typeRef(shared, owner, field)
+			}
+
+			return definitions.TypeRef{Type: definitions.Dictionary, NestedItem: &item}
+		}
 		if len(s.Properties) > 0 {
 			name := owner + field
 			im.addInlineModel(name, s)
@@ -145,6 +161,29 @@ func (im *importer) typeRef(s *openapi.Schema, owner, field string) definitions.
 
 func reference(name string) definitions.TypeRef {
 	return definitions.TypeRef{Type: definitions.Reference, ReferenceName: name}
+}
+
+// sharedValue is the one schema every property of a record has, and its other keys too when it allows them, or nil when they differ.
+func sharedValue(s *openapi.Schema) *openapi.Schema {
+	values := make([]*openapi.Schema, 0, len(s.Properties)+1)
+	for _, p := range openapi.SortedKeys(s.Properties) {
+		values = append(values, s.Properties[p])
+	}
+	if add, ok := s.Additional(); ok {
+		values = append(values, add)
+	}
+
+	first, err := json.Marshal(values[0])
+	if err != nil {
+		return nil
+	}
+	for _, v := range values[1:] {
+		if b, err := json.Marshal(v); err != nil || !bytes.Equal(b, first) {
+			return nil
+		}
+	}
+
+	return values[0]
 }
 
 // ownName is a type's name as the package writes it in a field, for a named type to stand in for: a model, enum or id by name,

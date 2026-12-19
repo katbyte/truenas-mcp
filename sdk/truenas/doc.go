@@ -40,7 +40,6 @@
 //   - truenas-pool-shapes
 //   - truenas-vdev-lists
 //   - truenas-dataset-extras
-//   - truenas-keyed-records
 //   - truenas-task-records
 //   - truenas-task-shapes
 //   - truenas-secrets

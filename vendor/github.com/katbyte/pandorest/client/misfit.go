@@ -17,6 +17,8 @@ import (
 // json.Unmarshal to keep a call useful against a server that surprises the model; the places are its to log. An answer that is
 // not JSON, or not the kind of value into is at all, is still an error.
 func ReadWhatFits(data []byte, into any) (misfits []string, err error) {
+	presize(data, into)
+
 	first := json.Unmarshal(data, into)
 	var syntax *json.SyntaxError
 	if first == nil || errors.As(first, &syntax) {

@@ -9,7 +9,9 @@
 package outside
 
 import (
+	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/katbyte/go-kt/internal/addresses"
 )
@@ -28,7 +30,16 @@ func BlankAddresses(text string) string { return addresses.Blank(text, nil) }
 // variation selectors a message can hide in, and the fillers that show as nothing. Letters, marks and spaces of every script stay; an emoji loses the
 // selector for its coloured form.
 func Text(s string, limit int) string {
-	out := make([]rune, 0, len(s))
+	// most text has nothing to take out and fits, and goes back as it came
+	if asIs(s, limit) {
+		return s
+	}
+
+	var b strings.Builder
+	b.Grow(len(s))
+
+	// kept is where a cut falls: after all but the last character the limit allows, which the ellipsis takes
+	n, kept := 0, 0
 	for _, r := range s {
 		switch {
 		case breaks(r):
@@ -37,13 +48,40 @@ func Text(s string, limit int) string {
 			continue
 		}
 
-		out = append(out, r)
-		if limit > 0 && len(out) > limit {
-			return string(out[:limit-1]) + cut
+		if n == limit-1 {
+			kept = b.Len()
+		}
+		b.WriteRune(r)
+		n++
+
+		if limit > 0 && n > limit {
+			return b.String()[:kept] + cut
 		}
 	}
 
-	return string(out)
+	return b.String()
+}
+
+// asIs reports whether Text would hand s back unchanged: nothing to take out, no byte that is not text, and no more characters than the limit.
+func asIs(s string, limit int) bool {
+	n := 0
+	for i, r := range s {
+		if breaks(r) || hidden(r) {
+			return false
+		}
+
+		// a byte that is not text is swapped for the mark for one; the mark itself, written properly, stays
+		if r == utf8.RuneError && !strings.HasPrefix(s[i:], string(utf8.RuneError)) {
+			return false
+		}
+
+		n++
+		if limit > 0 && n > limit {
+			return false
+		}
+	}
+
+	return true
 }
 
 // breaks reports whether a character ends a line or stands where a gap does, and so is read as a space: a tab, the line breaks among the control
@@ -60,6 +98,9 @@ func breaks(r rune) bool {
 // hidden reports whether a character does not show, or changes how what is around it is shown.
 func hidden(r rune) bool {
 	switch {
+	case r < utf8.RuneSelf:
+		// in ASCII only the controls and DEL, which keeps the common case off the tables below
+		return r < ' ' || r == 0x7f
 	case unicode.Is(unicode.Cc, r):
 		// the C0 and C1 control characters and DEL
 		return true

@@ -13,6 +13,7 @@ import (
 
 	"github.com/katbyte/go-kt/mcp/acctest"
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
+	"github.com/katbyte/go-kt/mcp/server"
 	"github.com/katbyte/truenas-mcp/sdk/truenastest"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -324,7 +325,7 @@ func TestAPanicInAToolIsAnErrorNotACrash(t *testing.T) {
 		return nil, none{}, nil
 	})
 
-	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil)
+	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
 	if _, err := r.queued().Register(srv, mcpregistry.Selection{EnableDelete: true}); err != nil {
 		t.Fatal(err)
 	}
@@ -385,6 +386,16 @@ func TestEveryListPagesTheSameWay(t *testing.T) {
 	}
 	if lists == 0 {
 		t.Error("no list was found to hold to the rule")
+	}
+}
+
+// A tool's schemas are built when it is first called, so one that cannot be built would fail its first caller and not the start: every one is built
+// here instead.
+func TestEveryToolsSchemasBuild(t *testing.T) {
+	t.Parallel()
+
+	if err := described(everything).CheckSchemas(); err != nil {
+		t.Error(err)
 	}
 }
 

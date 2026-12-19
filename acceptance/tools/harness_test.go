@@ -12,6 +12,7 @@ import (
 
 	"github.com/katbyte/go-kt/mcp/acctest"
 	"github.com/katbyte/go-kt/mcp/registry"
+	"github.com/katbyte/go-kt/mcp/server"
 	"github.com/katbyte/truenas-mcp/acceptance/layout"
 	"github.com/katbyte/truenas-mcp/acceptance/setup"
 	"github.com/katbyte/truenas-mcp/sdk/truenasrpc"
@@ -170,7 +171,7 @@ func connection(ctx context.Context, cred truenasrpc.Credential) (*truenasrpc.Co
 
 // served is a client session to an MCP server registering the tools the options ask for on a connection.
 func served(ctx context.Context, conn *truenasrpc.Conn, opts tools.Options) (*acctest.Suite, error) {
-	srv := mcp.NewServer(&mcp.Implementation{Name: "truenas-mcp-acceptance", Version: "test"}, nil)
+	srv := mcp.NewServer(&mcp.Implementation{Name: "truenas-mcp-acceptance", Version: "test"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
 	if _, err := tools.RegisterAll(srv, conn, opts); err != nil {
 		return nil, err
 	}

@@ -3,7 +3,8 @@
 // Each tool is added with a kind: read, write, or delete for what cannot be put back. A read-only session gets the read tools; the delete tools wait
 // for the operator to ask; toolsets, an allow list and a deny list narrow the rest. Around every call: a panic becomes an error, empty lists go out
 // as [], a line is written for each write with its credentials blanked, and a failure's words and, when asked, an answer's are cleaned of what should
-// not reach a model. The tools themselves are the application's (Config).
+// not reach a model. Once no tool has run for a while, memory no longer needed goes back to the operating system. The tools themselves are the
+// application's (Config).
 package registry
 
 import (
@@ -11,16 +12,21 @@ import (
 	"cmp"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 	"reflect"
 	"runtime/debug"
 	"slices"
 	"strings"
+	"sync"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/sirupsen/logrus"
 
 	"github.com/katbyte/go-kt/clog"
 	"github.com/katbyte/go-kt/httpc"
@@ -102,6 +108,14 @@ type Config struct {
 	// query values and fragment (outside.BlankAddresses). Other answers are left alone: a link a caller follows needs its query. BlankAddressesUnused
 	// finds a stale name.
 	BlankAddresses []string
+	// FreeMemoryAfter is how long no tool has run before the server hands the memory it no longer needs back to the operating system: after a large
+	// answer Go otherwise keeps it for minutes. 0 is DefaultFreeMemoryAfter; less than 0 never hands it back early.
+	FreeMemoryAfter time.Duration
+	// SchemasOnFirstCall lists each tool by the text of its schemas and builds what checks its arguments and answers only when the tool is first
+	// called: a server holds a fraction of the memory until then, and a client sees no difference. The server must be made with
+	// server.FixedTools as its Capabilities, or each first call tells every client the tool list changed. A schema with a fault that only building
+	// finds then fails that first call and not the start, so a server's test calls CheckSchemas.
+	SchemasOnFirstCall bool
 }
 
 // Selection is what one session asks for.
@@ -141,9 +155,9 @@ type pending struct {
 	loose         map[string]bool
 	looseAnswered map[string]bool
 	looseInput    bool
-	// answers are the JSON names the tool answers under, however deep
-	answers  map[string]bool
-	register func(*mcp.Server)
+	register      func(*mcp.Server)
+	// listed is the tool as a listing shows it, its schemas as text
+	listed func() (*mcp.Tool, error)
 }
 
 // Registry collects an application's tools before any is registered, so a selection is checked against all of them: a pattern that names no tool is
@@ -154,11 +168,17 @@ type Registry struct {
 	// leave is LeaveAsIs and quoted BlankAddresses, as sets
 	leave  map[string]bool
 	quoted map[string]bool
+	// answers are the JSON names any tool answers under, however deep
+	answers map[string]bool
+	// quiet hands memory back once no tool has run for a while
+	quiet *quiet
+	// debug takes the debug lines in place of the shared log, for a test to read them
+	debug func(format string, args ...any)
 }
 
 // New makes an empty registry.
 func New(cfg Config) *Registry {
-	r := &Registry{cfg: cfg, leave: map[string]bool{}, quoted: map[string]bool{}}
+	r := &Registry{cfg: cfg, leave: map[string]bool{}, quoted: map[string]bool{}, answers: map[string]bool{}, quiet: newQuiet(cfg.FreeMemoryAfter)}
 	for _, name := range cfg.LeaveAsIs {
 		r.leave[name] = true
 	}
@@ -196,7 +216,7 @@ func Add[In, Out any](r *Registry, kind Kind, t *mcp.Tool, h mcp.ToolHandlerFor[
 
 		answer := reflect.ValueOf(&out).Elem()
 		emptyNils(answer)
-		r.cleanAnswer(res, answer)
+		r.cleanAnswer(t.Name, res, answer)
 
 		return res, out, nil
 	}
@@ -207,6 +227,7 @@ func Add[In, Out any](r *Registry, kind Kind, t *mcp.Tool, h mcp.ToolHandlerFor[
 		delete(looseAnswered, name)
 	}
 
+	answerNames(reflect.TypeFor[Out](), r.answers, map[reflect.Type]bool{})
 	r.pending = append(r.pending, pending{
 		name:          t.Name,
 		kind:          kind,
@@ -215,9 +236,45 @@ func Add[In, Out any](r *Registry, kind Kind, t *mcp.Tool, h mcp.ToolHandlerFor[
 		loose:         loose,
 		looseAnswered: looseAnswered,
 		looseInput:    freeForm(reflect.TypeFor[In]()),
-		answers:       answerNames(reflect.TypeFor[Out](), map[string]bool{}, map[reflect.Type]bool{}),
 		register:      func(server *mcp.Server) { mcp.AddTool(server, t, wrapped) },
+		listed: func() (*mcp.Tool, error) {
+			in, err := schemaText[In](t.InputSchema)
+			if err != nil {
+				return nil, fmt.Errorf("the input schema of %s: %w", t.Name, err)
+			}
+			out, err := schemaText[Out](t.OutputSchema)
+			if err != nil {
+				return nil, fmt.Errorf("the output schema of %s: %w", t.Name, err)
+			}
+
+			listed := *t
+			listed.InputSchema, listed.OutputSchema = in, out
+
+			return &listed, nil
+		},
 	})
+}
+
+// schemaText is the schema the SDK would work out for a type, as text: the given one when the application set its own, and none for an untyped value.
+func schemaText[T any](given any) (any, error) {
+	t := reflect.TypeFor[T]()
+	if given != nil || t == reflect.TypeFor[any]() {
+		return given, nil
+	}
+	if t.Kind() == reflect.Pointer {
+		t = t.Elem()
+	}
+
+	schema, err := jsonschema.ForType(t, &jsonschema.ForOptions{})
+	if err != nil {
+		return nil, err
+	}
+	text, err := json.Marshal(schema)
+	if err != nil {
+		return nil, err
+	}
+
+	return json.RawMessage(text), nil
 }
 
 // freeForm reports whether a type carries names of someone else's choosing: a map, an untyped value, or a list of either.
@@ -264,13 +321,13 @@ func jsonName(f reflect.StructField) string {
 }
 
 // answerNames adds to names the JSON names a type answers under, however deep; seen stops a type that holds itself from looping.
-func answerNames(t reflect.Type, names map[string]bool, seen map[reflect.Type]bool) map[string]bool {
+func answerNames(t reflect.Type, names map[string]bool, seen map[reflect.Type]bool) {
 	switch t.Kind() {
 	case reflect.Pointer, reflect.Slice, reflect.Array, reflect.Map:
 		answerNames(t.Elem(), names, seen)
 	case reflect.Struct:
 		if seen[t] {
-			return names
+			return
 		}
 		seen[t] = true
 		for f := range t.Fields() {
@@ -285,8 +342,6 @@ func answerNames(t reflect.Type, names map[string]bool, seen map[reflect.Type]bo
 		}
 	default:
 	}
-
-	return names
 }
 
 // LeaveAsIsUnused is the names in Config.LeaveAsIs that no tool answers a field under, for a server's test to hold to none: a name left behind by a
@@ -300,7 +355,7 @@ func (r *Registry) BlankAddressesUnused() []string { return r.unused(r.cfg.Blank
 func (r *Registry) unused(names []string) []string {
 	var unused []string
 	for _, name := range names {
-		if !slices.ContainsFunc(r.pending, func(p pending) bool { return p.answers[name] }) {
+		if !r.answers[name] {
 			unused = append(unused, name)
 		}
 	}
@@ -310,19 +365,53 @@ func (r *Registry) unused(names []string) []string {
 
 // cleanAnswer cleans a tool's answer in place as the Config asks: every piece of text (CleanAnswers), and the addresses under the named fields
 // (BlankAddresses).
-func (r *Registry) cleanAnswer(res *mcp.CallToolResult, answer reflect.Value) {
+func (r *Registry) cleanAnswer(name string, res *mcp.CallToolResult, answer reflect.Value) {
 	if r.cfg.CleanAnswers <= 0 && len(r.quoted) == 0 {
 		return
 	}
 
+	// only while someone is looking is what cleaning changed counted, to say which tool's answers arrive with what should not reach a model
+	text, debugf := r.cleaned, r.debugf()
+	var cut, changed int
+	if debugf != nil {
+		text = func(s string) string {
+			out := r.cleaned(s)
+			switch {
+			case out == s:
+			case strings.HasSuffix(out, "…") && utf8.RuneCountInString(out) == r.cfg.CleanAnswers:
+				cut++
+			default:
+				changed++
+			}
+
+			return out
+		}
+	}
+
 	if res != nil {
 		for _, c := range res.Content {
-			if text, ok := c.(*mcp.TextContent); ok {
-				text.Text = r.cleaned(text.Text)
+			if content, ok := c.(*mcp.TextContent); ok {
+				content.Text = text(content.Text)
 			}
 		}
 	}
-	r.clean(answer, r.cleaned)
+	r.clean(answer, text)
+
+	if cut+changed > 0 {
+		debugf("%s answer, by piece of text: %d cut short, %d cleaned of what does not show", name, cut, changed)
+	}
+}
+
+// debugf is where a line for someone looking into the server goes, or nil when no one is: the shared log once it shows debug lines.
+func (r *Registry) debugf() func(format string, args ...any) {
+	switch {
+	case r.debug != nil:
+		return r.debug
+	case clog.Log.IsLevelEnabled(logrus.DebugLevel):
+		return clog.Log.Debugf
+	}
+
+	return nil
 }
 
 // cleaned is a piece of text cleaned when CleanAnswers asks, else as it was.
@@ -351,19 +440,16 @@ func (r *Registry) clean(v reflect.Value, text func(string) string) {
 			r.clean(v.Elem(), text)
 		}
 	case reflect.Interface:
-		// what an interface holds cannot be changed where it is, so a copy is cleaned and put in its place
-		if v.IsNil() || !v.CanSet() {
+		if !v.CanSet() {
 			return
 		}
-		held := reflect.New(v.Elem().Type()).Elem()
-		held.Set(v.Elem())
-		r.clean(held, text)
-		v.Set(held)
+		if cleaned, changed := r.cleanHeld(v, text); changed {
+			v.Set(cleaned)
+		}
 	case reflect.Struct:
-		for i := range v.NumField() {
-			f := v.Type().Field(i)
-			if name := jsonName(f); name != "-" && (f.IsExported() || f.Anonymous) && !r.leave[name] {
-				r.clean(v.Field(i), r.under(name, text))
+		for _, f := range fieldsOf(v.Type()) {
+			if !r.leave[f.name] {
+				r.clean(v.Field(f.index), r.under(f.name, text))
 			}
 		}
 	case reflect.Slice, reflect.Array:
@@ -377,6 +463,35 @@ func (r *Registry) clean(v reflect.Value, text func(string) string) {
 	default:
 		// a number, a flag: nothing to clean
 	}
+}
+
+// field is a struct field an answer is under: where it is in the struct and the name it is answered under.
+type field struct {
+	index int
+	name  string
+}
+
+// answered is fieldsOf's work by type, done once for each: reading a type's fields afresh for every value in an answer made garbage of each.
+var answered sync.Map
+
+// fieldsOf is the fields of a struct type that are answered, exported or embedded and not kept out, with their names.
+func fieldsOf(t reflect.Type) []field {
+	if known, ok := answered.Load(t); ok {
+		if fields, isFields := known.([]field); isFields {
+			return fields
+		}
+	}
+
+	var out []field
+	for i := range t.NumField() {
+		f := t.Field(i)
+		if name := jsonName(f); name != "-" && (f.IsExported() || f.Anonymous) {
+			out = append(out, field{index: i, name: name})
+		}
+	}
+	answered.Store(t, out)
+
+	return out
 }
 
 // under is what to do to the text under a name: unquoted for a BlankAddresses name, otherwise whatever was being done above.
@@ -405,31 +520,80 @@ func (r *Registry) cleanMap(v reflect.Value, text func(string) string) {
 		return
 	}
 
-	named := v.Type().Key().Kind() == reflect.String
-	keys := v.MapKeys()
-	if named {
-		slices.SortFunc(keys, func(a, b reflect.Value) int { return cmp.Compare(a.String(), b.String()) })
+	named, deep := v.Type().Key().Kind() == reflect.String, holdsText(v.Type().Elem())
+	if !named && !deep {
+		return
 	}
-	for _, k := range keys {
-		if named && r.leave[k.String()] {
+
+	// each entry is read into these two in turn, rather than copied out afresh
+	key, value := reflect.New(v.Type().Key()).Elem(), reflect.New(v.Type().Elem()).Elem()
+	var renamed []string
+	for entry := v.MapRange(); entry.Next(); {
+		key.SetIterKey(entry)
+		if named && r.leave[key.String()] {
 			continue
 		}
 
-		below := text
-		if named {
-			below = r.under(k.String(), text)
-		}
-		held := reflect.New(v.Type().Elem()).Elem()
-		held.Set(v.MapIndex(k))
-		r.clean(held, below)
+		if deep {
+			below := text
+			if named {
+				below = r.under(key.String(), text)
+			}
 
-		if named {
-			if cleaned := reflect.ValueOf(r.cleaned(k.String())).Convert(k.Type()); cleaned.String() != k.String() && !v.MapIndex(cleaned).IsValid() {
-				v.SetMapIndex(k, reflect.Value{})
-				k = cleaned
+			value.SetIterValue(entry)
+			if cleaned, changed := r.cleanHeld(value, below); changed {
+				v.SetMapIndex(key, cleaned)
 			}
 		}
-		v.SetMapIndex(k, held)
+
+		if named && r.cleaned(key.String()) != key.String() {
+			renamed = append(renamed, key.String())
+		}
+	}
+
+	// keys are renamed once the walk is done, and in order, so two that clean to one key keep the same one each run
+	slices.Sort(renamed)
+	for _, name := range renamed {
+		from, to := reflect.ValueOf(name).Convert(key.Type()), reflect.ValueOf(r.cleaned(name)).Convert(key.Type())
+		if !v.MapIndex(to).IsValid() {
+			v.SetMapIndex(to, v.MapIndex(from))
+			v.SetMapIndex(from, reflect.Value{})
+		}
+	}
+}
+
+// cleanHeld cleans a value that cannot be changed where it is, a map's or an interface's, and gives back what to put in its place, or false when
+// nothing needs putting back: what is reached through a map, a pointer or a list is cleaned where it is, and text that comes out the same stays.
+func (r *Registry) cleanHeld(v reflect.Value, text func(string) string) (reflect.Value, bool) {
+	held := v
+	if v.Kind() == reflect.Interface {
+		if v.IsNil() {
+			return v, false
+		}
+		held = v.Elem()
+	}
+
+	switch held.Kind() {
+	case reflect.Map, reflect.Pointer, reflect.Slice:
+		r.clean(held, text)
+
+		return v, false
+	case reflect.String:
+		s := text(held.String())
+		if s == held.String() {
+			return v, false
+		}
+
+		return reflect.ValueOf(s).Convert(held.Type()), true
+	case reflect.Struct, reflect.Array:
+		cleaned := reflect.New(held.Type()).Elem()
+		cleaned.Set(held)
+		r.clean(cleaned, text)
+
+		return cleaned, true
+	default:
+		// a number, a flag: nothing to clean
+		return v, false
 	}
 }
 
@@ -510,8 +674,8 @@ func emptyNils(v reflect.Value) {
 			emptyNils(v.Elem())
 		}
 	case reflect.Struct:
-		for _, f := range v.Fields() {
-			emptyNils(f)
+		for i := range v.NumField() { //nolint:modernize // Fields reads each field's description too, which made garbage of every field of every answer
+			emptyNils(v.Field(i))
 		}
 	case reflect.Slice:
 		if v.IsNil() {
@@ -521,8 +685,14 @@ func emptyNils(v reflect.Value) {
 
 			return
 		}
-		for i := range v.Len() {
-			emptyNils(v.Index(i))
+
+		// a list of text or numbers has nothing in it to fill
+		switch v.Type().Elem().Kind() {
+		case reflect.Pointer, reflect.Struct, reflect.Slice, reflect.Map:
+			for i := range v.Len() {
+				emptyNils(v.Index(i))
+			}
+		default:
 		}
 	case reflect.Map:
 		if v.IsNil() && v.CanSet() {
@@ -542,16 +712,31 @@ func (r *Registry) Register(server *mcp.Server, sel Selection) ([]string, error)
 
 	var registered []string
 	tools := map[string]pending{}
+	first := map[string]*firstCall{}
 	for _, p := range r.pending {
 		if !keep[p.name] {
 			continue
 		}
-		p.register(server)
+
+		if r.cfg.SchemasOnFirstCall {
+			listed, err := p.listed()
+			if err != nil {
+				return nil, err
+			}
+			// what stands in until the first call, which swaps the whole tool in before the call reaches it (calls)
+			server.AddTool(listed, func(context.Context, *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+				return nil, fmt.Errorf("%s was called before it was made ready", p.name)
+			})
+			first[p.name] = new(firstCall)
+		} else {
+			p.register(server)
+		}
+
 		registered = append(registered, p.name)
 		tools[p.name] = p
 	}
 	slices.Sort(registered)
-	server.AddReceivingMiddleware(r.calls(tools))
+	server.AddReceivingMiddleware(r.calls(server, tools, first))
 
 	return registered, nil
 }
@@ -575,16 +760,37 @@ const (
 
 // calls stands between a client and every call, the one place that sees a call refused before the tool ran and every failure whoever worded it. It
 // names the arguments a tool takes to a caller who sent a wrong one, blanks addresses in a failure (hideAddresses), and writes the line for a write.
-func (r *Registry) calls(tools map[string]pending) mcp.Middleware {
+func (r *Registry) calls(server *mcp.Server, tools map[string]pending, first map[string]*firstCall) mcp.Middleware {
 	return func(next mcp.MethodHandler) mcp.MethodHandler {
 		return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
 			call, ok := req.(*mcp.CallToolRequest)
 			if method != "tools/call" || !ok || call.Params == nil {
 				return next(ctx, method, req)
 			}
+
+			r.quiet.started()
+			defer r.quiet.ended()
+
 			p, known := tools[call.Params.Name]
 			if !known {
 				return next(ctx, method, req)
+			}
+
+			// a tool listed by the text of its schemas is made whole the first time it is called, and stays so
+			if f := first[p.name]; f != nil {
+				f.once.Do(func() {
+					start := time.Now()
+					f.err = built(p, server)
+
+					if debugf := r.debugf(); debugf != nil && f.err == nil {
+						debugf("%s was called for the first time: building its schemas took %s", p.name, time.Since(start).Round(time.Microsecond))
+					}
+				})
+				if f.err != nil {
+					r.logError("the schemas of a tool could not be built: %v", f.err)
+
+					return nil, fmt.Errorf("the schemas of a tool could not be built: %w", f.err)
+				}
 			}
 
 			result, err := next(ctx, method, req)
@@ -814,6 +1020,38 @@ func (r *Registry) logWrite(p pending, arguments json.RawMessage, outcome string
 		return
 	}
 	log("%s %s %s %s", p.kind, p.name, outcome, sent)
+}
+
+// firstCall is the making whole of one tool listed by the text of its schemas, done once, and what went wrong if it could not be.
+type firstCall struct {
+	once sync.Once
+	err  error
+}
+
+// CheckSchemas builds every tool whole, as its first call would under SchemasOnFirstCall, and says which could not be: for a server's test, so a
+// schema that only building faults fails there and not on a caller.
+func (r *Registry) CheckSchemas() error {
+	scratch := mcp.NewServer(&mcp.Implementation{Name: "check", Version: "0"}, nil)
+
+	faults := make([]error, 0, len(r.pending))
+	for _, p := range r.pending {
+		faults = append(faults, built(p, scratch))
+	}
+
+	return errors.Join(faults...)
+}
+
+// built registers one tool whole, and gives what the SDK refused it with as an error: it panics.
+func built(p pending, server *mcp.Server) (err error) {
+	defer func() {
+		if refused := recover(); refused != nil {
+			err = fmt.Errorf("%s: %v", p.name, refused)
+		}
+	}()
+
+	p.register(server)
+
+	return nil
 }
 
 // Describe lists what a selection would register without registering it, by the same choice Register makes, so help cannot drift from service.

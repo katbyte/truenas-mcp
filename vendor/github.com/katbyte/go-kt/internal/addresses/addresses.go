@@ -20,6 +20,11 @@ var closers = map[byte]byte{'[': ']', '(': ')', '{': '}'}
 // hidden when given. An address inside brackets ends at the closing one; any other mark against its end goes with the value. A secret in the path has
 // no rule to find it.
 func Blank(text string, hidden func(string)) string {
+	// most text holds no address, which is told without the search for one
+	if !strings.Contains(text, "://") {
+		return text
+	}
+
 	places := found.FindAllStringIndex(text, -1)
 	if places == nil {
 		return text

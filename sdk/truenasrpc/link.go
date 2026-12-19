@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+	"github.com/katbyte/pandorest/client"
 )
 
 // The longest message a TrueNAS reads: one longer ends the connection for every call on it, so it is refused here before it is sent. The few methods
@@ -60,7 +61,8 @@ type reply struct {
 	err    *Error
 }
 
-// request and response are a call and its answer as JSON-RPC 2.0 writes them.
+// request and response are a call and its answer as JSON-RPC 2.0 writes them. An answer's result is not in response: it is taken out of the frame
+// uncopied, as a large one would otherwise be held twice.
 type request struct {
 	JSONRPC string `json:"jsonrpc"`
 	ID      int64  `json:"id"`
@@ -72,7 +74,6 @@ type response struct {
 	ID     *int64          `json:"id"`
 	Method string          `json:"method"`
 	Params json.RawMessage `json:"params"`
-	Result json.RawMessage `json:"result"`
 	Error  *struct {
 		Code    int      `json:"code"`
 		Message string   `json:"message"`
@@ -165,7 +166,7 @@ func (*link) read1(method string, r reply, into any) error {
 	if into == nil {
 		return nil
 	}
-	if err := json.Unmarshal(r.result, into); err != nil {
+	if err := client.ReadAnswer(r.result, into); err != nil {
 		return fmt.Errorf("%s: the TrueNAS's answer is not what was expected: %w", method, err)
 	}
 
@@ -208,7 +209,7 @@ func (l *link) read(ctx context.Context) {
 		l.conn.trace("<-", w.method, frame)
 		w.free()
 
-		r := reply{result: msg.Result}
+		r := reply{result: client.Member(frame, "result")}
 		if msg.Error != nil {
 			r.err = &Error{Method: w.method, Code: msg.Error.Code, Message: l.conn.scrub(msg.Error.Message, scrubbed)}
 			if d := msg.Error.Data; d != nil {

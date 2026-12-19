@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **The server holds less memory.** About a fifth less, idle and through a large answer, and it hands back what it used after 30 quiet seconds.
+
 ## v0.4.0 (2026-12-15)
 
 ### Changed

@@ -13,6 +13,7 @@ import (
 	"math"
 	"net"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -54,6 +55,9 @@ type Options struct {
 	TraceBody int
 	// Base is what sends the requests, under the retries and the trace; nil is NewBaseTransport. A test or a proxy hands in its own.
 	Base http.RoundTripper
+	// IgnoreAnswerLength has Fetch read every answer as it comes, whatever length it states: for an API that states them wrong, which Fetch says in the log
+	// when it meets one. An answer is otherwise read into one piece of the length it states, at half the memory.
+	IgnoreAnswerLength bool
 }
 
 // Retry is when a request is sent again and how long after. The zero value is three tries, a second then two apart, for a 502, 503 or 504 and for a
@@ -189,17 +193,17 @@ func (c *Client) Fetch(req *http.Request, limit int64) (*http.Response, []byte, 
 			return nil, nil, err
 		}
 
-		// one byte past the limit is read to know the answer went on; the largest limit there is has no byte past it, and is no limit
-		var answer io.Reader = resp.Body
-		if limit < math.MaxInt64 {
-			answer = io.LimitReader(resp.Body, limit+1)
+		read := sized
+		if c.o.IgnoreAnswerLength {
+			read = gathered
 		}
-		body, err := io.ReadAll(answer)
+		body, err := read(resp, limit)
 		_ = resp.Body.Close()
 		if err == nil {
 			if int64(len(body)) > limit {
 				return resp, nil, fmt.Errorf("%w: over %s, more than this client reads", ErrTooLarge, size(limit))
 			}
+			c.noteLength(resp, len(body))
 
 			return resp, body, nil
 		}
@@ -214,6 +218,74 @@ func (c *Client) Fetch(req *http.Request, limit int64) (*http.Response, []byte, 
 		if !sleep(req.Context(), wait) {
 			return resp, nil, errors.Join(req.Context().Err(), err)
 		}
+	}
+}
+
+// gathered is an answer's body read as it comes, whole, or up to one byte past the limit so a longer one is known for what it is. It costs about
+// twice the answer's size.
+func gathered(resp *http.Response, limit int64) ([]byte, error) {
+	// the largest limit there is has no byte past it, and is no limit
+	if limit == math.MaxInt64 {
+		return io.ReadAll(resp.Body)
+	}
+
+	return io.ReadAll(io.LimitReader(resp.Body, limit+1))
+}
+
+// sized is an answer's body as gathered gives it, at half the cost for an answer that says how long it is and fits: that one is read into one piece
+// of that size. What it says only sizes the read; an answer shorter or longer is still read as it came.
+func sized(resp *http.Response, limit int64) ([]byte, error) {
+	if resp.ContentLength <= 0 || resp.ContentLength > limit || resp.Body == http.NoBody {
+		return gathered(resp, limit)
+	}
+
+	// what is left of the limit once the piece is full is one byte past it at most, as in gathered
+	var answer io.Reader = resp.Body
+	if limit < math.MaxInt64 {
+		answer = io.LimitReader(resp.Body, limit+1)
+	}
+
+	body := make([]byte, resp.ContentLength)
+	for n := 0; n < len(body); {
+		m, err := answer.Read(body[n:])
+		n += m
+
+		// an answer that ends early and says nothing of it is taken as it came, as it always was
+		if errors.Is(err, io.EOF) {
+			return body[:n], nil
+		}
+		if err != nil {
+			return body[:n], err
+		}
+	}
+
+	// an answer longer than it said is still read whole
+	var more [1]byte
+	if _, err := io.ReadFull(answer, more[:]); err != nil {
+		if errors.Is(err, io.EOF) {
+			err = nil
+		}
+
+		return body, err
+	}
+	rest, err := io.ReadAll(answer)
+
+	return slices.Concat(body, more[:], rest), err
+}
+
+// largeAnswer is the size from which an answer that stated no length is worth a line in the log.
+const largeAnswer = 1 << 20
+
+// noteLength logs an answer that was not the length it said, and a large one that said none. The first is an API to set IgnoreAnswerLength for; the second
+// was read at about twice its size, and shows whether a server's answers gain from stating one.
+func (c *Client) noteLength(resp *http.Response, came int) {
+	switch stated := resp.ContentLength; {
+	case stated >= 0 && int64(came) != stated && resp.Request != nil && resp.Request.Method != http.MethodHead:
+		c.debugf("%s answer said it was %d bytes and %d came", c.o.Name, stated, came)
+	case stated < 0 && came >= largeAnswer && resp.Uncompressed:
+		c.debugf("%s answer of %d bytes was sent compressed and so stated no length: reading it took about twice its size", c.o.Name, came)
+	case stated < 0 && came >= largeAnswer:
+		c.debugf("%s answer of %d bytes stated no length: reading it took about twice its size", c.o.Name, came)
 	}
 }
 

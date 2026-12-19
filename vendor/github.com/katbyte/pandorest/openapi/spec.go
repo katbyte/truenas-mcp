@@ -7,6 +7,7 @@ package openapi
 import (
 	"encoding/json"
 	"fmt"
+	"iter"
 	"maps"
 	"os"
 	"slices"
@@ -528,6 +529,33 @@ func (p Place) Matches(where, path string) bool {
 	default:
 		return path == p.Path
 	}
+}
+
+// Labelled reports whether a record's property names hold one Go cannot read into a field, such as a label with a comma in it. Such a
+// record is read as a map.
+func Labelled(names iter.Seq[string]) bool {
+	for p := range names {
+		if !tagName(p) {
+			return true
+		}
+	}
+
+	return false
+}
+
+// tagName reports whether a json tag can hold a property's name. The rule is encoding/json's: past it, a comma starts the tag's options and
+// a quote or backslash ends or breaks it.
+func tagName(p string) bool {
+	if p == "" {
+		return false
+	}
+	for _, c := range p {
+		if !unicode.IsLetter(c) && !unicode.IsDigit(c) && !strings.ContainsRune("!#$%&()*+-./:;<=>?@[]^_{|}~ ", c) {
+			return false
+		}
+	}
+
+	return true
 }
 
 // Camel joins the alphanumeric pieces of s, upper-casing the first letter of

@@ -4,6 +4,8 @@ import (
 	"reflect"
 	"strconv"
 	"time"
+
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 )
 
 // Instructions are what a client is told on connecting, after what go-kt says of every server: the rules that hold between these tools, said once so
@@ -37,12 +39,7 @@ type pageOut struct {
 // args settles the limit and offset the way every list takes them: the default when no limit is given, never more than maxLimit, never before the
 // start.
 func (p pageIn) args() (limit, offset int) {
-	limit = p.Limit
-	if limit <= 0 {
-		limit = defaultLimit
-	}
-
-	return min(limit, maxLimit), max(p.Offset, 0)
+	return min(mcpregistry.LimitOr(p.Limit, defaultLimit), maxLimit), max(p.Offset, 0)
 }
 
 // pageRows is one page of a list held whole: at most limit rows from offset, and where they sit in the whole.
@@ -56,12 +53,7 @@ func pageRows[T any](all []T, in pageIn) ([]T, pageOut) {
 
 // paged is where a page of n rows from offset sits in a list of total rows.
 func paged(offset, n, total int) pageOut {
-	out := pageOut{Total: total, Offset: offset}
-	if n > 0 && offset+n < total {
-		out.NextOffset = offset + n
-	}
-
-	return out
+	return pageOut{Total: total, Offset: offset, NextOffset: mcpregistry.NextOffset(offset, n, total)}
 }
 
 // when is a moment as an answer gives one, RFC 3339 in UTC, or "" for none.

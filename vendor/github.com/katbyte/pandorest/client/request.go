@@ -187,10 +187,9 @@ func (r *Request) SetBody(body io.Reader, contentType string) error {
 	return nil
 }
 
-// Execute sends the request. The response is returned whenever the server
-// answered, including with a *StatusError, so the caller can read its status
-// and body. Its body is held (and readable again) unless the request streams
-// a successful response, which is then the caller's to read and close.
+// Execute sends the request. The response is returned whenever the server answered, including with a *StatusError, so the caller can read its
+// status and body. Its body is held, and readable again until Unmarshal decodes it, unless the request streams a successful response, which is
+// then the caller's to read and close.
 func (r *Request) Execute(ctx context.Context) (*Response, error) {
 	req := r.WithContext(ctx)
 	if r.StreamResponse {
@@ -313,9 +312,10 @@ func (r *Request) statusError(resp *http.Response, body []byte) *StatusError {
 type Response struct {
 	*http.Response
 
-	// body is the answer when it was read whole; a stream has none
-	body []byte
-	held bool
+	// body is the answer when it was read whole, until it is read into a model and let go; a stream has none
+	body  []byte
+	held  bool
+	spent bool
 	// client is the one that asked, whose secrets an error must not repeat
 	client *Client
 }
@@ -327,16 +327,27 @@ func held(resp *http.Response, body []byte, c *Client) *Response {
 	return &Response{Response: resp, body: body, held: true, client: c}
 }
 
-// Unmarshal decodes the JSON body into model, leaving the body readable
-// again. An empty body leaves model as it is.
+// Unmarshal decodes the JSON body into model, then lets the body go, so a large answer is not held twice while the caller works on it. An empty
+// body leaves model as it is. One that does not decode is kept, to be read again.
 func (r *Response) Unmarshal(model any) error {
 	if err := r.hold(); err != nil {
 		return err
 	}
 
+	if err := r.decode(model); err != nil {
+		return err
+	}
+	r.release()
+
+	return nil
+}
+
+// decode reads the held body into model, leaving out what does not fit when the client was made to.
+func (r *Response) decode(model any) error {
 	if len(bytes.TrimSpace(r.body)) == 0 {
 		return nil
 	}
+
 	if r.client != nil && r.client.misfits != nil {
 		misfits, err := ReadWhatFits(r.body, model)
 		if len(misfits) > 0 && err == nil {
@@ -346,6 +357,8 @@ func (r *Response) Unmarshal(model any) error {
 			return nil
 		}
 	}
+
+	presize(r.body, model)
 	if err := json.Unmarshal(r.body, model); err != nil {
 		return fmt.Errorf("%s %s: the answer is not what this client reads there (%w): %s", r.Request.Method, r.Request.URL.Path, err, r.client.redact(httpc.Preview(r.body)))
 	}
@@ -353,10 +366,8 @@ func (r *Response) Unmarshal(model any) error {
 	return nil
 }
 
-// Text sets into to the body as it was sent, for an operation that answers
-// short text and not JSON, leaving the body readable again. What the server
-// calls the answer is not looked at: one that sends bare text may label it
-// JSON.
+// Text sets into to the body as it was sent, for an operation that answers short text and not JSON, leaving the body readable again: being short,
+// it costs little to keep. What the server calls the answer is not looked at: one that sends bare text may label it JSON.
 func (r *Response) Text(into *string) error {
 	if err := r.hold(); err != nil {
 		return err
@@ -366,9 +377,32 @@ func (r *Response) Text(into *string) error {
 	return nil
 }
 
-// hold reads the body whole, if it has not been, and leaves it readable
-// again.
+// keepAnswers marks a context whose answers stay readable once decoded.
+type keepAnswers struct{}
+
+// KeepAnswers returns ctx marked so that an answer read into its model stays in HttpResponse.Body, for a caller that reads it raw as well, as the
+// sweep does.
+func KeepAnswers(ctx context.Context) context.Context {
+	return context.WithValue(ctx, keepAnswers{}, true)
+}
+
+// release lets the body go once it has been read into what the caller asked for, unless the request's context keeps it. Reading it a second time
+// is an error rather than an empty answer.
+func (r *Response) release() {
+	if r.Request != nil && r.Request.Context().Value(keepAnswers{}) != nil {
+		return
+	}
+
+	r.body, r.spent = nil, true
+	r.Body = http.NoBody
+}
+
+// hold reads the body whole, if it has not been, and leaves it readable again.
 func (r *Response) hold() error {
+	if r.spent {
+		return fmt.Errorf("%s %s: the answer was read once already, and let go", r.Request.Method, r.Request.URL.Path)
+	}
+
 	if !r.held {
 		body, err := io.ReadAll(io.LimitReader(r.Body, DefaultMaxResponse))
 		_ = r.Body.Close()

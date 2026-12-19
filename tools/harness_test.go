@@ -6,6 +6,7 @@ import (
 
 	"github.com/katbyte/go-kt/mcp/acctest"
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
+	"github.com/katbyte/go-kt/mcp/server"
 	"github.com/katbyte/truenas-mcp/sdk/truenasrpc"
 	"github.com/katbyte/truenas-mcp/sdk/truenastest"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -34,7 +35,7 @@ func connected(t *testing.T, nas *truenastest.NAS) *truenasrpc.Conn {
 func session(t *testing.T, nas *truenastest.NAS, opts Options) *acctest.Suite {
 	t.Helper()
 
-	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil)
+	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
 	opts.Toolsets = []string{mcpregistry.All}
 	if _, err := RegisterAll(srv, connected(t, nas), opts); err != nil {
 		t.Fatal(err)
