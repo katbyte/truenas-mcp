@@ -1,7 +1,7 @@
 // Command testnas is the part of making a throwaway TrueNAS that a shell cannot do. .scripts/testenv.sh runs the virtual machine and calls this
 // for the conversations: with TrueNAS's installer, which is driven with nobody at the keyboard, and with the NAS that results.
 //
-//	testnas install   -installer ws://127.0.0.1:18080/ws -boot-bytes 17179869184
+//	testnas install   -installer ws://127.0.0.1:18480/ws -boot-bytes 17179869184
 //	testnas wait      -server https://127.0.0.1:18443 -certificate-file nas.pem
 //	testnas provision -server https://127.0.0.1:18443 -certificate-file nas.pem
 //	testnas screen    -monitor run/monitor.sock -file run/screen.ppm
@@ -54,7 +54,7 @@ func run(args []string) error {
 
 	switch args[0] {
 	case "install":
-		address := flags.String("installer", "ws://127.0.0.1:18080/ws", "where the installer answers")
+		address := flags.String("installer", "ws://127.0.0.1:18480/ws", "where the installer answers")
 		bootBytes := flags.Int64("boot-bytes", 0, "the size in bytes of the one disk to install onto")
 		answerWithin := flags.Duration("answer-within", 10*time.Minute, "how long the installer has to start answering")
 		if err := flags.Parse(args[1:]); err != nil {
