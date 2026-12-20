@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.4.2 (2026-12-20)
+
+### Changed
+
+- **A quiet server hands back a little more memory after a large answer.** Built on go-kt 0.9.9.
+
 ## v0.4.1 (2026-12-20)
 
 ### Changed
