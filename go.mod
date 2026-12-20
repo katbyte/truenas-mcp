@@ -5,7 +5,7 @@ go 1.27.0
 require (
 	github.com/coder/websocket v1.8.16
 	github.com/gookit/color v1.6.3
-	github.com/katbyte/go-kt v0.9.8
+	github.com/katbyte/go-kt v0.9.9
 	github.com/katbyte/pandorest v0.17.0
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/sirupsen/logrus v1.10.2

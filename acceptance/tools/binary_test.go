@@ -169,20 +169,13 @@ func toolNamesOf(t *testing.T, session *mcp.ClientSession) []string {
 	return listed
 }
 
-// through calls a tool that takes no arguments over the session and returns what it answered.
+// through calls a tool that takes no arguments over the session and returns what it answered, held to what the tool says it answers.
 func through(t *testing.T, session *mcp.ClientSession, tool string) map[string]any {
 	t.Helper()
 
-	res, err := session.CallTool(t.Context(), &mcp.CallToolParams{Name: tool})
+	out, err := acctest.Over(t.Context(), session).Invoke(tool, nil)
 	if err != nil {
-		t.Fatal(err)
-	}
-	if res.IsError {
-		t.Fatalf("%s through the binary: %v", tool, said(res))
-	}
-	out, isObject := acctest.Answer(res.StructuredContent)
-	if !isObject {
-		t.Fatalf("%s through the binary answered %v", tool, res.StructuredContent)
+		t.Fatalf("through the binary: %v", err)
 	}
 
 	return out

@@ -1,6 +1,7 @@
 package registry
 
 import (
+	"runtime"
 	"runtime/debug"
 	"sync"
 	"time"
@@ -33,7 +34,14 @@ func newQuiet(after time.Duration) *quiet {
 		after = DefaultFreeMemoryAfter
 	}
 
-	return &quiet{after: after, free: debug.FreeOSMemory}
+	return &quiet{after: after, free: handBack}
+}
+
+// handBack collects twice before handing the memory back: what Go keeps for reuse, such as the buffer a large answer was written in, outlives one
+// collection, and was most of what a server went on holding.
+func handBack() {
+	runtime.GC() //nolint:revive // call-to-gc: the first of the two collections, on a server with nothing to do
+	debug.FreeOSMemory()
 }
 
 // started notes that something a client asked is being answered, which ends the quiet.
