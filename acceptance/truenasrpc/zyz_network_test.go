@@ -112,7 +112,14 @@ func TestAChangeToTheNetworkWaitsToBeAppliedAndIsTakenBack(t *testing.T) {
 	if len(after) != len(before) {
 		t.Errorf("with the change taken back the NAS lists %+v, and before it %+v", after, before)
 	}
-	if err := reader(t).Call(ctx, "system.info", nil, nil); err != nil {
+	// a connection open through the change can be left unanswered long enough to be taken for gone, and is dialled again on the next call
+	only := reader(t)
+	var err error
+	if !eventually(ctx, time.Minute, func() bool {
+		err = only.Call(ctx, "system.info", nil, nil)
+
+		return err == nil
+	}) {
 		t.Errorf("with the change taken back, the NAS no longer answers the user who may only read: %v", err)
 	}
 }
