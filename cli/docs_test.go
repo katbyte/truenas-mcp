@@ -14,6 +14,7 @@ import (
 
 	"github.com/katbyte/go-kt/mcp/acctest"
 	"github.com/katbyte/go-kt/mcp/registry"
+	"github.com/katbyte/go-kt/mcp/server"
 	"github.com/katbyte/go-kt/pointer"
 	"github.com/katbyte/truenas-mcp/sdk/truenasrpc"
 	"github.com/katbyte/truenas-mcp/sdk/truenastest"
@@ -39,7 +40,7 @@ func tokensOf(t *testing.T) map[string]float64 {
 	}
 	t.Cleanup(func() { _ = conn.Close() })
 
-	srv := mcp.NewServer(&mcp.Implementation{Name: "docs", Version: "0"}, nil)
+	srv := mcp.NewServer(&mcp.Implementation{Name: "docs", Version: "0"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
 	if _, err := tools.RegisterAll(srv, conn, tools.Options{Toolsets: []string{registry.All}, EnableWrite: true, EnableDelete: true}); err != nil {
 		t.Fatal(err)
 	}

@@ -1,3 +1,23 @@
+## v0.17.0 (2026-12-19)
+
+- **Reading an answer that was let go now fails and says why.** Before, it read as empty; `client.KeepAnswers(ctx)` keeps it.
+- **A queued command reads back as its own type.** Set `Body` on `Commands`, then call `As<Name>Command()`.
+- **A record turns into named values and back.** `client.ToMap` and `client.FromMap`; `client.Whole` puts back a switch left off.
+- **Settings kept as named fields can be read and set by name.** Set `Settings`, then use `FieldText`, `SetFields` and the like.
+- **`UndeclaredProperties` and `DeclaredShapes` reach inside an answer.** Name the call and the place: `GET /api/activity events[]`.
+- **Proxmox Backup Server and Proxmox VE can be generated from.** Set `Document: config.ProxmoxDocument`, `AnswerIn: "data"` and `Auth: "PBSToken"` or `"PVEToken"`.
+- **Errors are easier to read.** `client.MessagesIn` reads a server's error words; `client.ErrorBody` reads the whole body as your type.
+- **One call's options can be made from another's.** `OptionsFrom` adds a `For<Call>()` copy of every option they share.
+- **A record can be copied into a smaller one.** `CopiesTo` adds a `To<Record>()` copy of every field they share.
+- **A service of calls can say which calls only read.** Set `IsRead` for a generated `IsRead(method)`.
+- **A server with a certificate of its own can be trusted.** Pass `client.WithTLS` with its fingerprint.
+- **A very big list can be read as it arrives, in about half the memory.** Pass `client.ListInto` or `client.EachItem`.
+- **A call can read into your own smaller record.** Pass `client.AnswerInto(ctx, &own)`.
+- **A redirect can be handed back for one call.** Pass `client.HandBackRedirects(ctx)`, then read `client.RedirectTo(err)`.
+- **Small helpers:** `client.Record`, `client.ReadStart`, `client.NullIfZero`, and `Client.As` for another credential on one connection.
+- **Nulls the document leaves out are easier to fix.** `UndeclaredNulls` marks fields, and `KeepNull` takes a whole record as `Schema.*`.
+- **Four default workarounds can be used inside your own:** `AddAnswers`, `AddProperties`, `AddShapes` and `AddNulls`.
+
 ## v0.16.0 (2026-12-19)
 
 - **A record keyed by labels with commas in them is read as a map.** Before, its generated code did not build.

@@ -51,6 +51,11 @@ func (g *gen) testHelpersFile() string {
 		helpers = strings.Replace(helpers, "(*Client, *operationServer)", "(Client, *operationServer)", 1)
 		helpers = strings.Replace(helpers, "\tc, err := New(s.URL, \"test-token\")\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n", "\tbase, err := client.New(s.URL, client.Bearer(\"test-token\"))\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tc := NewClient(base)\n", 1)
 	}
+	if g.opts.AnswerIn != "" {
+		// a JSON answer comes wrapped, as the server wraps every one
+		helpers = strings.Replace(helpers, "\ts := &operationServer{}\n", fmt.Sprintf("\ts := &operationServer{}\n\tif body != \"\" && strings.Contains(contentType, \"json\") {\n\t\tbody = `{%q: ` + body + `}`\n\t}\n", g.opts.AnswerIn), 1)
+		helpers = strings.Replace(helpers, "client.New(s.URL, client.Bearer(\"test-token\"))", g.testBase()+".New(s.URL, client.Bearer(\"test-token\"))", 1)
+	}
 	if g.redirects() {
 		// a redirect that is an operation's answer says where it sends its caller, and a client that followed it would ask the canned server twice
 		helpers = strings.Replace(helpers, "\t\tw.WriteHeader(status)\n", "\t\tif status >= http.StatusMultipleChoices && status < http.StatusBadRequest {\n\t\t\tw.Header().Set(\"Location\", \"/redirected\")\n\t\t}\n\t\tw.WriteHeader(status)\n", 1)
@@ -77,10 +82,20 @@ func (g *gen) clientType() string {
 // server's URL.
 func (g *gen) newTestClient(urlExpr string) string {
 	if g.opts.Grouped {
-		return "\tbase, err := client.New(" + urlExpr + ", client.Bearer(\"test-token\"))\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tc := NewClient(base)\n"
+		return "\tbase, err := " + g.testBase() + ".New(" + urlExpr + ", client.Bearer(\"test-token\"))\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tc := NewClient(base)\n"
 	}
 
 	return "\tc, err := New(" + urlExpr + ", \"test-token\")\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n"
+}
+
+// testBase is what a grouped package's tests make their base client from: pandorest's client, read through the member every answer is
+// wrapped in when the config names one.
+func (g *gen) testBase() string {
+	if g.opts.AnswerIn == "" {
+		return "client"
+	}
+
+	return fmt.Sprintf("client.Service{}.AnswersIn(%q)", g.opts.AnswerIn)
 }
 
 // redirects reports whether any operation of the service answers a redirect:
@@ -181,6 +196,11 @@ func (g *gen) pagedServerHelper() string {
 	if g.paged.Pageable.ByPage {
 		records = "page"
 	}
+	// a page comes wrapped, as the server wraps every answer
+	page := `"{%q:[%s],%q:%d}"`
+	if g.opts.AnswerIn != "" {
+		page = fmt.Sprintf("`{%q:` + %s + `}`", g.opts.AnswerIn, page)
+	}
 
 	return `// pagedServer answers the first pages requests with one item each and an
 // empty list after, reporting total items under the names the list answers
@@ -195,7 +215,7 @@ func pagedServer(t *testing.T, startIndex, items, total, item string, count, pag
 		if len(starts) > pages {
 			item = ""
 		}
-		_, _ = fmt.Fprintf(w, "{%q:[%s],%q:%d}", items, item, total, count)
+		_, _ = fmt.Fprintf(w, ` + page + `, items, item, total, count)
 	}))
 	t.Cleanup(srv.Close)
 ` + g.newTestClient("srv.URL") + `	c.Client.HTTPClient = srv.Client()

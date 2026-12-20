@@ -133,11 +133,13 @@ type Argument struct {
 
 // CommandSet is how a queued command is followed: Get is the Go name of the operation that answers one by its id, Status the field
 // of its answer that says how far it is, Finished the values that mean it is over and Failed those among them that mean it failed.
+// Body is the field of that answer holding the body a command was queued with, so each command can be read back from it, or "".
 type CommandSet struct {
 	Get      string   `json:"Get"`
 	Status   string   `json:"Status"`
 	Finished []string `json:"Finished"`
 	Failed   []string `json:"Failed,omitempty"`
+	Body     string   `json:"Body,omitempty"`
 }
 
 // Key identifies an operation independently of its Go name; a command's
@@ -277,6 +279,9 @@ type Model struct {
 	// Tuple marks a record read from and written as a list of set length, for a service whose config sets Tuples: its fields
 	// are the list's items in order.
 	Tuple bool `json:"Tuple,omitempty"`
+	// Settings marks the record a server keeps one of a thing's settings in, the one the config's Settings names: the package gets
+	// helpers to read one from a list of them by name and to set them by name.
+	Settings bool `json:"Settings,omitempty"`
 }
 
 // OwnItem is what a named type's name may say in place of the field's own type, or a list's element, as the package names it

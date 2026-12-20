@@ -22,7 +22,7 @@ github.com/gookit/color
 # github.com/inconshreveable/mousetrap v1.1.0
 ## explicit; go 1.18
 github.com/inconshreveable/mousetrap
-# github.com/katbyte/go-kt v0.9.4
+# github.com/katbyte/go-kt v0.9.8
 ## explicit; go 1.27.0
 github.com/katbyte/go-kt/clog
 github.com/katbyte/go-kt/httpc
@@ -34,7 +34,7 @@ github.com/katbyte/go-kt/mcp/server
 github.com/katbyte/go-kt/outside
 github.com/katbyte/go-kt/pointer
 github.com/katbyte/go-kt/version
-# github.com/katbyte/pandorest v0.16.0
+# github.com/katbyte/pandorest v0.17.0
 ## explicit; go 1.27.0
 github.com/katbyte/pandorest
 github.com/katbyte/pandorest/client
@@ -46,6 +46,7 @@ github.com/katbyte/pandorest/importer
 github.com/katbyte/pandorest/importer/workarounds
 github.com/katbyte/pandorest/jsonrpc
 github.com/katbyte/pandorest/openapi
+github.com/katbyte/pandorest/proxmox
 github.com/katbyte/pandorest/shapes
 # github.com/modelcontextprotocol/go-sdk v1.9.1
 ## explicit; go 1.25.0

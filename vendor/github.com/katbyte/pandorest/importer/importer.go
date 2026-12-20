@@ -20,6 +20,7 @@ import (
 	"github.com/katbyte/pandorest/importer/workarounds"
 	"github.com/katbyte/pandorest/jsonrpc"
 	"github.com/katbyte/pandorest/openapi"
+	"github.com/katbyte/pandorest/proxmox"
 	"github.com/katbyte/pandorest/shapes"
 )
 
@@ -62,10 +63,18 @@ func LoadDocument(cfg config.Service, log func(string)) (*openapi.Spec, error) {
 
 // readDocument is LoadDocument with the answers seen already read.
 func readDocument(cfg config.Service, answers shapes.File, log func(string)) (*openapi.Spec, error) {
-	if cfg.Document != config.JSONRPCDocument {
+	var spec *openapi.Spec
+	var notes []string
+	var err error
+
+	switch cfg.Document {
+	case config.JSONRPCDocument:
+		spec, notes, err = jsonrpc.LoadWith(cfg.Path(cfg.Spec), cfg.Name, cfg.Version, jsonrpc.Options{Separator: cfg.MethodSeparator, Ungrouped: cfg.Ungrouped, MixedUnions: cfg.MixedUnions, Tuples: cfg.Tuples, IgnoreSpacing: cfg.IgnoreSpacing, Answers: answers})
+	case config.ProxmoxDocument:
+		spec, notes, err = proxmox.Load(cfg.Path(cfg.Spec), cfg.Name, cfg.Version)
+	default:
 		return openapi.Load(cfg.Path(cfg.Spec))
 	}
-	spec, notes, err := jsonrpc.LoadWith(cfg.Path(cfg.Spec), cfg.Name, cfg.Version, jsonrpc.Options{Separator: cfg.MethodSeparator, Ungrouped: cfg.Ungrouped, MixedUnions: cfg.MixedUnions, Tuples: cfg.Tuples, IgnoreSpacing: cfg.IgnoreSpacing, Answers: answers})
 	if err != nil {
 		return nil, err
 	}
@@ -210,6 +219,24 @@ func (im *importer) keepNull(groups map[string]*definitions.Group) {
 				field, model = fieldNamed(m.Fields, prop), m
 			}
 		}
+
+		// every field of the record that a pointer can keep the null of, the records and maps in it aside
+		if prop == "*" {
+			kept := 0
+			for i := 0; model != nil && i < len(model.Fields); i++ {
+				f := &model.Fields[i]
+				if list := f.Type.Type == definitions.List && f.Type.NestedItem != nil && plain(*f.Type.NestedItem); list || plain(f.Type) && (!f.Type.Numeric() || f.Nullable || sent[model.Name]) {
+					f.KeepsNull = true
+					kept++
+				}
+			}
+			if kept == 0 {
+				im.fail(fmt.Sprintf("the config's KeepNull names %s, a record the document does not have or with no field a pointer can keep: change or remove the entry", name))
+			}
+
+			continue
+		}
+
 		switch {
 		case field == nil:
 			im.fail(fmt.Sprintf("the config's KeepNull names %s, a field the document does not have: change or remove the entry", name))

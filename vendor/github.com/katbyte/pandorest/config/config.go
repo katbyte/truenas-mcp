@@ -46,6 +46,8 @@ const (
 	OpenAPIDocument Document = "openapi"
 	// JSONRPCDocument is a server's description of its JSON-RPC methods, as the jsonrpc package reads it.
 	JSONRPCDocument Document = "jsonrpc"
+	// ProxmoxDocument is the description of its API a Proxmox server publishes (apidoc.js), as the proxmox package reads it.
+	ProxmoxDocument Document = "proxmox"
 )
 
 // ID is one kind of id. Name is the type's (SeriesID). Of names the models
@@ -166,7 +168,8 @@ type Service struct {
 	// Document is what kind of document the service vendors: empty, or OpenAPIDocument, is an OpenAPI document named
 	// <name>-openapi-<version>.json; JSONRPCDocument is a server's description of its JSON-RPC methods (TrueNAS's answer to
 	// core.get_methods) named <name>-methods-<version>.json, from which each method becomes a call with its arguments in
-	// order, grouped by its namespace, and the package takes a client.Caller the repository writes over its connection.
+	// order, grouped by its namespace, and the package takes a client.Caller the repository writes over its connection;
+	// ProxmoxDocument is a Proxmox server's apidoc.js, or the tree of paths inside it, named <name>-apidoc-<version>.json.
 	Document Document
 	// MethodSeparator, for a JSON-RPC service, is what stands between a method's group and its own name: "." when empty
 	// (pool.dataset.query), "/" for Home Assistant (config/entity_registry/list). Ungrouped is the group a method with no group in
@@ -229,6 +232,11 @@ type Service struct {
 	// the generator writes by default makes its client from it; without one
 	// the client is for a server of no particular kind.
 	ClientService string
+	// AnswerIn is the member of every JSON answer a server that wraps them
+	// puts what it answers in ("data" on Proxmox): the client.go the
+	// generator writes reads through it, and the generated tests answer
+	// inside it.
+	AnswerIn string
 	// Credential is what the service calls the credential New is given, as
 	// a caller would read it: "API key". The client.go the generator writes
 	// by default names New's parameter after it (apiKey) and refuses an
@@ -313,6 +321,11 @@ type Service struct {
 	// left out as null, which is not the value that was read. A name the
 	// document does not have fails the import.
 	WrittenWhole []string
+	// Settings names the object schema a server keeps one of a thing's settings in, by name with its value, as the *arr keep an
+	// indexer's or a download client's (Field: name, type, value and selectOptions). The package then has <Model>Named, <Model>Text,
+	// <Model>Number and <Model>Numbers to read one by name from a list of them, and Set<Model>s to set them by name, each value made what
+	// its setting holds. A schema the document does not have, or one without those fields, fails the import.
+	Settings string
 	// KeepNull names the model fields, as Schema.property, or as
 	// Model.property for a record the document declares inline and the
 	// importer names (Dockhand's PostRegistriesTestAnswer), whose zero is
@@ -331,6 +344,7 @@ type Service struct {
 	// sent and read as one (a login's handler, ["homeassistant", null]).
 	// Each must be a boolean, a string, a number the document declares
 	// nullable or a request sends, or a list of them, or the import fails naming it.
+	// Schema.* names every such field of a record, its records and maps aside.
 	KeepNull []string
 	// SendNull holds the document to its word on null in the records a request sends: a field it says may be null is a
 	// client.Nullable, which tells left out, null and a value apart, so a server that clears a value on null (Home Assistant) can be
@@ -375,6 +389,17 @@ type Service struct {
 	// list that pages, and a document that adds a second parameter changes
 	// the operation's shape at the next generation.
 	InlineSingleOptions bool
+	// OptionsFrom names operations whose options can be made from another's, as operation: the one they are made from. The other's
+	// options type then has For<operation>() copying every option the two share, so a caller that builds one can send it to both
+	// (Emby's GetUsersByUserIdItems from GetItems, which differ only in where the user goes).
+	OptionsFrom map[string]string
+	// IsRead has a service of calls get IsRead(method) beside Operations: whether a call changes nothing, by its method's name, for a
+	// connection that refuses everything else (Home Assistant's ReadsOnly).
+	IsRead bool
+	// CopiesTo names records that can be copied into a smaller one, as record: the smaller, by their Go names. The record then has
+	// To<smaller>() copying every field the two share, records in them copied the same way (Audiobookshelf's LibraryItemExpanded into
+	// LibraryItemMinified, which the server writes by adding to the smaller).
+	CopiesTo map[string]string
 
 	// Version, Spec and Definitions are set by Resolve: the document's
 	// version, the vendored OpenAPI document, and where the importer writes
@@ -544,11 +569,14 @@ func (s Service) SpecPath(version string) string {
 
 // documentWord is the word in a vendored document's name that says what kind it is.
 func (s Service) documentWord() string {
-	if s.Document == JSONRPCDocument {
+	switch s.Document {
+	case JSONRPCDocument:
 		return "methods"
+	case ProxmoxDocument:
+		return "apidoc"
+	default:
+		return "openapi"
 	}
-
-	return "openapi"
 }
 
 // AnswersPath is where what a real server of one version was seen to answer is kept, for LearnAnswers.

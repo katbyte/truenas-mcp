@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -31,11 +32,11 @@ func smbShareRowOf(s *truenas.SharingSMBQueryResultItem) smbShareRow {
 
 func registerSharingTools(r *registry) {
 	type smbShareListIn struct {
-		pageIn
+		mcpregistry.PageIn
 	}
 	type smbShareListOut struct {
 		Shares []smbShareRow `json:"shares"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "sharing_smb_list",
@@ -51,17 +52,17 @@ func registerSharingTools(r *registry) {
 			rows = append(rows, smbShareRowOf(&found.Answer[i]))
 		}
 		out := smbShareListOut{}
-		out.Shares, out.pageOut = pageRows(rows, in.pageIn)
+		out.Shares, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})
 
 	type nfsShareListIn struct {
-		pageIn
+		mcpregistry.PageIn
 	}
 	type nfsShareListOut struct {
 		Shares []nfsShareRow `json:"shares"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "sharing_nfs_list",
@@ -77,7 +78,7 @@ func registerSharingTools(r *registry) {
 			rows = append(rows, nfsShareRowOf(&found.Answer[i]))
 		}
 		out := nfsShareListOut{}
-		out.Shares, out.pageOut = pageRows(rows, in.pageIn)
+		out.Shares, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})
@@ -91,11 +92,11 @@ func registerSharingTools(r *registry) {
 		AuthNetworks []string `json:"auth_networks"   jsonschema:"the networks initiators may connect from, as address/prefix; with none, any may"`
 	}
 	type iscsiTargetListIn struct {
-		pageIn
+		mcpregistry.PageIn
 	}
 	type iscsiTargetListOut struct {
 		Targets []iscsiTargetRow `json:"targets"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "iscsi_target_list",
@@ -115,7 +116,7 @@ func registerSharingTools(r *registry) {
 			rows = append(rows, iscsiTargetRow{ID: t.Id, Name: t.Name, Alias: t.Alias, Mode: string(t.Mode), Portals: portals, AuthNetworks: orEmpty(t.AuthNetworks)})
 		}
 		out := iscsiTargetListOut{}
-		out.Targets, out.pageOut = pageRows(rows, in.pageIn)
+		out.Targets, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})
@@ -132,11 +133,11 @@ func registerSharingTools(r *registry) {
 		Locked   bool   `json:"locked,omitempty"  jsonschema:"whether it is on a locked dataset, so it offers nothing until the dataset is unlocked"`
 	}
 	type iscsiExtentListIn struct {
-		pageIn
+		mcpregistry.PageIn
 	}
 	type iscsiExtentListOut struct {
 		Extents []iscsiExtentRow `json:"extents"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "iscsi_extent_list",
@@ -152,7 +153,7 @@ func registerSharingTools(r *registry) {
 			rows = append(rows, iscsiExtentRow{ID: e.Id, Name: e.Name, Type: string(e.Type), Disk: e.Disk, Path: e.Path, Comment: e.Comment, Enabled: e.Enabled, ReadOnly: e.Ro, Locked: e.Locked != nil && *e.Locked})
 		}
 		out := iscsiExtentListOut{}
-		out.Extents, out.pageOut = pageRows(rows, in.pageIn)
+		out.Extents, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})

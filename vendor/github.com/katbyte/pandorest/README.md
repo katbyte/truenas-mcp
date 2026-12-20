@@ -8,7 +8,7 @@
 ![lint](https://github.com/katbyte/pandorest/actions/workflows/pr-golangci-lint.yaml/badge.svg)
 [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/katbyte/pandorest/badges/coverage.json)](https://github.com/katbyte/pandorest/actions/workflows/coverage.yaml)
 
-pandorest turns a server's API document into a typed Go client, with a test for every operation. It reads an OpenAPI document, or a server's own list of its JSON-RPC methods, and writes a package a program can call without reading the document.
+pandorest turns a server's API document into a typed Go client, with a test for every operation. It reads an OpenAPI document, a server's own list of its JSON-RPC methods, or the description a Proxmox server publishes, and writes a package a program can call without reading the document.
 
 **The document is the source of truth, and what it gets wrong is fixed by a named workaround that fails the day the bug goes.** Nothing is guessed at: a document that does not say what an operation answers fails the import until a workaround says.
 
@@ -113,6 +113,7 @@ Each lives in the repository that vendors its document, beside the MCP server bu
 | `config` | a service: its documents, paths, naming and options |
 | `openapi` | reads the OpenAPI document |
 | `jsonrpc` | reads a server's list of its JSON-RPC methods into the same form |
+| `proxmox` | reads the description of its API a Proxmox server publishes into the same form |
 | `importer/workarounds` | what a workaround is, the helpers they share, and the test they must pass |
 | `importer` | turns a patched document into definitions, strictly |
 | `definitions` | the contract between import and generate: JSON per version per tag |

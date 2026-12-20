@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -32,11 +33,11 @@ func registerAccountTools(r *registry) {
 	}
 	type userListIn struct {
 		Builtin bool `json:"builtin,omitempty" jsonschema:"list the users the system made for its own use too, as root and daemon"`
-		pageIn
+		mcpregistry.PageIn
 	}
 	type userListOut struct {
 		Users []userRow `json:"users"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "user_list",
@@ -63,7 +64,7 @@ func registerAccountTools(r *registry) {
 			rows = append(rows, row)
 		}
 		out := userListOut{}
-		out.Users, out.pageOut = pageRows(rows, in.pageIn)
+		out.Users, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})
@@ -80,11 +81,11 @@ func registerAccountTools(r *registry) {
 	}
 	type groupListIn struct {
 		Builtin bool `json:"builtin,omitempty" jsonschema:"list the groups the system made for its own use too, as wheel and daemon"`
-		pageIn
+		mcpregistry.PageIn
 	}
 	type groupListOut struct {
 		Groups []groupRow `json:"groups"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "group_list",
@@ -104,7 +105,7 @@ func registerAccountTools(r *registry) {
 			rows = append(rows, groupRow{ID: g.Id, GID: g.Gid, Name: g.Name, Users: orEmpty(g.Users), Roles: orEmpty(g.Roles), Builtin: g.Builtin, SMB: g.Smb, Sudo: len(g.SudoCommands)+len(g.SudoCommandsNopasswd) > 0})
 		}
 		out := groupListOut{}
-		out.Groups, out.pageOut = pageRows(rows, in.pageIn)
+		out.Groups, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})

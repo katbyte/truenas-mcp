@@ -221,9 +221,32 @@ func (g *gen) operationsFile() string {
 		}
 	}
 	b.WriteString("}\n")
+	if g.opts.IsRead {
+		g.declare("IsRead", "operations.go")
+		g.declare("reads", "operations.go")
+		b.WriteString(isReadSource)
+	}
 
 	return g.fileHeader(b.String())
 }
+
+// isReadSource is IsRead, for a service of calls whose config asks for it: whether a call changes nothing, by its method's name.
+const isReadSource = `
+// reads is the method of every call that changes nothing.
+var reads = func() map[string]bool {
+	out := map[string]bool{}
+	for _, op := range Operations {
+		if op.Read {
+			out[op.Method] = true
+		}
+	}
+
+	return out
+}()
+
+// IsRead reports whether a call changes nothing, by its method's name. A method this release of the package does not know is not a read.
+func IsRead(method string) bool { return reads[method] }
+`
 
 // operationRow is a row of the generated Operations table, as the generator builds it before writing it out.
 type operationRow struct {

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -22,11 +23,11 @@ func registerDiskTools(r *registry) {
 		Temperature *float64 `json:"temperature_celsius,omitempty" jsonschema:"how warm it is, in degrees Celsius; none for a disk that does not say"`
 	}
 	type diskListIn struct {
-		pageIn
+		mcpregistry.PageIn
 	}
 	type diskListOut struct {
 		Disks []diskRow `json:"disks"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "disk_list",
@@ -53,7 +54,7 @@ func registerDiskTools(r *registry) {
 			rows = append(rows, diskRow{Name: d.Name, Serial: d.Serial, Model: d.Model, Type: d.Type, SizeBytes: int64(d.Size), RPM: d.Rotationrate, Bus: d.Bus, Pool: d.Pool, Temperature: celsius[d.Name]})
 		}
 		out := diskListOut{}
-		out.Disks, out.pageOut = pageRows(rows, in.pageIn)
+		out.Disks, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})

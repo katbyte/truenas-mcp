@@ -28,6 +28,16 @@ func NullableOf[T any](value T) Nullable[T] { return Nullable[T]{value: value, s
 // Null is a field sent as null.
 func Null[T any]() Nullable[T] { return Nullable[T]{state: nullableNull} }
 
+// NullIfZero is a field sent as the value, or as null when the value is "", 0 or the like: for a server that clears a setting only on a null.
+func NullIfZero[T comparable](value T) Nullable[T] {
+	var zero T
+	if value == zero {
+		return Null[T]()
+	}
+
+	return NullableOf(value)
+}
+
 // Get is the value, and whether there is one: false for a field left out or null.
 func (n Nullable[T]) Get() (T, bool) { return n.value, n.state == nullableValue }
 

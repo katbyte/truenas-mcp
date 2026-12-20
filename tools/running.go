@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -21,11 +22,11 @@ type serviceRow struct {
 
 func registerServiceTools(r *registry) {
 	type serviceListIn struct {
-		pageIn
+		mcpregistry.PageIn
 	}
 	type serviceListOut struct {
 		Services []serviceRow `json:"services"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "service_list",
@@ -41,7 +42,7 @@ func registerServiceTools(r *registry) {
 			rows = append(rows, serviceRowOf(&found.Answer[i]))
 		}
 		out := serviceListOut{}
-		out.Services, out.pageOut = pageRows(rows, in.pageIn)
+		out.Services, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})
@@ -59,11 +60,11 @@ func registerAppTools(r *registry) {
 		Ports                 []int  `json:"ports"                   jsonschema:"the ports on the NAS it listens on"`
 	}
 	type appListIn struct {
-		pageIn
+		mcpregistry.PageIn
 	}
 	type appListOut struct {
 		Apps []appRow `json:"apps"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "app_list",
@@ -92,7 +93,7 @@ func registerAppTools(r *registry) {
 			rows = append(rows, row)
 		}
 		out := appListOut{}
-		out.Apps, out.pageOut = pageRows(rows, in.pageIn)
+		out.Apps, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})
@@ -110,11 +111,11 @@ func registerVMTools(r *registry) {
 		Devices     int    `json:"devices"               jsonschema:"how many devices it has: disks, network cards, displays and the like"`
 	}
 	type vmListIn struct {
-		pageIn
+		mcpregistry.PageIn
 	}
 	type vmListOut struct {
 		Machines []vmRow `json:"machines"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "vm_list",
@@ -135,7 +136,7 @@ func registerVMTools(r *registry) {
 			rows = append(rows, row)
 		}
 		out := vmListOut{}
-		out.Machines, out.pageOut = pageRows(rows, in.pageIn)
+		out.Machines, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})

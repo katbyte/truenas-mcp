@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -27,11 +28,11 @@ func registerNetworkTools(r *registry) {
 		VLANTag     int      `json:"vlan_tag,omitempty"    jsonschema:"a VLAN's number"`
 	}
 	type interfaceListIn struct {
-		pageIn
+		mcpregistry.PageIn
 	}
 	type interfaceListOut struct {
 		Interfaces []interfaceRow `json:"interfaces"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "interface_list",
@@ -61,7 +62,7 @@ func registerNetworkTools(r *registry) {
 			rows = append(rows, row)
 		}
 		out := interfaceListOut{}
-		out.Interfaces, out.pageOut = pageRows(rows, in.pageIn)
+		out.Interfaces, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})

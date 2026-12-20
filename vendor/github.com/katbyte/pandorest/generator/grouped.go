@@ -260,7 +260,7 @@ func (g *gen) rootClientFile() string {
 	g.declare("New", clientFileName)
 	argument, refusal := g.credential()
 
-	return g.fileHeader(g.apiVersionConsts() + fmt.Sprintf(rootClient, g.svc.Title, authorizerExpr(g.svc.Auth, argument), cmpOr(g.opts.ClientService, "client"), comment("", fmt.Sprintf(rootNewDoc, g.svc.Title, argument)), argument, refusal))
+	return g.fileHeader(g.apiVersionConsts() + fmt.Sprintf(rootClient, g.svc.Title, authorizerExpr(g.svc.Auth, argument), g.maker(), comment("", fmt.Sprintf(rootNewDoc, g.svc.Title, argument)), argument, refusal))
 }
 
 // helper is one of the base client's options or error helpers, offered

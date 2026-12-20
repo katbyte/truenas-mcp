@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/go-kt/pointer"
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 	"github.com/katbyte/truenas-mcp/sdk/truenasrpc"
@@ -107,11 +108,11 @@ type snapshotRow struct {
 func registerSnapshotTools(r *registry) {
 	type snapshotListIn struct {
 		Dataset string `json:"dataset" jsonschema:"the dataset whose snapshots to list, by its whole name (tank/media); those of the datasets under it are not listed"`
-		pageIn
+		mcpregistry.PageIn
 	}
 	type snapshotListOut struct {
 		Snapshots []snapshotRow `json:"snapshots"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "snapshot_list",
@@ -131,7 +132,7 @@ func registerSnapshotTools(r *registry) {
 			return nil, snapshotListOut{}, fmt.Errorf("counting the snapshots of %s: %w", in.Dataset, err)
 		}
 		total := pointer.From(counted.Answer)
-		limit, offset := in.args()
+		limit, offset := in.Args()
 		names, err := r.typed.PoolSnapshot.Query(ctx, of, truenas.PoolSnapshotQueryOptions{Select: []any{"name"}, OrderBy: []string{"name"}, Limit: limit, Offset: offset})
 		if err != nil {
 			return nil, snapshotListOut{}, fmt.Errorf("listing the snapshots of %s: %w", in.Dataset, err)
@@ -157,7 +158,7 @@ func registerSnapshotTools(r *registry) {
 			}
 		}
 
-		return nil, snapshotListOut{Snapshots: rows, pageOut: paged(offset, len(rows), total)}, nil
+		return nil, snapshotListOut{Snapshots: rows, PageOut: mcpregistry.Paged(offset, len(rows), total)}, nil
 	})
 }
 
@@ -242,11 +243,11 @@ func snapshotTaskRowOf(t *truenas.PeriodicSnapshotTaskQueryResultItem) snapshotT
 
 func registerSnapshotTaskTools(r *registry) {
 	type snapshotTaskListIn struct {
-		pageIn
+		mcpregistry.PageIn
 	}
 	type snapshotTaskListOut struct {
 		Tasks []snapshotTaskRow `json:"snapshot_tasks"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "snapshottask_list",
@@ -262,7 +263,7 @@ func registerSnapshotTaskTools(r *registry) {
 			rows = append(rows, snapshotTaskRowOf(&found.Answer[i]))
 		}
 		out := snapshotTaskListOut{}
-		out.Tasks, out.pageOut = pageRows(rows, in.pageIn)
+		out.Tasks, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})
@@ -283,11 +284,11 @@ func registerReplicationTools(r *registry) {
 		State          *standing `json:"state,omitempty"    jsonschema:"where it stands, as the NAS says"`
 	}
 	type replicationListIn struct {
-		pageIn
+		mcpregistry.PageIn
 	}
 	type replicationListOut struct {
 		Replications []replicationRow `json:"replications"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "replication_list",
@@ -309,7 +310,7 @@ func registerReplicationTools(r *registry) {
 			rows = append(rows, row)
 		}
 		out := replicationListOut{}
-		out.Replications, out.pageOut = pageRows(rows, in.pageIn)
+		out.Replications, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})
@@ -333,11 +334,11 @@ func registerCopyTaskTools(r *registry) {
 		LastRun     *lastRun `json:"last_run,omitempty"    jsonschema:"how its last run went; none if it has not run"`
 	}
 	type rsyncTaskListIn struct {
-		pageIn
+		mcpregistry.PageIn
 	}
 	type rsyncTaskListOut struct {
 		Tasks []rsyncTaskRow `json:"rsync_tasks"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "rsynctask_list",
@@ -357,7 +358,7 @@ func registerCopyTaskTools(r *registry) {
 			rows = append(rows, rsyncTaskRow{ID: t.Id, Description: t.Desc, Path: t.Path, Direction: string(t.Direction), Mode: string(t.Mode), Remote: remote, User: t.User, Schedule: cronOf(t.Schedule), Enabled: t.Enabled, Locked: t.Locked, LastRun: runOf(t.Job)})
 		}
 		out := rsyncTaskListOut{}
-		out.Tasks, out.pageOut = pageRows(rows, in.pageIn)
+		out.Tasks, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})
@@ -375,11 +376,11 @@ func registerCopyTaskTools(r *registry) {
 		LastRun      *lastRun `json:"last_run,omitempty"    jsonschema:"how its last run went; none if it has not run"`
 	}
 	type cloudSyncListIn struct {
-		pageIn
+		mcpregistry.PageIn
 	}
 	type cloudSyncListOut struct {
 		Tasks []cloudSyncRow `json:"cloud_syncs"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "cloudsync_list",
@@ -400,7 +401,7 @@ func registerCopyTaskTools(r *registry) {
 			rows = append(rows, row)
 		}
 		out := cloudSyncListOut{}
-		out.Tasks, out.pageOut = pageRows(rows, in.pageIn)
+		out.Tasks, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})
@@ -417,11 +418,11 @@ func registerCopyTaskTools(r *registry) {
 		LastRun     *lastRun `json:"last_run,omitempty"    jsonschema:"how its last run went; none if it has not run"`
 	}
 	type cloudBackupListIn struct {
-		pageIn
+		mcpregistry.PageIn
 	}
 	type cloudBackupListOut struct {
 		Tasks []cloudBackupRow `json:"cloud_backups"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "cloud_backup_list",
@@ -442,7 +443,7 @@ func registerCopyTaskTools(r *registry) {
 			rows = append(rows, row)
 		}
 		out := cloudBackupListOut{}
-		out.Tasks, out.pageOut = pageRows(rows, in.pageIn)
+		out.Tasks, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})
@@ -465,11 +466,11 @@ func scrubRowOf(t *truenas.PoolScrubQueryResultItem) scrubRow {
 
 func registerScrubTools(r *registry) {
 	type scrubListIn struct {
-		pageIn
+		mcpregistry.PageIn
 	}
 	type scrubListOut struct {
 		Scrubs []scrubRow `json:"scrubs"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "pool_scrub_list",
@@ -485,7 +486,7 @@ func registerScrubTools(r *registry) {
 			rows = append(rows, scrubRowOf(&t))
 		}
 		out := scrubListOut{}
-		out.Scrubs, out.pageOut = pageRows(rows, in.pageIn)
+		out.Scrubs, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})

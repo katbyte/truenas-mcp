@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -35,11 +36,11 @@ func registerAlertTools(r *registry) {
 	type alertListIn struct {
 		Dismissed bool   `json:"dismissed,omitempty" jsonschema:"list the dismissed alerts too"`
 		AtLeast   string `json:"at_least,omitempty"  jsonschema:"only alerts at this level or graver: WARNING leaves out NOTICE and INFO"`
-		pageIn
+		mcpregistry.PageIn
 	}
 	type alertListOut struct {
 		Alerts []alertRow `json:"alerts"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "alert_list",
@@ -72,7 +73,7 @@ func registerAlertTools(r *registry) {
 		})
 
 		out := alertListOut{}
-		out.Alerts, out.pageOut = pageRows(rows, in.pageIn)
+		out.Alerts, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})

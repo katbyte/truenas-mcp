@@ -25,8 +25,10 @@ type gen struct {
 	opts  Options
 	kinds map[definitions.ObjectType]bool
 	// sent are the models a request body reaches, whose booleans stay pointers
-	sent      map[string]bool
-	models    map[string]*definitions.Model
+	sent   map[string]bool
+	models map[string]*definitions.Model
+	// copies is every record the config's CopiesTo copies, with the records in it: each one's smaller records
+	copies    map[string][]string
 	constants map[string]*definitions.Constant
 	// paged is the service's first list operation, which says how its lists
 	// page; nil for a service with none
@@ -86,6 +88,15 @@ func newGen(svc *definitions.Service, opts Options) (*gen, error) {
 	}
 	g.kinds = kindsUsed(svc)
 	g.sent = svc.SentModels()
+	if err := g.checkOptionsFrom(); err != nil {
+		return nil, fmt.Errorf("%s: %w", svc.Name, err)
+	}
+	if err := g.checkCopies(); err != nil {
+		return nil, fmt.Errorf("%s: %w", svc.Name, err)
+	}
+	if opts.IsRead && !g.calls() {
+		return nil, fmt.Errorf("%s: IsRead is for a service of calls, whose methods are names; a request's method says whether it reads", svc.Name)
+	}
 
 	if opts.Client != "" && (opts.Credential != "" || opts.NewDoc != "") {
 		return nil, fmt.Errorf("%s: its config words the default client.go's New (Credential, NewDoc) and gives a Client of its own as well, which has its own words: drop one or the other", svc.Name)
@@ -230,6 +241,16 @@ func authorizerExpr(auth, credential string) string {
 	}
 
 	return "client." + auth + "(" + credential + ")"
+}
+
+// maker is what the default client.go makes its client from: the package's own service, or pandorest's client, read through the member
+// every answer is wrapped in when the config names one.
+func (g *gen) maker() string {
+	if g.opts.AnswerIn == "" {
+		return cmpOr(g.opts.ClientService, "client")
+	}
+
+	return fmt.Sprintf("%s.AnswersIn(%q)", cmpOr(g.opts.ClientService, "client.Service{}"), g.opts.AnswerIn)
 }
 
 // cmpOr is the first of two strings that is not empty.
@@ -442,6 +463,7 @@ func (g *gen) fileHeader(body string) string {
 		{"fmt", "fmt."},
 		{"io", "io."},
 		{"iter", "iter."},
+		{"maps", "maps."},
 		{"net/http", "http."},
 		{"net/http/httptest", "httptest."},
 		{"net/url", "url."},
@@ -679,7 +701,7 @@ func (g *gen) clientFile() string {
 	}
 	doc := cmpOr(g.opts.NewDoc, fmt.Sprintf(defaultNewDoc, g.svc.Title, argument))
 
-	return g.fileHeader(g.apiVersionConsts() + fmt.Sprintf(defaultClient, g.svc.Title, authorizerExpr(g.svc.Auth, argument), cmpOr(g.opts.ClientService, "client"), comment("", doc), argument, refusal))
+	return g.fileHeader(g.apiVersionConsts() + fmt.Sprintf(defaultClient, g.svc.Title, authorizerExpr(g.svc.Auth, argument), g.maker(), comment("", doc), argument, refusal))
 }
 
 // credentialArgument is the name of New's parameter for a credential the
@@ -823,13 +845,16 @@ func (g *gen) writeRequestDoc(b *strings.Builder) {
 // is also embedded, so res.Answer.Name may be read as res.Name, a zero record
 // when nothing was answered, and Record() hands it back by value with an
 // error when none came. HttpResponse is set whenever the server answered,
-// including alongside an error. An operation that answers a file has no
-// Answer: WriteTo(w) copies the file out and closes the body, Bytes(limit)
-// reads it whole up to a size, Reader() hands the body over with its content
-// type, ContentLength() and Filename() say what the server said of it, and
-// the body is also still in HttpResponse.Body. A status the operation does
-// not document is an error: client.StatusCode reads the status from it, and
-// IsNotFound and the other Is helpers say which it is.
+// including alongside an error. Once decoded into Answer, its body is let go
+// so a large answer is not held twice, and reading it fails saying so; a call
+// whose context is client.KeepAnswers(ctx) keeps it. An operation that
+// answers a file has no Answer: WriteTo(w) copies the file out and closes the
+// body, Bytes(limit) reads it whole up to a size, Reader() hands the body
+// over with its content type, ContentLength() and Filename() say what the
+// server said of it, and the body is also still in HttpResponse.Body. A
+// status the operation does not document is an error: client.StatusCode
+// reads the status from it, and IsNotFound and the other Is helpers say which
+// it is.
 `)
 }
 

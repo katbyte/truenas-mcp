@@ -1,10 +1,11 @@
-// Package acctest drives an MCP server the way a client does, for a suite against a live one: calls counted for coverage, readers for the answers,
-// waits on background work, put-backs for what a test changed, and a watch on everything the tools say for a key the suite gave the server. What a
-// suite needs of the server itself, its environment and proxy, is in test/env.
+// Package acctest drives an MCP server the way a client does, for a suite against a live one: calls counted for coverage, each answer checked
+// against what its tool says it answers, readers for the answers, waits on background work, put-backs for what a test changed, and a watch on
+// everything the tools say for a key the suite gave the server. What a suite needs of the server itself, its environment and proxy, is in test/env.
 package acctest
 
 import (
 	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"maps"
@@ -14,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -33,6 +35,8 @@ type Suite struct {
 	// secrets is what every answer is read for; shown where one was found
 	secrets []string
 	shown   []string
+	// answers are what each tool says it answers, read from the server's list on the first answer
+	answers map[string]*jsonschema.Resolved
 }
 
 // Connect serves the server in this process and returns a suite with a client session to it, so the tools are driven as a client drives them.
@@ -46,7 +50,13 @@ func Connect(ctx context.Context, server *mcp.Server) (*Suite, error) {
 		return nil, err
 	}
 
-	return &Suite{Ctx: ctx, Session: session, Ready: true}, nil
+	return Over(ctx, session), nil
+}
+
+// Over is a suite over a session already connected to a server, such as a built binary over stdio or HTTP, so its calls are read, checked and counted
+// as Connect's are.
+func Over(ctx context.Context, session *mcp.ClientSession) *Suite {
+	return &Suite{Ctx: ctx, Session: session, Ready: true}
 }
 
 // Calls is how a tool's calls went: answered, or failed.
@@ -105,8 +115,65 @@ func (s *Suite) callTool(name string, args map[string]any) (map[string]any, erro
 	if !ok {
 		return nil, fmt.Errorf("%s: structured content is %T", name, res.StructuredContent)
 	}
+	if err := s.matches(name, out); err != nil {
+		return nil, err
+	}
 
 	return out, nil
+}
+
+// matches checks an answer against what its tool says it answers, as a client may: a server made with mcp/registry does not, as it costs more than
+// the answer.
+func (s *Suite) matches(name string, answer map[string]any) error {
+	answers, err := s.described()
+	if err != nil {
+		return fmt.Errorf("%s: %w", name, err)
+	}
+
+	if described := answers[name]; described != nil {
+		if err := described.Validate(answer); err != nil {
+			return fmt.Errorf("%s answered what it does not say it answers: %w", name, err)
+		}
+	}
+
+	return nil
+}
+
+// described is what each tool says it answers, made ready to check an answer against, read from the server's list once.
+func (s *Suite) described() (map[string]*jsonschema.Resolved, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.answers != nil {
+		return s.answers, nil
+	}
+
+	answers := map[string]*jsonschema.Resolved{}
+	for tool, err := range s.Session.Tools(s.Ctx, nil) {
+		if err != nil {
+			return nil, fmt.Errorf("could not list tools: %w", err)
+		}
+		if tool.OutputSchema == nil {
+			continue
+		}
+
+		text, err := json.Marshal(tool.OutputSchema)
+		if err != nil {
+			return nil, fmt.Errorf("what %s says it answers: %w", tool.Name, err)
+		}
+		var schema jsonschema.Schema
+		if err := json.Unmarshal(text, &schema); err != nil {
+			return nil, fmt.Errorf("what %s says it answers: %w", tool.Name, err)
+		}
+		resolved, err := schema.Resolve(nil)
+		if err != nil {
+			return nil, fmt.Errorf("what %s says it answers: %w", tool.Name, err)
+		}
+		answers[tool.Name] = resolved
+	}
+	s.answers = answers
+
+	return answers, nil
 }
 
 // Call invokes a tool, skipping the test when the server is not there and failing it on an error.

@@ -230,34 +230,39 @@ func UndeclaredAnswers(about About, answers map[string]Answer) Workaround {
 			return errors.New("it names no operations")
 		}
 
-		var declared []string
-		for _, target := range openapi.SortedKeys(answers) {
-			op, err := targeted(spec, target)
-			if err != nil {
-				return err
-			}
-			resp := success(op)
-			if resp == nil {
-				return fmt.Errorf("%s has no success response", target)
-			}
-			if len(resp.Content) > 0 {
-				declared = append(declared, target)
-
-				continue
-			}
-
-			content, err := answers[target].content(spec)
-			if err != nil {
-				return fmt.Errorf("%s: %w", target, err)
-			}
-			resp.Content = content
-		}
-		if len(declared) > 0 {
-			return fmt.Errorf("these now declare their answer, so take them out: %s", strings.Join(declared, ", "))
-		}
-
-		return nil
+		return AddAnswers(spec, answers)
 	}}
+}
+
+// AddAnswers is UndeclaredAnswers for use inside a workaround of a repository's own that does more besides.
+func AddAnswers(spec *openapi.Spec, answers map[string]Answer) error {
+	var declared []string
+	for _, target := range openapi.SortedKeys(answers) {
+		op, err := targeted(spec, target)
+		if err != nil {
+			return err
+		}
+		resp := success(op)
+		if resp == nil {
+			return fmt.Errorf("%s has no success response", target)
+		}
+		if len(resp.Content) > 0 {
+			declared = append(declared, target)
+
+			continue
+		}
+
+		content, err := answers[target].content(spec)
+		if err != nil {
+			return fmt.Errorf("%s: %w", target, err)
+		}
+		resp.Content = content
+	}
+	if len(declared) > 0 {
+		return fmt.Errorf("these now declare their answer, so take them out: %s", strings.Join(declared, ", "))
+	}
+
+	return nil
 }
 
 // Correction is an answer a document gets wrong: what it declares, and what
@@ -362,36 +367,109 @@ func UndeclaredParameters(about About, targets []string, params ...Param) Workar
 	}}
 }
 
-// UndeclaredProperties is for the fields a server sends, and reads back,
-// that its document does not declare, so that a model drops them without a
-// word: properties says, by component schema, what to add. It fails for any
-// the schema declares now.
+// UndeclaredProperties is for the fields a server sends, and reads back, that its document does not declare, so that a model drops them
+// without a word: properties says what to add to each record. A record is named by its component schema, or, where the document declares
+// it in place in an answer, by the operation and where in its answer it sits: "GET /api/stacks/{name}" is the answer itself, and
+// "GET /api/activity events[]" each of the answer's events. It fails for any field the record declares now.
 func UndeclaredProperties(about About, properties map[string]map[string]*openapi.Schema) Workaround {
 	return defaultWorkaround{about, func(spec *openapi.Spec, _ func(string)) error {
-		added := 0
-		for _, name := range openapi.SortedKeys(properties) {
-			schema := spec.Components.Schemas[name]
-			if schema == nil {
-				return fmt.Errorf("no schema %s", name)
-			}
-			for _, property := range openapi.SortedKeys(properties[name]) {
-				if schema.Properties[property] != nil {
-					return fmt.Errorf("%s declares %s now", name, property)
-				}
-				if schema.Properties == nil {
-					schema.Properties = map[string]*openapi.Schema{}
-				}
-
-				schema.Properties[property] = properties[name][property]
-				added++
-			}
-		}
-		if added == 0 {
+		if !slices.ContainsFunc(slices.Collect(maps.Values(properties)), func(p map[string]*openapi.Schema) bool { return len(p) > 0 }) {
 			return errors.New("it names no properties")
 		}
 
-		return nil
+		return AddProperties(spec, properties)
 	}}
+}
+
+// AddProperties is UndeclaredProperties for use inside a workaround of a repository's own that does more besides.
+func AddProperties(spec *openapi.Spec, properties map[string]map[string]*openapi.Schema) error {
+	for _, where := range openapi.SortedKeys(properties) {
+		record, err := recordAt(spec, where)
+		if err != nil {
+			return err
+		}
+		for _, property := range openapi.SortedKeys(properties[where]) {
+			if record.Properties[property] != nil {
+				return fmt.Errorf("%s declares %s now", where, property)
+			}
+			if record.Properties == nil {
+				record.Properties = map[string]*openapi.Schema{}
+			}
+
+			record.Properties[property] = properties[where][property]
+		}
+	}
+
+	return nil
+}
+
+// recordAt is the record a workaround names: a component schema by its name, or one the document declares in place in an answer, as
+// placeIn finds it.
+func recordAt(spec *openapi.Spec, where string) (*openapi.Schema, error) {
+	if !strings.Contains(where, " ") {
+		if schema := spec.Components.Schemas[where]; schema != nil {
+			return schema, nil
+		}
+
+		return nil, fmt.Errorf("no schema %s", where)
+	}
+
+	schema, err := placeIn(spec, where)
+	if err != nil {
+		return nil, err
+	}
+
+	switch {
+	case schema.RefName() != "":
+		return nil, fmt.Errorf("%s is the schema %s, so name it instead", where, schema.RefName())
+	case schema.Type != "" && schema.Type != openapi.TypeObject:
+		return nil, fmt.Errorf("%s is not a record", where)
+	}
+
+	return schema, nil
+}
+
+// placeIn is what sits at a place in an operation's answer, named by the method, the path and the steps to it, each a property, with []
+// for a list's items: "GET /api/activity" is the answer itself, "GET /api/activity events[]" each of its events. A step past a component
+// schema fails, saying to name the schema instead.
+func placeIn(spec *openapi.Spec, where string) (*openapi.Schema, error) {
+	method, rest, _ := strings.Cut(where, " ")
+	path, place, _ := strings.Cut(rest, " ")
+	op, err := Operation(spec, method, path)
+	if err != nil {
+		return nil, err
+	}
+	var schema *openapi.Schema
+	if resp := success(op); resp != nil {
+		if media, ok := openapi.PickJSON(resp.Content); ok {
+			schema = resp.Content[media].Schema
+		}
+	}
+	if schema == nil {
+		return nil, fmt.Errorf("%s %s declares no JSON answer", method, path)
+	}
+
+	steps := []string{}
+	if place != "" {
+		steps = strings.Split(place, ".")
+	}
+	for _, step := range steps {
+		if ref := schema.RefName(); ref != "" {
+			return nil, fmt.Errorf("%s: the answer reaches the schema %s before %s, so name %s instead", where, ref, step, ref)
+		}
+		name, list := strings.CutSuffix(step, "[]")
+		if name != "" {
+			schema = schema.Properties[name]
+		}
+		if list && schema != nil {
+			schema = schema.Items
+		}
+		if schema == nil {
+			return nil, fmt.Errorf("%s: the answer has nothing at %s", where, step)
+		}
+	}
+
+	return schema, nil
 }
 
 // NamedTypes is for a field the server writes in a form of its own that the document cannot describe: a secret it hides from
@@ -431,41 +509,99 @@ func NamedTypes(about About, importPath string, fields map[string]string) Workar
 }
 
 // DeclaredShapes is for a field the document leaves open, a record of no declared fields or a value of no type, that the
-// server writes in a stable shape a program reads (a scrub's state, a task's last run): each field, named <schema>.<property>,
-// takes the schema given, a record declared in place, which becomes a model named for the place, or a reference to one
-// DeclaredSchemas added. It fails for a schema or property that is not there, and for one the document gives a shape now.
+// server writes in a stable shape a program reads (a scrub's state, a task's last run): each field takes the schema given, a
+// record declared in place, which becomes a model named for the place, or a reference to one DeclaredSchemas added. A field is
+// named <schema>.<property>, or by where it sits in an answer, as UndeclaredProperties names a record ("GET /api/preferences/grid preferences").
+// It keeps the field's description unless the shape has its own. It fails for a field that is not there, and for one the
+// document gives a shape now.
 func DeclaredShapes(about About, fields map[string]*openapi.Schema) Workaround {
 	return defaultWorkaround{about, func(spec *openapi.Spec, note func(string)) error {
 		if len(fields) == 0 {
 			return errors.New("it names no fields")
 		}
-
-		for _, field := range openapi.SortedKeys(fields) {
-			schema, property, ok := strings.Cut(field, ".")
-			if !ok || schema == "" || property == "" {
-				return fmt.Errorf("%q is not <schema>.<property>", field)
-			}
-			if fields[field] == nil {
-				return fmt.Errorf("%s has no shape", field)
-			}
-			p, err := Property(spec, schema, property)
-			if err != nil {
-				return err
-			}
-			if p.RefName() != "" || len(p.Properties) > 0 || p.IsUnion() || p.IsEnum() || p.Items != nil || p.GoType != nil || (p.Type != "" && p.Type != openapi.TypeObject) {
-				return fmt.Errorf("%s has a shape now", field)
-			}
-
-			shape := *fields[field]
-			if shape.Description == "" {
-				shape.Description = p.Description
-			}
-			*p = shape
+		if err := AddShapes(spec, fields); err != nil {
+			return err
 		}
 		note(fmt.Sprintf("%d fields given a shape", len(fields)))
 
 		return nil
 	}}
+}
+
+// AddShapes is DeclaredShapes for use inside a workaround of a repository's own that does more besides.
+func AddShapes(spec *openapi.Spec, fields map[string]*openapi.Schema) error {
+	for _, field := range openapi.SortedKeys(fields) {
+		p, err := fieldAt(spec, field)
+		if err != nil {
+			return err
+		}
+		if fields[field] == nil {
+			return fmt.Errorf("%s has no shape", field)
+		}
+		if shaped(p) {
+			return fmt.Errorf("%s has a shape now", field)
+		}
+
+		shape := *fields[field]
+		if shape.Description == "" {
+			shape.Description = p.Description
+		}
+		*p = shape
+	}
+
+	return nil
+}
+
+// UndeclaredNulls is for fields a server sends as null, or reads null in, that the document does not say may be: each is declared nullable.
+// A field is named as for DeclaredShapes, <schema>.<property> or by where it sits in an answer. It fails for a field that is not there,
+// and for one the document says may be null now.
+func UndeclaredNulls(about About, fields ...string) Workaround {
+	return defaultWorkaround{about, func(spec *openapi.Spec, _ func(string)) error {
+		if len(fields) == 0 {
+			return errors.New("it names no fields")
+		}
+
+		return AddNulls(spec, fields...)
+	}}
+}
+
+// AddNulls is UndeclaredNulls for use inside a workaround of a repository's own that does more besides.
+func AddNulls(spec *openapi.Spec, fields ...string) error {
+	for _, field := range fields {
+		p, err := fieldAt(spec, field)
+		if err != nil {
+			return err
+		}
+		if p.Nullable {
+			return fmt.Errorf("%s may be null now", field)
+		}
+		p.Nullable = true
+	}
+
+	return nil
+}
+
+// shaped says whether the document gives a field a shape: anything but a record of no fields, a value of no type, or a map of those.
+func shaped(p *openapi.Schema) bool {
+	if values, ok := p.Additional(); ok && shaped(values) {
+		return true
+	}
+
+	return p.RefName() != "" || len(p.Properties) > 0 || p.IsUnion() || p.IsEnum() || p.Items != nil || p.GoType != nil || (p.Type != "" && p.Type != openapi.TypeObject)
+}
+
+// fieldAt is the field DeclaredShapes names: <schema>.<property>, or a place in an answer as placeIn finds it.
+func fieldAt(spec *openapi.Spec, field string) (*openapi.Schema, error) {
+	if strings.Contains(field, " ") {
+		return placeIn(spec, field)
+	}
+
+	schema, property, ok := strings.Cut(field, ".")
+	if !ok || schema == "" || property == "" {
+		return nil, fmt.Errorf("%q is not <schema>.<property> or a place in an answer", field)
+	}
+
+	return Property(spec, schema, property)
 }
 
 // NotAPI is for the paths a document lists that are not the API's: the web
@@ -1072,7 +1208,8 @@ func answersWord(n int) string {
 // CommandSet is what Commands declares: Post is the operation that queues a command named in its body ("POST /api/v3/command"), Get
 // the one that answers a queued command by its id, Status the field of that answer that says how far the command is, Finished the
 // values that mean it is over and Failed those among them that mean it failed, and Commands each command's name as the server
-// takes it with the fields its body carries beside the name.
+// takes it with the fields its body carries beside the name. Body, when set, is the field of Get's answer that holds the body a
+// command was queued with, so each command can be read back from it as its own type.
 type CommandSet struct {
 	Post     string
 	Get      string
@@ -1080,6 +1217,7 @@ type CommandSet struct {
 	Finished []string
 	Failed   []string
 	Commands map[string]map[string]*openapi.Schema
+	Body     string
 }
 
 // Commands is for a server that queues work by name through one operation whose document declares the body as an open record
@@ -1130,7 +1268,7 @@ func Commands(about About, set CommandSet) Workaround {
 			spec.Components.Schemas[name+"Command"] = &openapi.Schema{Type: openapi.TypeObject, Description: "The " + name + " command, as " + set.Post + " queues it.", Properties: properties}
 			schemas[name] = name + "Command"
 		}
-		post.Commands = &openapi.CommandSet{Get: set.Get, Status: set.Status, Finished: set.Finished, Failed: set.Failed, Commands: schemas}
+		post.Commands = &openapi.CommandSet{Get: set.Get, Status: set.Status, Finished: set.Finished, Failed: set.Failed, Commands: schemas, Body: set.Body}
 		note(fmt.Sprintf("%d commands declared", len(schemas)))
 
 		return nil

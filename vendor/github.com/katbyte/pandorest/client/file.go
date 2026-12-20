@@ -6,6 +6,7 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"unicode/utf8"
 )
 
 // Copy copies a file's body to dst and closes the body whatever happens: the body's own error when the
@@ -67,6 +68,37 @@ func ReadAtMost(body io.ReadCloser, most int64) ([]byte, error) {
 	}
 
 	return data, nil
+}
+
+// ReadStart reads the start of a file's body, up to most bytes, and how long the whole of it is, holding no more than the start, then
+// closes it: for a tool that shows the start of a big export and says how much there was. A character cut in two at the end is left off.
+func ReadStart(body io.ReadCloser, most int64) (start []byte, total int64, err error) {
+	defer func() { _ = body.Close() }()
+	if most <= 0 {
+		return nil, 0, errors.New("the most to read must be more than 0 bytes")
+	}
+
+	start, err = io.ReadAll(io.LimitReader(body, most))
+	if err != nil {
+		return nil, 0, fmt.Errorf("reading the file from the server: %w", err)
+	}
+	rest, err := io.Copy(io.Discard, body)
+	if err != nil {
+		return nil, 0, fmt.Errorf("reading the file from the server: %w", err)
+	}
+
+	total = int64(len(start)) + rest
+	for i := len(start) - 1; rest > 0 && i >= 0 && i >= len(start)-utf8.UTFMax; i-- {
+		if utf8.RuneStart(start[i]) {
+			if !utf8.FullRune(start[i:]) {
+				start = start[:i]
+			}
+
+			break
+		}
+	}
+
+	return start, total, nil
 }
 
 // TooLargeError is the error of a ReadAtMost whose body ran past max.

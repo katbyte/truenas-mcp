@@ -82,13 +82,14 @@ type CallInfo struct {
 // CommandSet is how a server that queues commands by name through one operation is followed: Get is the operation that answers a
 // queued command by its id ("GET /api/v3/command/{id}"), Status the field of its answer that says how far it is, Finished the
 // values that mean it is over and Failed those among them that mean it failed, and Commands the schema each command's body is, by
-// the command's name as the server takes it.
+// the command's name as the server takes it. Body is the field of Get's answer holding the body a command was queued with, or "".
 type CommandSet struct {
 	Get      string
 	Status   string
 	Finished []string
 	Failed   []string
 	Commands map[string]string
+	Body     string
 }
 
 // Parameter is a path, query or header parameter.

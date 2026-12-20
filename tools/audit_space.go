@@ -114,6 +114,6 @@ func registerSpaceAudits(r *registry) {
 			return nil, auditOut{}, err
 		}
 
-		return nil, f.answer(in.pageIn), nil
+		return nil, f.answer(in.PageIn), nil
 	})
 }

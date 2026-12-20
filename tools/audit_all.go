@@ -69,7 +69,7 @@ func registerAllAudit(r *registry) {
 			out.Critical, out.Warning, out.Notice = out.Critical+count.Critical, out.Warning+count.Warning, out.Notice+count.Notice
 			out.Audits = append(out.Audits, count)
 		}
-		out.auditOut = all.answer(in.pageIn)
+		out.auditOut = all.answer(in.PageIn)
 
 		return nil, out, nil
 	})

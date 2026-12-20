@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 	"github.com/katbyte/truenas-mcp/sdk/truenasrpc"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -75,11 +76,11 @@ func registerDatasetTools(r *registry) {
 	type datasetListIn struct {
 		Pool  string `json:"pool,omitempty"  jsonschema:"only the datasets on this pool"`
 		Under string `json:"under,omitempty" jsonschema:"only the datasets under this one, by its whole name; it is not listed itself"`
-		pageIn
+		mcpregistry.PageIn
 	}
 	type datasetListOut struct {
 		Datasets []datasetRow `json:"datasets"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "dataset_list",
@@ -98,7 +99,7 @@ func registerDatasetTools(r *registry) {
 		if err != nil {
 			return nil, datasetListOut{}, fmt.Errorf("counting the datasets: %w", err)
 		}
-		limit, offset := in.args()
+		limit, offset := in.Args()
 		found, err := r.typed.PoolDataset.Query(ctx, filters, truenas.PoolDatasetQueryOptions{Extra: flat, OrderBy: []string{"name"}, Limit: limit, Offset: offset})
 		if err != nil {
 			return nil, datasetListOut{}, fmt.Errorf("listing the datasets: %w", err)
@@ -108,7 +109,7 @@ func registerDatasetTools(r *registry) {
 		for _, d := range found.Answer {
 			out.Datasets = append(out.Datasets, datasetRowOf(d))
 		}
-		out.pageOut = paged(offset, len(out.Datasets), len(names.Answer))
+		out.PageOut = mcpregistry.Paged(offset, len(out.Datasets), len(names.Answer))
 
 		return nil, out, nil
 	})

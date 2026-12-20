@@ -45,6 +45,7 @@ package client
 
 import (
 	"cmp"
+	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -112,6 +113,22 @@ func (t Bearer) Authorize(req *http.Request) {
 	}
 }
 
+// PBSToken authenticates with a Proxmox Backup Server API token, written as the server shows it: user@realm!name:secret.
+type PBSToken string
+
+// Authorize sends the token in the Authorization header, as PBS reads one.
+func (t PBSToken) Authorize(req *http.Request) {
+	req.Header.Set("Authorization", "PBSAPIToken="+string(t))
+}
+
+// PVEToken authenticates with a Proxmox VE API token, written as the server shows it: user@realm!name=secret.
+type PVEToken string
+
+// Authorize sends the token in the Authorization header, as Proxmox VE reads one.
+func (t PVEToken) Authorize(req *http.Request) {
+	req.Header.Set("Authorization", "PVEAPIToken="+string(t))
+}
+
 // Service is what is one service's own about being talked to. The zero value
 // is a server of no particular kind, which is what New makes a client for.
 type Service struct {
@@ -145,6 +162,10 @@ type Service struct {
 	// the call worked, for a service that does; nil for one whose status
 	// says it.
 	Outcome *Outcome
+	// AnswerIn is the member of a JSON answer a server that wraps every
+	// answer puts what it answers in ("data" on Proxmox), which a call
+	// then reads straight through; empty reads the answer as it is.
+	AnswerIn string
 
 	// FollowRedirects follows a redirect no operation documents, without
 	// the credentials when it leaves the server's host or goes from https
@@ -262,6 +283,12 @@ func WithTransport(base http.RoundTripper) Option {
 	return func(c *settings) { c.http.Base = base }
 }
 
+// WithTLS sets how the server's certificate is checked, for one that makes its own: httpc.Certificate{Fingerprint: "AB:CD:…"}.TLS() trusts
+// only the certificate with that fingerprint, as Proxmox shows it. It is used only when WithTransport gives no transport of the caller's own.
+func WithTLS(config *tls.Config) Option {
+	return func(c *settings) { c.http.TLS = config }
+}
+
 // WithRetry sets what is asked again, how often and how long after, in place
 // of the Service's rule: a test's, so a request tried again does not wait.
 func WithRetry(retry httpc.Retry) Option {
@@ -357,6 +384,27 @@ func (s Service) New(baseURL string, authorizer Authorizer, opts ...Option) (*Cl
 	return &Client{BaseURL: strings.TrimRight(baseURL, "/"), HTTPClient: retries.Client, Authorizer: authorizer, service: s, calls: cfg.calls, misfits: cfg.misfits, secrets: secrets, retries: retries, redirects: retries.CheckRedirect, follow: follow}, nil
 }
 
+// AnswersIn is the service reading every answer from inside the member named, as AnswerIn says; a generated New calls it for a service
+// whose config sets AnswerIn.
+func (s Service) AnswersIn(member string) Service {
+	s.AnswerIn = member
+
+	return s
+}
+
+// As is a client like c that sends another credential, sharing c's connections, settings and record of calls: for a program that acts as
+// another account for some calls. Secrets are what no error may repeat, beside what the authorizer holds.
+func (c *Client) As(authorizer Authorizer, secrets ...string) *Client {
+	other := *c
+	other.Authorizer = authorizer
+	other.secrets = append(slices.Clip(c.secrets), secrets...)
+	if holder, ok := authorizer.(secretHolder); ok {
+		other.secrets = append(other.secrets, holder.Secrets()...)
+	}
+
+	return &other
+}
+
 // Call is one request a client sent: its method, the path it went to, and
 // the Go name of the operation it was for when a generated method sent it,
 // empty for one written by hand.
@@ -422,6 +470,22 @@ func (k APIKey) Secrets() []string { return nonEmpty(string(k)) }
 
 // Secrets is the token.
 func (t Bearer) Secrets() []string { return nonEmpty(string(t)) }
+
+// Secrets is the token, and the secret in it.
+func (t PBSToken) Secrets() []string { return tokenSecrets(string(t), ":") }
+
+// Secrets is the token, and the secret in it.
+func (t PVEToken) Secrets() []string { return tokenSecrets(string(t), "=") }
+
+// tokenSecrets is a Proxmox token and the secret after its last separator, each kept out of errors on its own.
+func tokenSecrets(token, separator string) []string {
+	out := nonEmpty(token)
+	if at := strings.LastIndex(token, separator); at >= 0 {
+		out = append(out, nonEmpty(token[at+1:])...)
+	}
+
+	return out
+}
 
 func nonEmpty(s string) []string {
 	if s == "" {
@@ -563,3 +627,20 @@ var (
 	ErrCommandFailed  = errors.New("the command failed")
 	ErrCommandRunning = errors.New("the command is still running")
 )
+
+// CommandAs reads the body a command was queued with back as that command's own type, given the name the server says the command
+// has and the one the type is for; a command of another name is an error. What the server adds to the body beyond the type is passed
+// over. A generated As<Name>Command method calls it.
+func CommandAs[T any](name, want string, body any) (T, error) {
+	var v T
+	if name != want {
+		return v, fmt.Errorf("the command is %q, not %q", name, want)
+	}
+
+	raw, err := json.Marshal(body)
+	if err != nil {
+		return v, err
+	}
+
+	return Decode[T](raw)
+}

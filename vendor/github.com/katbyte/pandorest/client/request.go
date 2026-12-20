@@ -198,10 +198,22 @@ func (r *Request) Execute(ctx context.Context) (*Response, error) {
 	service := r.client.service
 	r.client.calls.record(r.Method, r.URL.Path, r.operation)
 
-	// the whole answer, asked for again if it stops part way, through whatever HTTPClient is now: a test puts its own there
+	lists, err := listReaderOf(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("%s %s: %w", r.Method, r.URL.Path, err)
+	}
+
+	// the whole answer, asked for again if it stops part way, through whatever HTTPClient is now: a test puts its own there; a list the caller
+	// reads item by item is read as it arrives
 	whole := *r.client.retries
-	whole.Client = r.sender(cmp.Or(r.client.HTTPClient.Timeout, service.timeout()))
-	httpResp, body, err := whole.Fetch(req, service.maxResponse()) //nolint:bodyclose // Fetch hands the response back with its body read and closed
+	whole.Client = r.sender(req, cmp.Or(r.client.HTTPClient.Timeout, service.timeout()))
+	var httpResp *http.Response
+	var body []byte
+	if lists != nil {
+		httpResp, body, err = r.fetchList(req, &whole, lists) //nolint:bodyclose // FetchInto hands the response back with its body read and closed
+	} else {
+		httpResp, body, err = whole.Fetch(req, service.maxResponse()) //nolint:bodyclose // Fetch hands the response back with its body read and closed
+	}
 	if httpResp == nil {
 		return nil, r.client.redactErr(fmt.Errorf("%s %s: %w", r.Method, r.URL.Path, httpc.RedactError(err)))
 	}
@@ -230,7 +242,7 @@ func (r *Request) Execute(ctx context.Context) (*Response, error) {
 // one answer read whole gets.
 func (r *Request) stream(req *http.Request) (*Response, error) {
 	r.client.calls.record(r.Method, r.URL.Path, r.operation)
-	httpResp, err := r.sender(0).Do(req)
+	httpResp, err := r.sender(req, 0).Do(req)
 	if err != nil {
 		return nil, r.client.redactErr(fmt.Errorf("%s %s: %w", r.Method, r.URL.Path, httpc.RedactError(err)))
 	}
@@ -249,6 +261,24 @@ func redirect(status int) bool {
 	return status >= http.StatusMultipleChoices && status < http.StatusBadRequest
 }
 
+// handBack marks a context whose call follows no redirect.
+type handBack struct{}
+
+// HandBackRedirects returns ctx marked so that a call made with it follows no redirect, the service's rule and its operation's aside: one
+// is handed back as the call's error, and RedirectTo says where it points. For a download that may send its caller to a magnet: link.
+func HandBackRedirects(ctx context.Context) context.Context {
+	return context.WithValue(ctx, handBack{}, true)
+}
+
+// RedirectTo is where a redirect a call was handed back points, or "" for any other error.
+func RedirectTo(err error) string {
+	if failed, ok := errors.AsType[*StatusError](err); ok {
+		return failed.location
+	}
+
+	return ""
+}
+
 // unfollowed is a redirect rule that follows none and hands the redirect back.
 func unfollowed(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 
@@ -263,13 +293,16 @@ func unfollowed(*http.Request, []*http.Request) error { return http.ErrUseLastRe
 // the server's host, whatever the service does with the rest. A redirect no
 // operation documents is the service's to refuse or follow, which is also
 // the rule for a client put in HTTPClient's place that has none of its own.
-func (r *Request) sender(timeout time.Duration) *http.Client {
+// A call whose context hands redirects back follows none.
+func (r *Request) sender(req *http.Request, timeout time.Duration) *http.Client {
 	sender := *r.client.HTTPClient
 	sender.Timeout = timeout
 
 	documented := slices.ContainsFunc(r.ExpectedStatusCodes, redirect)
 	beyond := slices.ContainsFunc(r.ExpectedStatusCodes, func(status int) bool { return !redirect(status) })
 	switch {
+	case req.Context().Value(handBack{}) != nil:
+		sender.CheckRedirect = unfollowed
 	case documented && beyond:
 		sender.CheckRedirect = r.client.follow
 	case documented:
@@ -286,11 +319,14 @@ func (r *Request) sender(timeout time.Duration) *http.Client {
 // and what the service knows of that status.
 func (r *Request) statusError(resp *http.Response, body []byte) *StatusError {
 	service := r.client.service
-	e := &StatusError{StatusError: &httpc.StatusError{Method: r.Method, Path: r.client.redact(r.URL.Path), StatusCode: resp.StatusCode, Expected: r.ExpectedStatusCodes, Body: r.client.redact(httpc.Preview(body))}}
+	e := &StatusError{StatusError: &httpc.StatusError{Method: r.Method, Path: r.client.redact(r.URL.Path), StatusCode: resp.StatusCode, Expected: r.ExpectedStatusCodes, Body: r.client.redact(httpc.Preview(body))}, body: body}
 
 	// a request sent once says nothing of how often it was sent
 	if tries := httpc.Tries(resp); tries > 1 {
 		e.Tries = tries
+	}
+	if redirect(resp.StatusCode) {
+		e.location = resp.Header.Get("Location")
 	}
 	if service.Messages != nil {
 		e.Messages = service.Messages(body)
@@ -334,6 +370,11 @@ func (r *Response) Unmarshal(model any) error {
 		return err
 	}
 
+	if r.Request != nil {
+		if into := r.Request.Context().Value(answerInto{}); into != nil {
+			model = into
+		}
+	}
 	if err := r.decode(model); err != nil {
 		return err
 	}
@@ -344,12 +385,19 @@ func (r *Response) Unmarshal(model any) error {
 
 // decode reads the held body into model, leaving out what does not fit when the client was made to.
 func (r *Response) decode(model any) error {
-	if len(bytes.TrimSpace(r.body)) == 0 {
+	body := r.body
+	if len(bytes.TrimSpace(body)) == 0 {
 		return nil
 	}
 
+	if r.client != nil && r.client.service.AnswerIn != "" {
+		if body = Member(r.body, r.client.service.AnswerIn); body == nil {
+			return fmt.Errorf("%s %s: the answer has no %q, which is where this server puts what it answers: %s", r.Request.Method, r.Request.URL.Path, r.client.service.AnswerIn, r.client.redact(httpc.Preview(r.body)))
+		}
+	}
+
 	if r.client != nil && r.client.misfits != nil {
-		misfits, err := ReadWhatFits(r.body, model)
+		misfits, err := ReadWhatFits(body, model)
 		if len(misfits) > 0 && err == nil {
 			r.client.misfits(r.Request.Method+" "+r.Request.URL.Path, misfits)
 		}
@@ -358,8 +406,8 @@ func (r *Response) decode(model any) error {
 		}
 	}
 
-	presize(r.body, model)
-	if err := json.Unmarshal(r.body, model); err != nil {
+	presize(body, model)
+	if err := json.Unmarshal(body, model); err != nil {
 		return fmt.Errorf("%s %s: the answer is not what this client reads there (%w): %s", r.Request.Method, r.Request.URL.Path, err, r.client.redact(httpc.Preview(r.body)))
 	}
 
@@ -377,6 +425,16 @@ func (r *Response) Text(into *string) error {
 	return nil
 }
 
+// answerInto marks a context whose call reads its answer into the caller's own record.
+type answerInto struct{}
+
+// AnswerInto returns ctx marked so that a call made with it reads its answer into into, a pointer to a record of the caller's own with
+// only the fields it wants, and leaves the call's own answer empty: a big answer is then held only as large as the caller needs. It is
+// for one call; a list read page by page would read every page into the same record.
+func AnswerInto(ctx context.Context, into any) context.Context {
+	return context.WithValue(ctx, answerInto{}, into)
+}
+
 // keepAnswers marks a context whose answers stay readable once decoded.
 type keepAnswers struct{}
 
@@ -386,21 +444,38 @@ func KeepAnswers(ctx context.Context) context.Context {
 	return context.WithValue(ctx, keepAnswers{}, true)
 }
 
-// release lets the body go once it has been read into what the caller asked for, unless the request's context keeps it. Reading it a second time
-// is an error rather than an empty answer.
+// release lets the body go once it has been read into what the caller asked for, unless the request's context keeps it. Reading it a second time,
+// here or straight from Body, is an error rather than an empty answer.
 func (r *Response) release() {
 	if r.Request != nil && r.Request.Context().Value(keepAnswers{}) != nil {
 		return
 	}
 
 	r.body, r.spent = nil, true
-	r.Body = http.NoBody
+	r.Body = spentBody{r.spentError()}
 }
+
+// spentError is what reading an answer that was let go says, naming how to keep it.
+func (r *Response) spentError() error {
+	where := "the answer"
+	if r.Request != nil {
+		where = r.Request.Method + " " + r.Request.URL.Path
+	}
+
+	return fmt.Errorf("%s: the answer was read once already, and let go; pass client.KeepAnswers(ctx) to read it again", where)
+}
+
+// spentBody stands in for an answer that was let go, so reading it raw fails with why rather than reading as empty.
+type spentBody struct{ err error }
+
+func (b spentBody) Read([]byte) (int, error) { return 0, b.err }
+
+func (spentBody) Close() error { return nil }
 
 // hold reads the body whole, if it has not been, and leaves it readable again.
 func (r *Response) hold() error {
 	if r.spent {
-		return fmt.Errorf("%s %s: the answer was read once already, and let go", r.Request.Method, r.Request.URL.Path)
+		return r.spentError()
 	}
 
 	if !r.held {
@@ -428,6 +503,10 @@ type StatusError struct {
 	// one entry, when the service could read them out of the body: a failed
 	// validation's fields one by one.
 	Messages []string
+
+	// body is what the server sent, whole, for ErrorBody to read, and location where a redirect pointed
+	body     []byte
+	location string
 }
 
 // Unwrap is the httpc status error this one is.

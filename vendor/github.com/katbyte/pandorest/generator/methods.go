@@ -3,6 +3,7 @@ package generator
 import (
 	"fmt"
 	"go/token"
+	"maps"
 	"net/http"
 	"slices"
 	"strconv"
@@ -30,6 +31,7 @@ func (g *gen) methodFile(o *definitions.Operation) string {
 	if len(o.Options) > 0 {
 		g.declare(optionsType, "operation "+o.Name)
 		g.writeOptions(&b, o, optionsType)
+		g.writeOptionsFrom(&b, o)
 	}
 	g.writeMethod(&b, o, responseType, optionsType)
 	if o.Pageable != nil {
@@ -55,6 +57,7 @@ func (g *gen) operationFile(o *definitions.Operation) string {
 	if len(o.Options) > 0 {
 		g.declare(optionsType, "operation "+o.Name)
 		g.writeOptions(&b, o, optionsType)
+		g.writeOptionsFrom(&b, o)
 	}
 	if o.Pageable != nil {
 		g.writeCompleteResult(&b, o)
@@ -272,6 +275,66 @@ func (g *gen) optionType(t definitions.TypeRef) string {
 	default:
 		return g.goType(t)
 	}
+}
+
+// shared is the options of o that from has too, of the same type, so a copy can carry them; an option of the same name and another type
+// is an error, since copying it would not build.
+func (g *gen) shared(o, from *definitions.Operation) ([]definitions.Option, error) {
+	var out []definitions.Option
+	for _, opt := range o.Options {
+		for _, src := range from.Options {
+			if src.Field != opt.Field {
+				continue
+			}
+			if g.optionType(src.Type) != g.optionType(opt.Type) {
+				return nil, fmt.Errorf("OptionsFrom makes %s's options from %s's, but %s is %s in one and %s in the other", o.Name, from.Name, opt.Field, g.optionType(opt.Type), g.optionType(src.Type))
+			}
+			out = append(out, opt)
+		}
+	}
+
+	return out, nil
+}
+
+// checkOptionsFrom checks each pair the config's OptionsFrom names is two operations that take options and share at least one.
+func (g *gen) checkOptionsFrom() error {
+	for _, name := range slices.Sorted(maps.Keys(g.opts.OptionsFrom)) {
+		o, from := g.operationNamed(name), g.operationNamed(g.opts.OptionsFrom[name])
+		switch {
+		case o == nil:
+			return fmt.Errorf("OptionsFrom names %s, an operation the document does not have", name)
+		case from == nil:
+			return fmt.Errorf("OptionsFrom makes %s's options from %s, an operation the document does not have", name, g.opts.OptionsFrom[name])
+		case len(o.Options) == 0 || len(from.Options) == 0:
+			return fmt.Errorf("OptionsFrom names %s from %s, and one of them takes no options", name, from.Name)
+		}
+		shared, err := g.shared(o, from)
+		if err != nil {
+			return err
+		}
+		if len(shared) == 0 {
+			return fmt.Errorf("OptionsFrom names %s from %s, which share no options", name, from.Name)
+		}
+	}
+
+	return nil
+}
+
+// writeOptionsFrom writes, for an operation the config's OptionsFrom names, the method on the other's options that makes its own.
+func (g *gen) writeOptionsFrom(b *strings.Builder, o *definitions.Operation) {
+	name, ok := g.opts.OptionsFrom[o.Name]
+	if !ok {
+		return
+	}
+	from := g.operationNamed(name)
+	shared, _ := g.shared(o, from) // checked when the generator was made
+
+	fmt.Fprintf(b, "// For%[1]s is the options of %[2]s as %[1]s takes them: each option the two share.\n", o.Name, from.Name)
+	fmt.Fprintf(b, "func (o %sOptions) For%s() %sOptions {\n\treturn %sOptions{\n", from.Name, o.Name, o.Name, o.Name)
+	for _, opt := range shared {
+		fmt.Fprintf(b, "\t\t%s: o.%s,\n", opt.Field, opt.Field)
+	}
+	b.WriteString("\t}\n}\n\n")
 }
 
 func (g *gen) writeOptions(b *strings.Builder, o *definitions.Operation, optionsType string) {

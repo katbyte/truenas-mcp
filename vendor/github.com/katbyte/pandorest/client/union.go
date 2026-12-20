@@ -104,18 +104,27 @@ func quoted(words []string) []string {
 	return out
 }
 
+// The plain words the errors use for what kind a value is.
+const (
+	asText   = "text"
+	asNumber = "a number"
+	asBool   = "true or false"
+	asList   = "a list"
+	asRecord = "a record"
+)
+
 // writtenAs names a JSON value by its first character: text, a number, a list.
 func writtenAs(first byte) string {
 	switch first {
 	case '"':
-		return "text"
+		return asText
 	case '[':
-		return "a list"
+		return asList
 	case 't', 'f':
-		return "true or false"
+		return asBool
 	case 'n':
 		return "null"
 	default:
-		return "a number"
+		return asNumber
 	}
 }

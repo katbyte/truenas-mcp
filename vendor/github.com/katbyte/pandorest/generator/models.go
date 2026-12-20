@@ -129,9 +129,100 @@ func (g *gen) modelFile(m *definitions.Model) string {
 		b.WriteString("}\n")
 		b.WriteString(extraMethods(m))
 		b.WriteString(g.accessors(m))
+		b.WriteString(g.commandReaders(m))
+		b.WriteString(g.settingHelpers(m))
+		b.WriteString(g.copyMethods(m))
 	}
 
 	return g.fileHeader(b.String())
+}
+
+// settingHelpers are, for the record a server keeps one of a thing's settings in, the functions that read one from a list of them by
+// name and set them by name, each value made what its setting holds.
+func (g *gen) settingHelpers(m *definitions.Model) string {
+	if !m.Settings {
+		return ""
+	}
+	option := ""
+	for i := range m.Fields {
+		if f := &m.Fields[i]; f.JSONName == "selectOptions" && f.Type.NestedItem != nil {
+			option = f.Type.NestedItem.ReferenceName
+		}
+	}
+	name, kind, value, options := g.fieldFor(m.Name, "name"), g.fieldFor(m.Name, "type"), g.fieldFor(m.Name, "value"), g.fieldFor(m.Name, "selectOptions")
+	optionName, optionValue := g.fieldFor(option, "name"), g.fieldFor(option, "value")
+
+	named, set := m.Name+"Named", "Set"+m.Name+"s"
+	for _, fn := range []string{named, m.Name + "Text", m.Name + "Number", m.Name + "Numbers", set} {
+		g.declare(fn, "model "+m.Name)
+	}
+
+	var b strings.Builder
+	fmt.Fprintf(&b, "\n// %s is the one of the settings with the name, ignoring case and underscores, or nil.\n", named)
+	fmt.Fprintf(&b, "func %s(settings []%s, name string) *%s {\n\tfor i := range settings {\n", named, m.Name, m.Name)
+	fmt.Fprintf(&b, "\t\tif client.SameSetting(settings[i].%s, name) {\n\t\t\treturn &settings[i]\n\t\t}\n\t}\n\n\treturn nil\n}\n", name)
+
+	for _, reader := range []struct{ suffix, says, returns, call, none string }{
+		{"Text", "as text, \"\" when it has none", "string", "SettingText", `""`},
+		{"Number", "as a number, and whether it holds one", "(float64, bool)", "SettingNumber", "0, false"},
+		{"Numbers", "as a list of whole numbers", "[]int", "SettingNumbers", "nil"},
+	} {
+		fmt.Fprintf(&b, "\n// %s%s is the value of the one of the settings with the name %s.\n", m.Name, reader.suffix, reader.says)
+		fmt.Fprintf(&b, "func %s%s(settings []%s, name string) %s {\n", m.Name, reader.suffix, m.Name, reader.returns)
+		fmt.Fprintf(&b, "\tif s := %s(settings, name); s != nil {\n\t\treturn client.%s(s.%s)\n\t}\n\n\treturn %s\n}\n", named, reader.call, value, reader.none)
+	}
+
+	fmt.Fprintf(&b, "\n// %s sets each of the settings values names to its value, made what the setting holds as client.SettingValue makes it. A\n", set)
+	b.WriteString("// name no setting has is an error listing the ones there are, so a typo cannot quietly save nothing.\n")
+	fmt.Fprintf(&b, "func %s(settings []%s, values map[string]any) error {\n\tfor _, name := range slices.Sorted(maps.Keys(values)) {\n", set, m.Name)
+	fmt.Fprintf(&b, "\t\ts := %s(settings, name)\n\t\tif s == nil {\n\t\t\thave := make([]string, 0, len(settings))\n", named)
+	fmt.Fprintf(&b, "\t\t\tfor i := range settings {\n\t\t\t\tif !strings.EqualFold(settings[i].%s, \"info\") {\n\t\t\t\t\thave = append(have, settings[i].%s)\n\t\t\t\t}\n\t\t\t}\n\n", kind, name)
+	b.WriteString("\t\t\treturn fmt.Errorf(\"no setting %q (have: %s)\", name, strings.Join(have, \", \"))\n\t\t}\n\n")
+	fmt.Fprintf(&b, "\t\tchoices := make([]client.Choice, 0, len(s.%s))\n\t\tfor _, o := range s.%s {\n", options, options)
+	fmt.Fprintf(&b, "\t\t\tchoices = append(choices, client.Choice{Name: o.%s, Value: o.%s})\n\t\t}\n", optionName, optionValue)
+	fmt.Fprintf(&b, "\t\tv, err := client.SettingValue(s.%s, choices, values[name])\n\t\tif err != nil {\n\t\t\treturn fmt.Errorf(\"setting %%s: %%w\", s.%s, err)\n\t\t}\n", kind, name)
+	fmt.Fprintf(&b, "\t\ts.%s = v\n\t}\n\n\treturn nil\n}\n", value)
+
+	return b.String()
+}
+
+// commandReaders are, on the record a command set's Get answers, an As method per command that reads the body the command was queued
+// with back as the command's own type, for a set that names the field the body is in.
+func (g *gen) commandReaders(m *definitions.Model) string {
+	var b strings.Builder
+	for _, queue := range g.svc.Operations() {
+		set := queue.Commands
+		if set == nil || set.Body == "" {
+			continue
+		}
+		get := g.operationNamed(set.Get)
+		if get == nil || get.Response == nil || get.Response.Type.ReferenceName != m.Name {
+			continue
+		}
+
+		name, held := g.valueOf("m", m.Name, g.fieldFor(m.Name, "name"))
+		if held != "string" {
+			name = "string(" + name + ")"
+		}
+		body, _ := g.valueOf("m", m.Name, g.fieldFor(m.Name, set.Body))
+
+		var commands []*definitions.Operation
+		for _, o := range g.svc.Operations() {
+			if o.Command != "" && o.Method == queue.Method && o.Path == queue.Path {
+				commands = append(commands, o)
+			}
+		}
+		slices.SortFunc(commands, func(a, b *definitions.Operation) int { return cmp.Compare(a.Command, b.Command) })
+
+		for _, o := range commands {
+			typ := g.goType(o.Request.Type)
+			g.declare(m.Name+".As"+typ, "model "+m.Name)
+			fmt.Fprintf(&b, "\n// As%s reads the body the command was queued with as the %s command, or an error for another command.\n", typ, o.Command)
+			fmt.Fprintf(&b, "func (m %s) As%s() (%s, error) {\n\treturn client.CommandAs[%s](%s, %q, %s)\n}\n", m.Name, typ, typ, typ, name, o.Command, body)
+		}
+	}
+
+	return b.String()
 }
 
 // extraField is the field a record keeps its other keys in: Extra, or OtherKeys where the document has a field called Extra.

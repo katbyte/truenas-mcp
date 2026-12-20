@@ -236,6 +236,45 @@ func (im *importer) importSchemas() {
 			im.fail(fmt.Sprintf("the config's WrittenWhole names %s, and the document has no object schema by that name: change or remove the entry", schemaName))
 		}
 	}
+
+	if im.cfg.Settings != "" {
+		im.markSettings(im.cfg.Settings)
+	}
+}
+
+// markSettings marks the record the config's Settings names, failing the import unless it has what the setting helpers read: a text
+// name and type, a value of any kind, and selectOptions, a list of records each with a text name and a value.
+func (im *importer) markSettings(schemaName string) {
+	m := im.models[typeName(schemaName)]
+	if im.spec.Components.Schemas[schemaName] == nil || im.kindOf(schemaName) != kindObject || m == nil {
+		im.fail(fmt.Sprintf("the config's Settings names %s, and the document has no object schema by that name: change or remove it", schemaName))
+		return
+	}
+
+	field := func(m *definitions.Model, jsonName string) *definitions.TypeRef {
+		for i := range m.Fields {
+			if m.Fields[i].JSONName == jsonName {
+				return &m.Fields[i].Type
+			}
+		}
+
+		return nil
+	}
+	is := func(t *definitions.TypeRef, kind definitions.ObjectType) bool { return t != nil && t.Type == kind }
+
+	var option *definitions.Model
+	if options := field(m, "selectOptions"); is(options, definitions.List) && is(options.NestedItem, definitions.Reference) {
+		option = im.models[options.NestedItem.ReferenceName]
+	}
+
+	switch {
+	case !is(field(m, "name"), definitions.String) || !is(field(m, "type"), definitions.String) || !is(field(m, "value"), definitions.Any):
+		im.fail(fmt.Sprintf("the config's Settings names %s, which needs a text name and type and a value of any kind", schemaName))
+	case option == nil || !is(field(option, "name"), definitions.String) || field(option, "value") == nil:
+		im.fail(fmt.Sprintf("the config's Settings names %s, which needs selectOptions, a list of records each with a text name and a value", schemaName))
+	default:
+		m.Settings = true
+	}
 }
 
 // claimName records a Go type name, failing the import when two schemas (or

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/katbyte/go-kt/mcp/acctest"
+	"github.com/katbyte/go-kt/mcp/server"
 	"github.com/katbyte/truenas-mcp/sdk/truenastest"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -87,7 +88,7 @@ func TestServerInfoFailsSayingWhatTheNASWouldNotAnswer(t *testing.T) {
 		t.Errorf("a NAS that will not describe itself: %q", msg)
 	}
 
-	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil)
+	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
 	if _, err := RegisterAll(srv, unreachable(t), Options{}); err != nil {
 		t.Fatal(err)
 	}

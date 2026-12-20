@@ -75,6 +75,8 @@ type Options struct {
 	// ClientService, when set, names the client.Service in the package
 	// that the default client.go makes its client from.
 	ClientService string
+	// AnswerIn is the member every answer is wrapped in (see config.Service.AnswerIn).
+	AnswerIn string
 	// Credential and NewDoc word the default client.go's New in the
 	// service's own way (see config.Service).
 	Credential string
@@ -98,6 +100,12 @@ type Options struct {
 	// InlineSingleOptions has an operation with one option take it as an
 	// argument in place of the struct (see config.Service).
 	InlineSingleOptions bool
+	// OptionsFrom names operations whose options can be made from another's (see config.Service).
+	OptionsFrom map[string]string
+	// IsRead has a service of calls get IsRead(method) beside Operations (see config.Service).
+	IsRead bool
+	// CopiesTo names records with a copy into a smaller one (see config.Service).
+	CopiesTo map[string]string
 }
 
 // Generate writes the package and removes generated files it no longer

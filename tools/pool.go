@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/truenas-mcp/sdk/truenas"
 	"github.com/katbyte/truenas-mcp/sdk/truenasrpc"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -166,11 +167,11 @@ func scanOf(s *truenas.PoolScan) *scanRow {
 
 func registerPoolTools(r *registry) {
 	type poolListIn struct {
-		pageIn
+		mcpregistry.PageIn
 	}
 	type poolListOut struct {
 		Pools []poolRow `json:"pools"`
-		pageOut
+		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "pool_list",
@@ -186,7 +187,7 @@ func registerPoolTools(r *registry) {
 			rows = append(rows, poolRowOf(p))
 		}
 		out := poolListOut{}
-		out.Pools, out.pageOut = pageRows(rows, in.pageIn)
+		out.Pools, out.PageOut = mcpregistry.Page(rows, in.PageIn)
 
 		return nil, out, nil
 	})
