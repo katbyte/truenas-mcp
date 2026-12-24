@@ -123,7 +123,7 @@ func writtenAs(first byte) string {
 	case 't', 'f':
 		return asBool
 	case 'n':
-		return "null"
+		return jsonNull
 	default:
 		return asNumber
 	}

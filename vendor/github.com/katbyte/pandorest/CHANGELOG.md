@@ -1,3 +1,49 @@
+## v0.19.0 (2026-12-23)
+
+- **A list's total may be a 64-bit count in the answer,** as UniFi sends, and the list still gets its pagers.
+- **A record made of others with `allOf` holds every part's fields,** where it was empty.
+- **A record that names its members by a field's value is a choice of them,** as UniFi writes one. `TypedUnions` turns it on.
+- **A yes or no can be 1 or 0,** as Proxmox VE reads and writes one. `Flags` turns it on.
+- **A number written as text is read.** A `NumbersAsText` workaround names each, held as `client.Integer` or `client.Decimal`.
+- **A record can learn fields its document leaves out,** from what a real server sent. `LearnFields` turns it on.
+- **A required list can be sent as `[]`.** `SendEmptyLists` turns it on, for a server that refuses a record without it.
+- **Numbered keys are one field.** Proxmox VE's `net[n]` is a map by number, read from and written as `net0`, `net1`.
+- **Built with go-kt v0.10.0,** so a server that takes this release moves to it too.
+- **Fixed: a Proxmox Backup Server call lost the values it takes** where they were written as several records together.
+- **Fixed: a list stopped early on a server that caps its page,** as UniFi does at 200. It now walks to the total.
+- **Fixed: five Proxmox VE calls took nothing,** such as making a storage. Each now takes one record with every kind's fields.
+- **Fixed: a download was learned as an answer's shape** when the file read as JSON. It is now noted as a file.
+- **Fixed: an option named like one of its record's methods,** such as `names`, made a client that did not compile.
+- **Fixed: the sweep could not call a paged list empty** when the server sent back its page size beside no rows.
+- **Fixed: a generated test failed for a text answer** on a server that wraps its answers.
+
+## v0.18.0 (2026-12-21)
+
+- **Swagger 2.0 documents are read,** as Forgejo and Gitea publish. Set `Document` to `config.SwaggerDocument`.
+- **Package `csharp` reads a server's C# source,** as `python` reads Python, for a server with no document of its API.
+- **A form body can be sent field by field.** `FormFields` keeps passwords out of web addresses.
+- **An upload is built for you.** `UploadFields` makes a multipart body's file a `client.File` option beside its text.
+- **A server may leave some answers unwrapped.** `BareAnswers` reads those as they are, beside `AnswerIn`.
+- **The sweep reads an answer from inside `AnswerIn`,** as the client does, so the wrapper is not reported as dropped.
+- **A refusal keeps more of what the server said.** Name the fields in `Outcome`'s `Details`, such as which server answered.
+- **A service can word its own refusals.** `Outcome`'s `Describe` writes the error from the refusal's parts.
+- **A read refused while the server is busy can be asked again.** `Outcome`'s `Again` names those refusals; writes never are.
+- **A refused download is an error,** for a service with an `Outcome`, not the refusal saved as the file.
+- **A read answered by 204 alone is imported,** as a call with no answer: a yes or no told by its status.
+- **A schema that only names another is that schema.** Before, it was an empty record, so a body of it was sent empty.
+- **A list whose total comes in a header pages.** Name the header in `Paging`'s `TotalHeader`; the list may be the whole answer.
+- **One window of a list can be read,** with its total. `Windows` adds `<Name>Window(ctx, offset, limit)`.
+- **Options can be set by name from text.** `OptionsByName` adds `Names()` and `With(name, text)` to each options struct.
+- **Package `csharp` reads a whole source tree.** `Load` joins split classes and answers what a type derives from and holds.
+- **Text can be sent empty.** Mark the parameter `"x-send-empty": true`, then `new("")` clears a setting on a server that works that way.
+
+## v0.17.1 (2026-12-20)
+
+- **A queued command reads back with its own fields.** Before, `As<Name>Command()` lost those every command does not share.
+- **`KeepNull` with `Schema.*` leaves lists as they are.** Before, it let each item of a list be null.
+- **A field of a body a call sends can be marked nullable.** `UndeclaredSentNulls` names it by call and place.
+- **`MessagesIn` reads a list of failed checks,** as the *arr servers answer one.
+
 ## v0.17.0 (2026-12-19)
 
 - **Reading an answer that was let go now fails and says why.** Before, it read as empty; `client.KeepAnswers(ctx)` keeps it.

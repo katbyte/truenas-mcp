@@ -14,10 +14,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"maps"
 	"reflect"
 	"runtime/debug"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -74,6 +74,20 @@ type Hints struct {
 	// WritesHere is a read tool that writes a file on the machine it runs on: still a read tool, kept in a read-only session, but not one that claims
 	// to change nothing.
 	WritesHere bool
+	// Risk is what a person is told is at stake when asked whether to run the tool (Selection.Ask), one short sentence in place of the registry's
+	// own: "It cannot be undone." for a delete that cannot be, "What it holds stays, and it can be added again." for one that can. It is shown
+	// on the question's first line, after the tool's name, where a client that cuts a question short still shows it.
+	Risk string
+}
+
+// AskedCall is one call of a tool as the person is about to be asked about it, for the tool's BeforeAsk to change.
+type AskedCall struct {
+	// Arguments are what the call sent, already checked against what the tool takes.
+	Arguments json.RawMessage
+	// Preview is a call that only shows what it would do, by the arguments the server named (Config.DryRun, Config.Confirm): it is not asked about.
+	Preview bool
+	// Risk is what the person is told is at stake: the tool's own (Hints.Risk), or the registry's words for its kind.
+	Risk string
 }
 
 // Config is the application's side of a registry.
@@ -93,10 +107,24 @@ type Config struct {
 	// its flags, an address whose path is the secret. Blanked unasked are arguments named as a credential (httpc.SecretName), everything under a
 	// free-form object such as a settings map, and in any address the sign-in, the query values and the fragment.
 	SecretArguments []string
-	// ShownArguments are, by tool, the free-form arguments that hold no credential and are written as sent: a server's own settings, checked against
-	// a list. They are shown only for a call the tool answered: one it refused or failed was never held to that list, so it is blanked like any
-	// other. A credential-named field under one is always blanked.
+	// ShownArguments are, by tool, the argument names at any depth that hold no credential and are written as sent: a free-form one, such as a
+	// server's own settings checked against a list, or one only named like a credential, such as a token's name or a secret file's path. On the
+	// write line they are shown only for a call the tool answered: one it refused or failed was never held to what the tool takes, so it is blanked
+	// like any other. A credential-named field under a free-form one is still blanked, unless it is named here too. The person is shown such an
+	// argument before the tool runs, so a tool that can tell a secret put in one by mistake refuses the call in BeforeAsk.
 	ShownArguments map[string][]string
+	// DryRun and Confirm name the arguments, "dry_run" and "confirm" say, by which a call only shows what it would do: one given DryRun as true, or
+	// one of a tool that takes Confirm and was not given it as true. Such a call changes nothing, so it is not put to the person (Selection.Ask),
+	// and Confirm is left out of what they are shown. Empty is no such argument: every call of a tool that asks is asked about.
+	DryRun  string
+	Confirm string
+	// BeforeAsk is, by tool, a say over one call before the person is asked about it (Selection.Ask): it is handed the call as the registry reads
+	// it and gives it back as it should be read. Preview set runs the call unasked, and cleared has it asked about, for a tool that takes Confirm
+	// on some calls only. Risk is what is at stake in this very call. An error refuses the call before anyone is asked, for one the tool would
+	// only refuse after a yes. It may read what it works on to know, under the call's context, and is called twice for a call that is asked
+	// about: as the question goes out and as the reply comes back. A name that is no tool is refused by Register; one added to the map before
+	// then is as good as one there from the start.
+	BeforeAsk map[string]func(context.Context, AskedCall) (AskedCall, error)
 	// CleanAnswers, when above 0, has every piece of text in every answer and refusal cleaned as text from outside is (outside.Text) and cut to this
 	// many characters, once, here, rather than by each tool. It stays off until a server has named what to leave as it is.
 	CleanAnswers int
@@ -133,6 +161,11 @@ type Selection struct {
 	Allow []string
 	// Deny takes tools out, named the same way, from whatever was asked for.
 	Deny []string
+	// Ask has each call of a write or delete tool wait for the person at the client to say yes to it first. It lets in no tool: ReadOnly and
+	// EnableDelete still say which are there, and Ask beside ReadOnly is refused, as there would be nothing to ask about. A client that cannot ask
+	// its user is refused the call, and so over HTTP is one on a protocol older than 2026-07-28: the server keeps no session there to ask it
+	// through. A read tool is never asked about.
+	Ask bool
 }
 
 // Info describes a tool a selection would register.
@@ -143,6 +176,8 @@ type Info struct {
 	// Toolset is the curated set the tool belongs to
 	Toolset     string
 	Description string
+	// Asks is a tool each call of which waits for the person at the client to say yes (Selection.Ask)
+	Asks bool
 }
 
 type pending struct {
@@ -151,12 +186,12 @@ type pending struct {
 	description string
 	// arguments are the tool's argument names, in declared order
 	arguments []string
-	// loose are the free-form argument names at any depth, and looseAnswered those less the ones in ShownArguments, for a call the tool answered;
+	// loose are the free-form argument names at any depth, and shown the names the server says hold no credential (Config.ShownArguments);
 	// looseInput is a tool whose whole input is free-form
-	loose         map[string]bool
-	looseAnswered map[string]bool
-	looseInput    bool
-	register      func(*mcp.Server)
+	loose      map[string]bool
+	shown      map[string]bool
+	looseInput bool
+	register   func(*mcp.Server)
 	// listed is the tool as a listing shows it, its schemas as text, and answer the description of its answer alone, nil for a tool with none
 	listed func() (*mcp.Tool, error)
 	answer func() (any, error)
@@ -228,28 +263,34 @@ func Add[In, Out any](r *Registry, kind Kind, t *mcp.Tool, h mcp.ToolHandlerFor[
 	unchecked := *t
 	unchecked.OutputSchema = nil
 	plain := func(ctx context.Context, req *mcp.CallToolRequest, in In) (*mcp.CallToolResult, any, error) {
+		// a call sent only to have its arguments checked ends here: the SDK has checked them by now, and the tool is not to run
+		if taken, checking := ctx.Value(argumentsOnly{}).(*bool); checking {
+			*taken = true
+
+			return &mcp.CallToolResult{}, nil, nil
+		}
+
 		res, out, err := wrapped(ctx, req, in)
 
 		return res, answerOf(out), err
 	}
 	answer := func() (any, error) { return schemaText[Out](t.OutputSchema) }
 
-	loose := looseNames(reflect.TypeFor[In](), map[string]bool{}, map[reflect.Type]bool{})
-	looseAnswered := maps.Clone(loose)
+	shown := map[string]bool{}
 	for _, name := range r.cfg.ShownArguments[t.Name] {
-		delete(looseAnswered, name)
+		shown[name] = true
 	}
 
 	answerNames(reflect.TypeFor[Out](), r.answers, map[reflect.Type]bool{})
 	r.pending = append(r.pending, pending{
-		name:          t.Name,
-		kind:          kind,
-		description:   t.Description,
-		arguments:     argumentNames(reflect.TypeFor[In]()),
-		loose:         loose,
-		looseAnswered: looseAnswered,
-		looseInput:    freeForm(reflect.TypeFor[In]()),
-		register:      func(server *mcp.Server) { mcp.AddTool(server, &unchecked, plain) },
+		name:        t.Name,
+		kind:        kind,
+		description: t.Description,
+		arguments:   argumentNames(reflect.TypeFor[In]()),
+		loose:       looseNames(reflect.TypeFor[In](), map[string]bool{}, map[reflect.Type]bool{}),
+		shown:       shown,
+		looseInput:  freeForm(reflect.TypeFor[In]()),
+		register:    func(server *mcp.Server) { mcp.AddTool(server, &unchecked, plain) },
 		listed: func() (*mcp.Tool, error) {
 			in, err := schemaText[In](t.InputSchema)
 			if err != nil {
@@ -268,6 +309,9 @@ func Add[In, Out any](r *Registry, kind Kind, t *mcp.Tool, h mcp.ToolHandlerFor[
 		answer: answer,
 	})
 }
+
+// argumentsOnly marks, in a call's context, one sent down only to have the SDK check its arguments: the tool sets what it holds and does not run.
+type argumentsOnly struct{}
 
 // answerOf is an answer as the SDK sends it: a nil pointer as the empty value it points to, as the SDK did for a typed answer, and not null.
 func answerOf[Out any](out Out) any {
@@ -754,7 +798,7 @@ func emptyNils(v reflect.Value) {
 // Register adds the tools the selection permits and returns their names, sorted. A toolset or pattern that reaches no tool is an error, so a typo
 // cannot quietly hide one.
 func (r *Registry) Register(server *mcp.Server, sel Selection) ([]string, error) {
-	keep, err := r.selected(sel)
+	keep, ask, err := r.selected(sel)
 	if err != nil {
 		return nil, err
 	}
@@ -796,16 +840,25 @@ func (r *Registry) Register(server *mcp.Server, sel Selection) ([]string, error)
 	}
 	slices.Sort(registered)
 
-	if r.cfg.SchemasOnFirstCall {
-		changes, err := promisesChanges(server)
-		if err != nil {
-			return nil, fmt.Errorf("could not ask the server what it promises a client: %w", err)
-		}
-		if changes {
-			return nil, errors.New("SchemasOnFirstCall needs the server made with server.FixedTools() as its Capabilities, or each first call tells every client the tool list changed")
+	for name := range r.cfg.BeforeAsk {
+		if !slices.ContainsFunc(r.pending, func(p pending) bool { return p.name == name }) {
+			return nil, fmt.Errorf("BeforeAsk names %s, which is no tool", name)
 		}
 	}
-	server.AddReceivingMiddleware(r.calls(server, tools, first, answers))
+
+	changes, name, asked := saysOfItself(server)
+	if asked != nil {
+		return nil, fmt.Errorf("could not ask the server what it promises a client: %w", asked)
+	}
+	if changes && r.cfg.SchemasOnFirstCall {
+		return nil, errors.New("SchemasOnFirstCall needs the server made with server.FixedTools() as its Capabilities, or each first call tells every client the tool list changed")
+	}
+
+	var listKept time.Duration
+	if !changes {
+		listKept = keepTools
+	}
+	server.AddReceivingMiddleware(r.calls(server, tools, first, answers, listKept, newAsking(ask, name)))
 
 	// starting up leaves memory to hand back too, whether or not a client ever asks anything
 	r.quiet.started()
@@ -814,26 +867,37 @@ func (r *Registry) Register(server *mcp.Server, sel Selection) ([]string, error)
 	return registered, nil
 }
 
-// promisesChanges reports whether a server tells a client its tool list may change. It asks as a client does, over a session of its own: the SDK
-// shows a server's settings to nothing else.
-func promisesChanges(server *mcp.Server) (bool, error) {
+// keepTools is how long a client is told it may keep the tool list of a server whose tools are fixed before asking again: until then a client on
+// the protocol from 2026-07-28 answers from its own copy. The list only changes when the server starts again, so an hour is the longest a client
+// can go on with an old one.
+const keepTools = time.Hour
+
+// saysOfItself is whether a server tells a client its tool list may change, and the name it gives itself: its title, which is the one written for a
+// person, or else its name. It asks as a client does, over a session of its own: the SDK shows a server's settings to nothing else.
+func saysOfItself(server *mcp.Server) (changes bool, name string, err error) {
 	ctx := context.Background()
 	st, ct := mcp.NewInMemoryTransports()
 	ss, err := server.Connect(ctx, st, nil)
 	if err != nil {
-		return false, err
+		return false, "", err
 	}
 	defer func() { _ = ss.Close() }()
 
 	cs, err := mcp.NewClient(&mcp.Implementation{Name: "registry", Version: "0"}, nil).Connect(ctx, ct, nil)
 	if err != nil {
-		return false, err
+		return false, "", err
 	}
 	defer func() { _ = cs.Close() }()
 
-	promised := cs.InitializeResult()
+	said := cs.InitializeResult()
+	if said == nil {
+		return false, "", nil
+	}
+	if said.ServerInfo != nil {
+		name = cmp.Or(said.ServerInfo.Title, said.ServerInfo.Name)
+	}
 
-	return promised != nil && promised.Capabilities != nil && promised.Capabilities.Tools != nil && promised.Capabilities.Tools.ListChanged, nil
+	return said.Capabilities != nil && said.Capabilities.Tools != nil && said.Capabilities.Tools.ListChanged, name, nil
 }
 
 // How a write or delete call ended, as the write line says it. Whether an answered call changed anything or only previewed is the tool's own argument
@@ -845,6 +909,8 @@ const (
 	outcomeFailed = "failed"
 	// outcomeAnswered: the tool ran and answered
 	outcomeAnswered = "answered"
+	// outcomeDeclined: the person at the client was asked and did not say yes, so the tool never ran
+	outcomeDeclined = "declined"
 )
 
 // The most of a call's arguments, and of an error, a write line carries.
@@ -855,8 +921,9 @@ const (
 
 // calls stands between a client and every call, the one place that sees a call refused before the tool ran and every failure whoever worded it. It
 // names the arguments a tool takes to a caller who sent a wrong one, blanks addresses in a failure (hideAddresses), and writes the line for a write.
-// It puts what each tool answers, which the SDK was not told (Add), into every listing of the tools.
-func (r *Registry) calls(server *mcp.Server, tools map[string]pending, first map[string]*firstCall, answers map[string]any) mcp.Middleware {
+// It puts what each tool answers, which the SDK was not told (Add), into every listing of the tools, and tells the client it may keep that listing
+// for keep, when that is more than nothing. A call of a tool that asks first (asking) is put to the person at the client before it goes on.
+func (r *Registry) calls(server *mcp.Server, tools map[string]pending, first map[string]*firstCall, answers map[string]any, keep time.Duration, asks *asking) mcp.Middleware {
 	return func(next mcp.MethodHandler) mcp.MethodHandler {
 		return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
 			// whatever a client asks ends the quiet, not a tool call alone: starting up and listing the tools leave memory to hand back too. A ping
@@ -870,6 +937,11 @@ func (r *Registry) calls(server *mcp.Server, tools map[string]pending, first map
 				result, err := next(ctx, method, req)
 				if list, listed := result.(*mcp.ListToolsResult); listed && err == nil {
 					describeAnswers(list, answers)
+
+					// a time the server set itself (mcp.ServerOptions.SetCacheable) stands
+					if keep > 0 && list.TTLMs == 0 {
+						list.TTLMs = int(keep.Milliseconds())
+					}
 				}
 
 				return result, err
@@ -902,26 +974,70 @@ func (r *Registry) calls(server *mcp.Server, tools map[string]pending, first map
 				}
 			}
 
-			result, err := next(ctx, method, req)
-			outcome, failure := outcomeAnswered, err
-			if err != nil {
-				outcome = outcomeFailed
-			}
-			if res, answered := result.(*mcp.CallToolResult); answered && err == nil && res != nil && res.IsError {
-				outcome, failure = outcomeFailed, res.GetError()
-				if failure != nil && strings.HasPrefix(failure.Error(), `validating "arguments":`) {
-					outcome = outcomeRefused
-					nameArguments(res, p)
+			if asks.about(p.name) {
+				// the arguments are checked before anyone is asked, by the SDK as it will check them: a person is not to say yes to a call that
+				// was never going to run
+				taken := false
+				result, err := next(context.WithValue(ctx, argumentsOnly{}, &taken), method, req)
+				if !taken {
+					r.ended(p, call.Params.Arguments, result, err)
+
+					return result, err
 				}
-				hideAddresses(res)
+
+				if answer := r.putToThePerson(ctx, asks, p, call); answer != nil {
+					return answer, nil
+				}
 			}
-			if p.kind != Read {
-				r.logWrite(p, call.Params.Arguments, outcome, failure)
-			}
+
+			result, err := next(ctx, method, req)
+			r.ended(p, call.Params.Arguments, result, err)
 
 			return result, err
 		}
 	}
+}
+
+// ended is what follows a call the tool or the SDK answered: a refusal of its arguments says what the tool takes and repeats no credential, a
+// failure has its addresses blanked, and a write or delete gets its line.
+func (r *Registry) ended(p pending, arguments json.RawMessage, result mcp.Result, err error) {
+	outcome, failure := outcomeAnswered, err
+	if err != nil {
+		outcome = outcomeFailed
+	}
+	if res, answered := result.(*mcp.CallToolResult); answered && err == nil && res != nil && res.IsError {
+		outcome, failure = outcomeFailed, res.GetError()
+		if failure != nil && strings.HasPrefix(failure.Error(), `validating "arguments":`) {
+			outcome = outcomeRefused
+			nameArguments(res, p)
+			r.hideCredentials(res, arguments)
+		}
+		hideAddresses(res)
+	}
+	if p.kind != Read {
+		r.logWrite(p, arguments, outcome, failure)
+	}
+}
+
+// putToThePerson is nil for a call that is to run: one that only previews, or one the person said yes to. Otherwise it is what the call is answered
+// with, and the call's line is written: the question, the tool's own refusal before anyone is asked, or that the person did not say yes.
+func (r *Registry) putToThePerson(ctx context.Context, asks *asking, p pending, call *mcp.CallToolRequest) *mcp.CallToolResult {
+	asked, refused := r.asked(ctx, p, call.Params.Arguments)
+	if refused != nil {
+		r.logWrite(p, call.Params.Arguments, outcomeRefused, refused)
+
+		return failed(refused)
+	}
+	if asked.Preview {
+		return nil
+	}
+
+	question, outcome := asks.put(ctx, p, call.Session, call.Params, asked.Risk, r.shown(p, call.Params.Arguments))
+	if question != nil && outcome != "" {
+		r.logWrite(p, call.Params.Arguments, outcome, nil)
+	}
+
+	return question
 }
 
 // describeAnswers puts each tool's answer description into a listing that lacks it. The SDK's own tools are shared with every listing, so a tool is
@@ -955,6 +1071,26 @@ func hideAddresses(res *mcp.CallToolResult) {
 	}
 }
 
+// hideCredentials blanks in a refusal of a call's arguments the credentials the call sent: the SDK quotes the value it refuses, in words a server
+// has no say over. One the server shows (Config.ShownArguments) is blanked too, as a refused call was never held to what the tool takes.
+func (r *Registry) hideCredentials(res *mcp.CallToolResult, arguments json.RawMessage) {
+	h := hider{secret: r.cfg.SecretArguments}
+	h.arguments(arguments)
+
+	for i, c := range res.Content {
+		text, ok := c.(*mcp.TextContent)
+		if !ok || text == nil {
+			continue
+		}
+
+		if shown := h.failure(text.Text); shown != text.Text {
+			rewritten := *text
+			rewritten.Text = shown
+			res.Content[i] = &rewritten
+		}
+	}
+}
+
 // blanked stands for a value the write line does not show.
 const blanked = addresses.Blanked
 
@@ -966,9 +1102,11 @@ const repeated = 6
 
 // hider blanks what the write line may not show of one call, and remembers what it blanked.
 type hider struct {
-	// loose are the names everything under which is blanked; secret the names a server adds to those that read as a credential's
+	// loose are the names everything under which is blanked; secret the names a server adds to those that read as a credential's; shown the names
+	// a server says hold none, which are blanked for neither reason
 	loose  map[string]bool
 	secret []string
+	shown  map[string]bool
 	// all is a tool whose whole input is free-form
 	all bool
 	// hidden is what was blanked, to blank again where the failure repeats it
@@ -1004,7 +1142,7 @@ func (h *hider) hide(v any) any {
 	switch v := v.(type) {
 	case map[string]any:
 		for name, held := range v {
-			if h.loose[name] || httpc.SecretName(name, h.secret...) {
+			if !h.shown[name] && (h.loose[name] || httpc.SecretName(name, h.secret...)) {
 				v[name] = h.blank(held)
 
 				continue
@@ -1059,6 +1197,13 @@ func (h *hider) keep(piece string) { h.hidden = append(h.hidden, piece) }
 // tends to repeat the address it could not reach or the value it refused.
 func (h *hider) failure(text string) string {
 	text = addresses.Blank(text, h.keep)
+
+	// a value is often repeated in quotes, with a quote or a backslash in it written another way
+	for _, secret := range slices.Clone(h.hidden) {
+		if quoted := strconv.Quote(secret); quoted != `"`+secret+`"` {
+			h.keep(quoted[1 : len(quoted)-1])
+		}
+	}
 
 	slices.SortFunc(h.hidden, func(a, b string) int { return cmp.Compare(len(b), len(a)) })
 	for _, secret := range h.hidden {
@@ -1127,12 +1272,11 @@ func (r *Registry) logWrite(p pending, arguments json.RawMessage, outcome string
 	}
 
 	// what a server shows is shown for a call the tool answered alone: one it refused or failed was never held to the tool's own list of names
-	loose := p.loose
+	h := hider{loose: p.loose, secret: r.cfg.SecretArguments, all: p.looseInput}
 	if outcome == outcomeAnswered {
-		loose = p.looseAnswered
+		h.shown = p.shown
 	}
 
-	h := hider{loose: loose, secret: r.cfg.SecretArguments, all: p.looseInput}
 	sent := "{}"
 	if len(arguments) > 0 {
 		sent = outside.Text(h.arguments(arguments), loggedArguments)
@@ -1143,6 +1287,72 @@ func (r *Registry) logWrite(p pending, arguments json.RawMessage, outcome string
 		return
 	}
 	log("%s %s %s %s", p.kind, p.name, outcome, sent)
+}
+
+// shown is a call's arguments as a person is shown them, one to a line in the order the tool takes them and less the one that only says the call
+// is meant (Config.Confirm): the person is being asked that very thing. Credentials are hidden by name, as on the write line, less the names a
+// server says hold none (Config.ShownArguments), but a free-form argument is shown: the question goes back to the client the call came from, and a
+// person cannot say yes to settings they cannot see.
+func (r *Registry) shown(p pending, arguments json.RawMessage) string {
+	if len(arguments) == 0 {
+		return ""
+	}
+
+	h := hider{secret: r.cfg.SecretArguments, shown: p.shown}
+
+	return calledWith(h.arguments(arguments), p.arguments, r.cfg.Confirm)
+}
+
+// asked is one call as the person is to be asked about it: as the registry reads it, then as the tool's own say changes it (Config.BeforeAsk). An
+// error is a call the tool refuses before anyone is asked.
+func (r *Registry) asked(ctx context.Context, p pending, arguments json.RawMessage) (AskedCall, error) {
+	call := AskedCall{Arguments: arguments, Preview: r.previews(p, arguments), Risk: r.risk(p)}
+
+	say := r.cfg.BeforeAsk[p.name]
+	if say == nil {
+		return call, nil
+	}
+
+	call, err := say(ctx, call)
+	call.Risk = outside.Text(call.Risk, askedArgument)
+
+	return call, err
+}
+
+// risk is what a person is told a tool can do: the server's own words for it (Hints.Risk), or else words from its kind and its other hints, the
+// same a client is told in its annotations.
+func (r *Registry) risk(p pending) string {
+	hints := r.cfg.Hints[p.name]
+
+	switch {
+	case hints.Risk != "":
+		return outside.Text(hints.Risk, askedArgument)
+	case p.kind == Delete:
+		return "It deletes."
+	case hints.Additive:
+		return "It only adds."
+	default:
+		return "It can change or remove what is there."
+	}
+}
+
+// previews reports whether a call only shows what it would do, by the arguments the server said mean that (Config.DryRun, Config.Confirm).
+func (r *Registry) previews(p pending, arguments json.RawMessage) bool {
+	var sent map[string]json.RawMessage
+	if err := json.Unmarshal(arguments, &sent); err != nil {
+		return false
+	}
+	given := func(name string) bool {
+		var yes bool
+
+		return json.Unmarshal(sent[name], &yes) == nil && yes
+	}
+
+	if r.cfg.DryRun != "" && slices.Contains(p.arguments, r.cfg.DryRun) && given(r.cfg.DryRun) {
+		return true
+	}
+
+	return r.cfg.Confirm != "" && slices.Contains(p.arguments, r.cfg.Confirm) && !given(r.cfg.Confirm)
 }
 
 // firstCall is the making whole of one tool listed by the text of its schemas, done once, and what went wrong if it could not be.
@@ -1187,7 +1397,7 @@ func built(p pending, server *mcp.Server) (err error) {
 
 // Describe lists what a selection would register without registering it, by the same choice Register makes, so help cannot drift from service.
 func (r *Registry) Describe(sel Selection) ([]Info, error) {
-	keep, err := r.selected(sel)
+	keep, ask, err := r.selected(sel)
 	if err != nil {
 		return nil, err
 	}
@@ -1207,7 +1417,7 @@ func (r *Registry) Describe(sel Selection) ([]Info, error) {
 		if !keep[p.name] {
 			continue
 		}
-		out = append(out, Info{Name: p.name, Kind: p.kind.String(), Toolset: set[p.name], Description: p.description})
+		out = append(out, Info{Name: p.name, Kind: p.kind.String(), Toolset: set[p.name], Description: p.description, Asks: ask[p.name]})
 	}
 	slices.SortFunc(out, func(a, b Info) int { return cmp.Compare(a.Name, b.Name) })
 
@@ -1239,26 +1449,30 @@ func (r *Registry) ToolsetNames() []string {
 func (r *Registry) FamilyNames() []string { return families(r.Names()) }
 
 // selected applies the kind gates, then the toolsets and allow list together, then the deny list; with no toolsets and no allow list a session gets
-// every tool.
-func (r *Registry) selected(sel Selection) (map[string]bool, error) {
+// every tool. Under Selection.Ask, ask are the write and delete tools of keep, to be asked about call by call.
+func (r *Registry) selected(sel Selection) (keep, ask map[string]bool, err error) {
+	if sel.Ask && sel.ReadOnly {
+		return nil, nil, errors.New("asking before a write or delete was chosen for a server that only reads: there is nothing to ask about until writes are turned on")
+	}
+
 	names := r.Names()
 	sets, err := r.compileToolsets(sel.Toolsets, names)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	allow, err := r.compilePatterns(sel.Allow, names, "allow")
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	deny, err := r.compilePatterns(sel.Deny, names, "deny")
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	// what was asked for is read off the lists as they were given: an allow list of a preset the application left empty asks for nothing, which is
 	// not the same as no allow list
 	everything := len(entries(sel.Toolsets)) == 0 && len(entries(sel.Allow)) == 0
 
-	keep := make(map[string]bool, len(r.pending))
+	keep, ask = make(map[string]bool, len(r.pending)), map[string]bool{}
 	for _, p := range r.pending {
 		switch {
 		case p.kind == Delete && !sel.EnableDelete:
@@ -1267,10 +1481,13 @@ func (r *Registry) selected(sel Selection) (map[string]bool, error) {
 		case matchesAny(deny, p.name):
 		default:
 			keep[p.name] = true
+			if sel.Ask && p.kind != Read {
+				ask[p.name] = true
+			}
 		}
 	}
 
-	return keep, nil
+	return keep, ask, nil
 }
 
 // entries splits entries that may each hold several names joined by commas, as a repeated flag and an environment variable both arrive.

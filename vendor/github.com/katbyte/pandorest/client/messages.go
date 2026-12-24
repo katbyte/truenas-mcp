@@ -12,26 +12,42 @@ import (
 // maxMessage is the longest plain text MessagesIn takes as what the server said; a longer one is a page, not a message.
 const maxMessage = 500
 
-// MessagesIn is a Service's Messages for a server that says what went wrong in members of a JSON body: each member named, in order, as
-// its text, each text of a list, or each value of a record by its name ("name: is required"), once each. A short body that is not JSON
-// is taken as the message itself, unless it is a page.
+// MessagesIn is a Service's Messages for a server that says what went wrong in members of a JSON body, or of each record in a list of
+// them: each member named, in order, as its text, each text of a list, or each value of a record by its name ("name: is required"), once
+// each. A short body that is not JSON is taken as the message itself, unless it is a page.
 func MessagesIn(names ...string) func(body []byte) []string {
 	return func(body []byte) []string {
 		text := strings.TrimSpace(string(body))
 		switch {
 		case text == "":
 			return nil
-		case text[0] == '{':
-			var members map[string]any
-			if json.Unmarshal(body, &members) != nil {
+		case text[0] == '{' || text[0] == '[':
+			var whole any
+			if json.Unmarshal(body, &whole) != nil {
 				return nil
+			}
+			var items []any
+			switch x := whole.(type) {
+			case []any:
+				items = x
+			case map[string]any:
+				items = []any{x}
 			}
 
 			var out []string
-			for _, name := range names {
-				for _, said := range saidIn(members[name]) {
-					if !slices.Contains(out, said) {
-						out = append(out, said)
+			for _, item := range items {
+				var said []string
+				switch x := item.(type) {
+				case string:
+					said = saidIn(x)
+				case map[string]any:
+					for _, name := range names {
+						said = append(said, saidIn(x[name])...)
+					}
+				}
+				for _, one := range said {
+					if !slices.Contains(out, one) {
+						out = append(out, one)
 					}
 				}
 			}
@@ -44,7 +60,7 @@ func MessagesIn(names ...string) func(body []byte) []string {
 			}
 
 			return saidIn(said)
-		case text[0] == '<' || text[0] == '[' || len(text) > maxMessage || !utf8.ValidString(text):
+		case text[0] == '<' || len(text) > maxMessage || !utf8.ValidString(text):
 			return nil
 		}
 

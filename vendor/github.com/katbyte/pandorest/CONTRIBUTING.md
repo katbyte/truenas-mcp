@@ -5,7 +5,7 @@ pandorest is a library used by a handful of repositories, each generating a clie
 ## Before a change
 
 - Run `make check-all`. It builds, tests under the race detector, and runs every linter CI runs.
-- A change to the importer or the generator must leave the repositories' checked-in definitions and generated packages as they were, unless the change is the point. Regenerate one of them against your tree and diff it before calling the change done.
+- A change to the importer or the generator must leave the repositories' checked-in definitions and generated packages as they were, unless the change is the point. `make consumers` regenerates every one of them with your tree and with the last commit, lists whose files moved, and fails for one that worked before and no longer does. It reads them from `../mcp`, and clones any that is not there. CI runs it on every pull request.
 - Behaviour a repository did not ask for goes behind a setting in `config.Service` that is off by default.
 
 ## Releases

@@ -150,8 +150,23 @@ func (im *importer) resolveCommandGets(groups map[string]*definitions.Group) {
 				im.fail(fmt.Sprintf("%s: the commands' Get %s answers no record with a %q field and a \"name\" one to read a command back from", g.Operations[i].Key(), set.Get, set.Body))
 			default:
 				set.Get = get.Name
+				im.keepCommandKeys(get, set.Body)
 			}
 		}
+	}
+}
+
+// keepCommandKeys makes the record a queued command's body is read into keep the keys it has no field for, since those are the
+// command's own and the As<Name>Command methods read them back.
+func (im *importer) keepCommandKeys(get *definitions.Operation, body string) {
+	if body == "" {
+		return
+	}
+
+	answer := im.models[get.Response.Type.ReferenceName]
+	i := slices.IndexFunc(answer.Fields, func(f definitions.Field) bool { return f.JSONName == body })
+	if record := im.models[answer.Fields[i].Type.ReferenceName]; answer.Fields[i].Type.Type == definitions.Reference && record != nil && len(record.Fields) > 0 {
+		record.ExtraKeys = true
 	}
 }
 
@@ -253,7 +268,7 @@ func (im *importer) operation(method, path string, op *openapi.Operation) defini
 		default:
 			continue
 		}
-		field := cmp.Or(prm.Field, fieldName(prm.Name))
+		field := cmp.Or(prm.Field, optionField(prm.Name))
 		if prev, ok := fields[field]; ok {
 			im.warn(fmt.Sprintf("%s %s: parameters %q and %q are both field %s; %q skipped", method, path, prev, prm.Name, field, prm.Name))
 			continue
@@ -268,6 +283,7 @@ func (im *importer) operation(method, path string, op *openapi.Operation) defini
 			Required:    prm.Required,
 			Type:        im.optionType(prm.Schema),
 		}
+		opt.SendEmpty = prm.SendEmpty && im.sendsEmpty(method, path, prm.Name, opt.Type)
 		if opt.Type.Type == definitions.List {
 			opt.CommaSeparated = !prm.Exploded()
 		}
@@ -275,6 +291,23 @@ func (im *importer) operation(method, path string, op *openapi.Operation) defini
 			opt.DeepObject = prm.DeepObject()
 		}
 		o.Options = append(o.Options, opt)
+	}
+
+	// a form body's fields are options sent in the body, a list joined by commas
+	if form := im.formBody(op.RequestBody); form != nil {
+		for _, name := range openapi.SortedKeys(form.Properties) {
+			field := optionField(name)
+			if prev, ok := fields[field]; ok {
+				im.warn(fmt.Sprintf("%s %s: parameter %q and form field %q are both field %s; %q skipped", method, path, prev, name, field, name))
+				continue
+			}
+			fields[field] = name
+			p := form.Properties[name]
+			opt := definitions.Option{Name: name, Field: field, In: definitions.InForm, Description: cleanText(p.Description), Required: slices.Contains(form.Required, name), Type: im.optionType(p)}
+			opt.CommaSeparated = opt.Type.Type == definitions.List
+			opt.SendEmpty = p.SendEmpty && im.sendsEmpty(method, path, name, opt.Type)
+			o.Options = append(o.Options, opt)
+		}
 	}
 
 	// the owner the operation's inline request and response types are named
@@ -285,11 +318,45 @@ func (im *importer) operation(method, path string, op *openapi.Operation) defini
 	if im.cfg.Naming == config.OperationIDNaming || op.Name != "" {
 		owner = o.Name
 	}
+	// an upload's parts are options too: a file as the base client's File, and a list as one part for each element
+	upload, unheld := im.uploadBody(op.RequestBody)
+	if unheld != "" {
+		im.warn(fmt.Sprintf("%s %s: upload part %q is a list of files, which options do not hold; the body stays raw bytes", method, path, unheld))
+	}
+	if upload != nil {
+		for _, name := range openapi.SortedKeys(upload.Properties) {
+			field := optionField(name)
+			if prev, ok := fields[field]; ok {
+				im.warn(fmt.Sprintf("%s %s: parameter %q and upload part %q are both field %s; %q skipped", method, path, prev, name, field, name))
+				continue
+			}
+			fields[field] = name
+			p := upload.Properties[name]
+			opt := definitions.Option{Name: name, Field: field, In: definitions.InMultipart, Description: cleanText(p.Description), Required: slices.Contains(upload.Required, name), Type: im.optionType(p)}
+			if fileSchema(p) {
+				opt.Type = definitions.TypeRef{Type: definitions.FilePart}
+			}
+			opt.SendEmpty = p.SendEmpty && im.sendsEmpty(method, path, name, opt.Type)
+			o.Options = append(o.Options, opt)
+		}
+	}
+
 	o.Request = im.requestBody(method, path, owner, op.RequestBody)
 	o.Response = im.responseBody(method, path, owner, op)
 	o.ExpectedStatusCodes = im.expectedStatusCodes(method, path, op, o.Response)
 
 	return o
+}
+
+// sendsEmpty reports whether an option the document marks x-send-empty can be sent empty: only plain text can, since only text has an
+// empty value apart from being left out, and the mark on anything else is a failure.
+func (im *importer) sendsEmpty(method, path, name string, t definitions.TypeRef) bool {
+	if t.Type != definitions.String {
+		im.fail(fmt.Sprintf("%s %s: parameter %q is marked x-send-empty and is %s, not plain text", method, path, name, t))
+		return false
+	}
+
+	return true
 }
 
 func (im *importer) pathParamType(s *openapi.Schema) definitions.TypeRef {
@@ -327,8 +394,18 @@ func (im *importer) optionType(s *openapi.Schema) definitions.TypeRef {
 	case openapi.TypeString:
 		return im.stringType(s)
 	case openapi.TypeBoolean:
+		// still a plain bool to the caller, and sent as 1 or 0
+		if im.cfg.Flags {
+			return definitions.TypeRef{Type: definitions.Flag}
+		}
+
 		return definitions.TypeRef{Type: definitions.Boolean}
 	case openapi.TypeInteger:
+		// an option is sent and never read, so one marked as written as text is a plain number
+		if s.Format == openapi.FormatAsText {
+			return definitions.TypeRef{Type: definitions.Integer}
+		}
+
 		return integerType(s)
 	case openapi.TypeNumber:
 		return definitions.TypeRef{Type: definitions.Double}
@@ -359,8 +436,78 @@ func xmlMedia(ct string) bool {
 	return ct == "application/xml" || ct == "text/xml"
 }
 
+// formMedia is the media type of a form body.
+const formMedia = "application/x-www-form-urlencoded"
+
+// formBody is the record of fields a request sends as a form, for one that takes no JSON, when the config sets FormFields: its fields are
+// options. Nil for any other body.
+func (im *importer) formBody(rb *openapi.RequestBody) *openapi.Schema {
+	if !im.cfg.FormFields || rb == nil || rb.Content[formMedia] == nil {
+		return nil
+	}
+	if _, ok := openapi.PickJSON(rb.Content); ok {
+		return nil
+	}
+
+	s := rb.Content[formMedia].Schema
+	if s != nil && s.RefName() != "" {
+		s = im.spec.Components.Schemas[s.RefName()]
+	}
+	if s == nil || len(s.Properties) == 0 {
+		return nil
+	}
+
+	return s
+}
+
+// multipartMedia is the media type of a body of parts, which is how a file is uploaded beside other fields.
+const multipartMedia = "multipart/form-data"
+
+// fileSchema reports whether a schema is a file's bytes.
+func fileSchema(s *openapi.Schema) bool {
+	return s != nil && s.Type == openapi.TypeString && s.Format == binaryFormat
+}
+
+// uploadBody is the record of parts a request sends as a multipart body, for one that takes no JSON and no form, when the config sets
+// UploadFields: its parts are options. Nil for any other body, and for one options cannot hold, which stays the caller's bytes: one that
+// names no file and takes parts it does not name (Audiobookshelf's upload, whose files go under numbers), or one with a list of files,
+// whose name is unheld.
+func (im *importer) uploadBody(rb *openapi.RequestBody) (parts *openapi.Schema, unheld string) {
+	if !im.cfg.UploadFields || rb == nil || rb.Content[multipartMedia] == nil || im.formBody(rb) != nil {
+		return nil, ""
+	}
+	if _, ok := openapi.PickJSON(rb.Content); ok {
+		return nil, ""
+	}
+
+	s := rb.Content[multipartMedia].Schema
+	if s != nil && s.RefName() != "" {
+		s = im.spec.Components.Schemas[s.RefName()]
+	}
+	if s == nil || len(s.Properties) == 0 {
+		return nil, ""
+	}
+
+	files := false
+	for _, name := range openapi.SortedKeys(s.Properties) {
+		p := s.Properties[name]
+		if p != nil && p.Type == openapi.TypeArray && fileSchema(p.Items) {
+			return nil, name
+		}
+		files = files || fileSchema(p)
+	}
+	if _, extra := s.Additional(); extra && !files {
+		return nil, ""
+	}
+
+	return s, ""
+}
+
 func (im *importer) requestBody(method, path, owner string, rb *openapi.RequestBody) *definitions.Body {
-	if rb == nil || len(rb.Content) == 0 {
+	if rb == nil || len(rb.Content) == 0 || im.formBody(rb) != nil {
+		return nil
+	}
+	if upload, _ := im.uploadBody(rb); upload != nil {
 		return nil
 	}
 	if ct, ok := openapi.PickJSON(rb.Content); ok {
@@ -425,12 +572,28 @@ func (im *importer) responseBody(method, path, owner string, op *openapi.Operati
 		return &definitions.Body{ContentType: "application/json", Type: im.responseType(resp.Content[jsonType].Schema, owner)}
 	}
 
-	// an operation that answers a redirect answers no content of its own: what it says is where it sends its caller
-	if _, only := redirects(op); method == http.MethodGet && !only {
+	// an operation that answers a redirect answers no content of its own: what it says is where it sends its caller; and a read whose
+	// only success is 204 says it answers nothing, as a yes or no told by its status does (Forgejo's "is this user a member")
+	if _, only := redirects(op); method == http.MethodGet && !only && !answersNothing(op) {
 		im.fail(fmt.Sprintf("GET %s: declares no response content, so nothing says whether it answers JSON or a file", path))
 	}
 
 	return nil
+}
+
+// answersNothing reports whether the only success an operation documents is 204, No Content.
+func answersNothing(op *openapi.Operation) bool {
+	nothing := false
+	for code := range op.Responses {
+		if strings.HasPrefix(code, "2") {
+			if code != "204" {
+				return false
+			}
+			nothing = true
+		}
+	}
+
+	return nothing
 }
 
 // redirects are the redirect statuses an operation documents, and whether it
@@ -575,6 +738,14 @@ func (im *importer) pageable(o *definitions.Operation, paging *config.Paging) (p
 	if paging.Limit != "" && limit == "" {
 		return nil, fmt.Sprintf("it takes %s but not %s", paging.Start, paging.Limit)
 	}
+	pageable = &definitions.Pageable{StartIndexOption: start, LimitOption: limit, ByPage: paging.ByPage, FirstPage: paging.FirstPage, TotalHeader: paging.TotalHeader}
+
+	// a list that is the whole answer, its total in a header
+	if paging.TotalHeader != "" && o.Response != nil && o.Response.Type.Type == definitions.List && o.Response.Type.NestedItem != nil {
+		pageable.ItemType = *o.Response.Type.NestedItem
+
+		return pageable, ""
+	}
 	if o.Response == nil || o.Response.Type.Type != definitions.Reference || im.models[o.Response.Type.ReferenceName] == nil {
 		return nil, fmt.Sprintf("it takes %s but answers no object", paging.Start)
 	}
@@ -587,7 +758,8 @@ func (im *importer) pageable(o *definitions.Operation, paging *config.Paging) (p
 		case f.Type.Type == definitions.List && f.Type.NestedItem != nil && (paging.Items == "" || strings.EqualFold(f.JSONName, paging.Items)):
 			items = f
 			lists++
-		case strings.EqualFold(f.JSONName, paging.Total) && f.Type.Type == definitions.Integer:
+		// a total may be a wide count (UniFi's totalCount, Forgejo's total_count), which the generated code reads as an int
+		case strings.EqualFold(f.JSONName, paging.Total) && (f.Type.Type == definitions.Integer || f.Type.Type == definitions.Integer64):
 			total = f
 		}
 	}
@@ -598,17 +770,14 @@ func (im *importer) pageable(o *definitions.Operation, paging *config.Paging) (p
 		return nil, fmt.Sprintf("it takes %s but its answer %s has no list", paging.Start, model.Name)
 	case paging.Items == "" && lists > 1:
 		return nil, fmt.Sprintf("it takes %s but its answer %s has %d lists, so Items must name one", paging.Start, model.Name, lists)
-	case total == nil:
+	case total == nil && paging.TotalHeader == "":
 		return nil, fmt.Sprintf("it takes %s but its answer %s has no %s", paging.Start, model.Name, paging.Total)
 	}
+	pageable.ItemsField, pageable.ItemType = items.Name, *items.Type.NestedItem
+	// beside a header, the answer's own total is kept where it has one: a window believes it on a list that sends no header
+	if total != nil {
+		pageable.TotalField = total.Name
+	}
 
-	return &definitions.Pageable{
-		StartIndexOption: start,
-		LimitOption:      limit,
-		ByPage:           paging.ByPage,
-		FirstPage:        paging.FirstPage,
-		ItemsField:       items.Name,
-		TotalField:       total.Name,
-		ItemType:         *items.Type.NestedItem,
-	}, ""
+	return pageable, ""
 }

@@ -433,20 +433,36 @@ func recordAt(spec *openapi.Spec, where string) (*openapi.Schema, error) {
 // for a list's items: "GET /api/activity" is the answer itself, "GET /api/activity events[]" each of its events. A step past a component
 // schema fails, saying to name the schema instead.
 func placeIn(spec *openapi.Spec, where string) (*openapi.Schema, error) {
+	return placeAt(spec, where, false)
+}
+
+// placeAt is placeIn, or with sent the same in the JSON body the operation sends.
+func placeAt(spec *openapi.Spec, where string, sent bool) (*openapi.Schema, error) {
 	method, rest, _ := strings.Cut(where, " ")
 	path, place, _ := strings.Cut(rest, " ")
 	op, err := Operation(spec, method, path)
 	if err != nil {
 		return nil, err
 	}
-	var schema *openapi.Schema
-	if resp := success(op); resp != nil {
-		if media, ok := openapi.PickJSON(resp.Content); ok {
-			schema = resp.Content[media].Schema
+
+	what, schema := "answer", (*openapi.Schema)(nil)
+	switch {
+	case sent:
+		what = "body"
+		if op.RequestBody != nil {
+			if media, ok := openapi.PickJSON(op.RequestBody.Content); ok {
+				schema = op.RequestBody.Content[media].Schema
+			}
+		}
+	default:
+		if resp := success(op); resp != nil {
+			if media, ok := openapi.PickJSON(resp.Content); ok {
+				schema = resp.Content[media].Schema
+			}
 		}
 	}
 	if schema == nil {
-		return nil, fmt.Errorf("%s %s declares no JSON answer", method, path)
+		return nil, fmt.Errorf("%s %s declares no JSON %s", method, path, what)
 	}
 
 	steps := []string{}
@@ -455,7 +471,7 @@ func placeIn(spec *openapi.Spec, where string) (*openapi.Schema, error) {
 	}
 	for _, step := range steps {
 		if ref := schema.RefName(); ref != "" {
-			return nil, fmt.Errorf("%s: the answer reaches the schema %s before %s, so name %s instead", where, ref, step, ref)
+			return nil, fmt.Errorf("%s: the %s reaches the schema %s before %s, so name %s instead", where, what, ref, step, ref)
 		}
 		name, list := strings.CutSuffix(step, "[]")
 		if name != "" {
@@ -465,7 +481,7 @@ func placeIn(spec *openapi.Spec, where string) (*openapi.Schema, error) {
 			schema = schema.Items
 		}
 		if schema == nil {
-			return nil, fmt.Errorf("%s: the answer has nothing at %s", where, step)
+			return nil, fmt.Errorf("%s: the %s has nothing at %s", where, what, step)
 		}
 	}
 
@@ -567,8 +583,116 @@ func UndeclaredNulls(about About, fields ...string) Workaround {
 
 // AddNulls is UndeclaredNulls for use inside a workaround of a repository's own that does more besides.
 func AddNulls(spec *openapi.Spec, fields ...string) error {
+	return markNullable(spec, fields, fieldAt)
+}
+
+// UndeclaredSentNulls is UndeclaredNulls for fields of a body a call sends, declared in place rather than as a schema: each is named
+// by the method, the path and where it sits in the body, as "PUT /api/git/repositories/{id} credentialId".
+func UndeclaredSentNulls(about About, fields ...string) Workaround {
+	return defaultWorkaround{about, func(spec *openapi.Spec, _ func(string)) error {
+		if len(fields) == 0 {
+			return errors.New("it names no fields")
+		}
+
+		return AddSentNulls(spec, fields...)
+	}}
+}
+
+// AddSentNulls is UndeclaredSentNulls for use inside a workaround of a repository's own that does more besides.
+func AddSentNulls(spec *openapi.Spec, fields ...string) error {
+	return markNullable(spec, fields, func(spec *openapi.Spec, field string) (*openapi.Schema, error) {
+		if !strings.Contains(field, " ") {
+			return nil, fmt.Errorf("%q is not a place in what a call sends, as \"PUT /path field\"", field)
+		}
+
+		return placeAt(spec, field, true)
+	})
+}
+
+// NumbersAsText is for numbers a server writes as text in places, "3" for 3, where the document says a number: each is held as the base
+// client's Integer or Decimal, which read both, since one read as a plain number fails the whole answer. A field is named as for
+// DeclaredShapes, <schema>.<property> or by where it sits in an answer; a name ending * is every number of the record whose name
+// starts so ("GET /cluster/backup [].prune-backups.keep-*"). It fails for a field that is not there or is no number, for one read from
+// text now, and for a * that picks none.
+func NumbersAsText(about About, fields ...string) Workaround {
+	return defaultWorkaround{about, func(spec *openapi.Spec, _ func(string)) error {
+		if len(fields) == 0 {
+			return errors.New("it names no fields")
+		}
+
+		return AddNumbersAsText(spec, fields...)
+	}}
+}
+
+// AddNumbersAsText is NumbersAsText for use inside a workaround of a repository's own that does more besides.
+func AddNumbersAsText(spec *openapi.Spec, fields ...string) error {
 	for _, field := range fields {
-		p, err := fieldAt(spec, field)
+		start, many := strings.CutSuffix(field, "*")
+		if !many {
+			p, err := fieldAt(spec, field)
+			if err != nil {
+				return err
+			}
+			if p.Type != openapi.TypeInteger && p.Type != openapi.TypeNumber {
+				return fmt.Errorf("%s is not a number", field)
+			}
+			if p.Format == openapi.FormatAsText {
+				return fmt.Errorf("%s is read from text now", field)
+			}
+			p.Format = openapi.FormatAsText
+
+			continue
+		}
+
+		record, prefix, err := recordOf(spec, start)
+		if err != nil {
+			return err
+		}
+		marked := 0
+		for name, p := range record.Properties {
+			if strings.HasPrefix(name, prefix) && (p.Type == openapi.TypeInteger || p.Type == openapi.TypeNumber) && p.Format != openapi.FormatAsText {
+				p.Format = openapi.FormatAsText
+				marked++
+			}
+		}
+		if marked == 0 {
+			return fmt.Errorf("%s picks no number that is not read from text now", field)
+		}
+	}
+
+	return nil
+}
+
+// recordOf is the record a field named as for DeclaredShapes sits in, and the field's own name: the schema of <schema>.<property>, or
+// what sits a step above a place in an answer.
+func recordOf(spec *openapi.Spec, field string) (record *openapi.Schema, name string, err error) {
+	method, rest, placed := strings.Cut(field, " ")
+	if !placed {
+		schema, property, ok := strings.Cut(field, ".")
+		if !ok || schema == "" {
+			return nil, "", fmt.Errorf("%q is not <schema>.<property> or a place in an answer", field)
+		}
+		if record = spec.Components.Schemas[schema]; record == nil {
+			return nil, "", fmt.Errorf("no schema %s", schema)
+		}
+
+		return record, property, nil
+	}
+
+	path, place, _ := strings.Cut(rest, " ")
+	above := method + " " + path
+	if at := strings.LastIndex(place, "."); at >= 0 {
+		above, place = above+" "+place[:at], place[at+1:]
+	}
+	record, err = placeIn(spec, above)
+
+	return record, place, err
+}
+
+// markNullable declares each field nullable, found by at, failing for one that may be null already.
+func markNullable(spec *openapi.Spec, fields []string, at func(*openapi.Spec, string) (*openapi.Schema, error)) error {
+	for _, field := range fields {
+		p, err := at(spec, field)
 		if err != nil {
 			return err
 		}

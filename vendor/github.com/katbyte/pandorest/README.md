@@ -8,7 +8,7 @@
 ![lint](https://github.com/katbyte/pandorest/actions/workflows/pr-golangci-lint.yaml/badge.svg)
 [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/katbyte/pandorest/badges/coverage.json)](https://github.com/katbyte/pandorest/actions/workflows/coverage.yaml)
 
-pandorest turns a server's API document into a typed Go client, with a test for every operation. It reads an OpenAPI document, a server's own list of its JSON-RPC methods, or the description a Proxmox server publishes, and writes a package a program can call without reading the document.
+pandorest turns a server's API document into a typed Go client, with a test for every operation. It reads an OpenAPI document (3, or Swagger 2.0), a server's own list of its JSON-RPC methods, or the description a Proxmox server publishes, and writes a package a program can call without reading the document.
 
 **The document is the source of truth, and what it gets wrong is fixed by a named workaround that fails the day the bug goes.** Nothing is guessed at: a document that does not say what an operation answers fails the import until a workaround says.
 
@@ -86,6 +86,13 @@ Each lives in the repository that vendors its document, beside the MCP server bu
 | Radarr 6.4.4.10685 | `github.com/katbyte/radarr-mcp/sdk/radarr` | [radarr-mcp](https://github.com/katbyte/radarr-mcp) |
 | Prowlarr 2.6.5.5623 | `github.com/katbyte/prowlarr-mcp/sdk/prowlarr` | [prowlarr-mcp](https://github.com/katbyte/prowlarr-mcp) |
 | Dockhand 1.0.51 | `github.com/katbyte/dockhand-mcp/sdk/dockhand` | [dockhand-mcp](https://github.com/katbyte/dockhand-mcp) |
+| Audiobookshelf 2.39.0 | `github.com/katbyte/abs-mcp/sdk/abs` | [abs-mcp](https://github.com/katbyte/abs-mcp) |
+| TrueNAS 27.0.0 | `github.com/katbyte/truenas-mcp/sdk/truenas` | [truenas-mcp](https://github.com/katbyte/truenas-mcp) |
+| Home Assistant 2026.12.1, its WebSocket API | `github.com/katbyte/home-assistant-mcp/sdk/homeassistant` | [home-assistant-mcp](https://github.com/katbyte/home-assistant-mcp) |
+| Home Assistant 2026.12.1, its web API | `github.com/katbyte/home-assistant-mcp/sdk/homeassistantweb` | [home-assistant-mcp](https://github.com/katbyte/home-assistant-mcp) |
+| ESPHome Device Builder 1.28.2 | `github.com/katbyte/esphome-mcp/sdk/devicebuilder` | [esphome-mcp](https://github.com/katbyte/esphome-mcp) |
+| Technitium DNS Server 15.6.0 | `github.com/katbyte/technitium-mcp/sdk/technitium` | [technitium-mcp](https://github.com/katbyte/technitium-mcp) |
+| Forgejo 15.0.14 | `github.com/katbyte/forgejo-mcp/sdk/forgejo` | [forgejo-mcp](https://github.com/katbyte/forgejo-mcp) |
 
 ## How it works
 
@@ -103,7 +110,7 @@ Each lives in the repository that vendors its document, beside the MCP server bu
 
 **A server that never says what it answers** can be learned from: the sweep or a live suite notes the shape of each answer, and the import types the answers the document leaves untyped from them. It is in [docs/learning-answers.md](docs/learning-answers.md).
 
-**A server with no document at all** has its Python source. Package `python` reads that far enough for a repository to write the document itself, without running any of it. It is in [docs/reading-python.md](docs/reading-python.md).
+**A server with no document at all** has its source. Package `python` reads Python and package `csharp` reads C#, far enough for a repository to write the document itself, without running any of it. They are in [docs/reading-python.md](docs/reading-python.md) and [docs/reading-csharp.md](docs/reading-csharp.md).
 
 ## Pieces
 
@@ -112,6 +119,7 @@ Each lives in the repository that vendors its document, beside the MCP server bu
 | `pandorest` | the commands: import, generate, diff, check, resolve |
 | `config` | a service: its documents, paths, naming and options |
 | `openapi` | reads the OpenAPI document |
+| `swagger` | reads a Swagger 2.0 document into the same form |
 | `jsonrpc` | reads a server's list of its JSON-RPC methods into the same form |
 | `proxmox` | reads the description of its API a Proxmox server publishes into the same form |
 | `importer/workarounds` | what a workaround is, the helpers they share, and the test they must pass |
@@ -122,6 +130,7 @@ Each lives in the repository that vendors its document, beside the MCP server bu
 | `sweep` | calls every read of a generated client against a real server, for a live test |
 | `client` | the base client every generated package sends through |
 | `python` | reads Python source, for a repository that writes its document from a server's code |
+| `csharp` | reads C# source, the same way |
 
 ## How this is built
 
@@ -129,7 +138,7 @@ The code is written with Claude Code. I then review it and prune or rework it un
 
 This is a library, so it has no server of its own to test against. Its tests are unit tests under the race detector, and generator tests that write a package from a small document, then build it, vet it and run its generated tests. The live tests against real servers are in the repositories that use it, one per server, where each runs its generated client against the server itself.
 
-CI runs build, tests with coverage, golangci-lint over the code and over the packages the generator's tests render (with the generated-code exclusion off, so what it writes is held to the same rules), CodeQL, govulncheck, a check that go.mod is tidy, markdownlint, typos, shellcheck, actionlint and a workflow lint, and zizmor for workflow security.
+CI runs build, tests with coverage, golangci-lint over the code and over the packages the generator's tests render (with the generated-code exclusion off, so what it writes is held to the same rules), CodeQL, govulncheck, a check that go.mod is tidy, a run that regenerates the servers built on it and fails for one the change breaks, markdownlint, typos, shellcheck, actionlint and a workflow lint, and zizmor for workflow security.
 
 ## Development
 
@@ -137,6 +146,7 @@ CI runs build, tests with coverage, golangci-lint over the code and over the pac
 make tools      # build the pinned dev tools into .tools/bin
 make check-all  # build + test + lint + actionlint + yamllint + shellcheck + typos + depscheck
 make cover      # tests with coverage
+make consumers  # what the change does to the servers built on pandorest
 ```
 
 Nothing is vendored. The only dependency is go-kt. Tool versions are pinned in `.tools/go.mod`. Releases are described in [CONTRIBUTING.md](CONTRIBUTING.md).

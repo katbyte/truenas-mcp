@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- **`--ask` asks you before each change.** Beside `--enable-write`, each change and delete waits for your yes at the client.
+
+### Changed
+
+- **Built on go-kt 0.10.0 and pandorest 0.19.0.** Over HTTP it also serves clients on the newest MCP version.
+
 ### Fixed
 
 - **A mistyped settings line is no longer logged.** The error names the file, not the line, which may hold a key.

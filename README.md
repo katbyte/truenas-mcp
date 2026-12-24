@@ -51,7 +51,7 @@ What is coming: the tools that change the rest of a NAS, each with a dry run.
 
 ## Toolsets
 
-A session loads `core` and `audit` unless `--toolsets` names others, or `all`. It only reads until `--enable-write` is given, and removes nothing until `--enable-delete` is given as well. [Tools](docs/tools.md) lists every tool, what it needs to load, and what each set costs a client.
+A session loads `core` and `audit` unless `--toolsets` names others, or `all`. It only reads until `--enable-write` is given, and removes nothing until `--enable-delete` is given as well. With `--ask` beside them, each change and delete waits for your yes at the client. [Tools](docs/tools.md) lists every tool, what it needs to load, and what each set costs a client.
 
 | toolset | what it covers |
 |---|---|
@@ -96,6 +96,7 @@ Each audit only reports, and changes nothing. [Audits](docs/audits.md) has every
 | `--no-channel-binding` | `TRUENAS_NO_CHANNEL_BINDING` | for a NAS behind a reverse proxy |
 | `--enable-write` | `TRUENAS_ENABLE_WRITE` | load the tools that change something |
 | `--enable-delete` | `TRUENAS_ENABLE_DELETE` | load the tools that delete too; needs `--enable-write` |
+| `--ask` | `TRUENAS_ASK` | ask you at the client before each change or delete; needs `--enable-write` |
 | `--toolsets` | `TRUENAS_TOOLSETS` | which groups of tools to load; `core` and `audit` by default, `all` for every one |
 | `--allow-tools`, `--deny-tools` | `TRUENAS_ALLOW_TOOLS`, `TRUENAS_DENY_TOOLS` | add or take away tools by name |
 | `--listen` | `TRUENAS_LISTEN` | serve over HTTP on this address, in place of stdio |

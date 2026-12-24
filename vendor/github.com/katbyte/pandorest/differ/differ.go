@@ -287,6 +287,9 @@ func diffOptions(d *details, older, newer []definitions.Option) {
 			if o.DeepObject != n.DeepObject {
 				d.change(true, "option %s: deep object %t -> %t", label, o.DeepObject, n.DeepObject)
 			}
+			if o.SendEmpty != n.SendEmpty {
+				d.change(true, "option %s: sent empty %t -> %t", label, o.SendEmpty, n.SendEmpty)
+			}
 			if o.Description != n.Description {
 				d.change(false, "option %s: description changed", label)
 			}

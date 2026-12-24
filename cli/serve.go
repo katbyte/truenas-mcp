@@ -21,6 +21,7 @@ and clients must send "Authorization: Bearer <token>"; to serve with no token at
 with --allow-no-auth (TRUENAS_ALLOW_NO_AUTH=true).
 
 Every tool only reads unless --enable-write (TRUENAS_ENABLE_WRITE=true) is given, and none deletes without --enable-delete beside it.
+With --ask (TRUENAS_ASK=true) beside them, each call of a tool that changes or deletes asks the person at the client first.
 
 The NAS is not called at start: one that is down is something the tools report, not a reason to have no tools.`,
 		Args: cobra.NoArgs,

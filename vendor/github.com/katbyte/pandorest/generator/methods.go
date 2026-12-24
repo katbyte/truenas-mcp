@@ -38,6 +38,8 @@ func (g *gen) methodFile(o *definitions.Operation) string {
 		g.writeCompleteResult(&b, o)
 		g.writeCompleteMethod(&b, o, optionsType)
 		g.writeEachMethod(&b, o, optionsType)
+		g.writeWindowResult(&b, o)
+		g.writeWindowMethod(&b, o, optionsType)
 	}
 	g.writeCommandMethods(&b, o)
 
@@ -61,6 +63,7 @@ func (g *gen) operationFile(o *definitions.Operation) string {
 	}
 	if o.Pageable != nil {
 		g.writeCompleteResult(&b, o)
+		g.writeWindowResult(&b, o)
 	}
 
 	return g.fileHeader(b.String())
@@ -80,6 +83,7 @@ func (g *gen) groupMethodFile(o *definitions.Operation) string {
 	if o.Pageable != nil {
 		g.writeCompleteMethod(&b, o, g.typeName(o.Name+"Options"))
 		g.writeEachMethod(&b, o, g.typeName(o.Name+"Options"))
+		g.writeWindowMethod(&b, o, g.typeName(o.Name+"Options"))
 	}
 	g.writeCommandMethods(&b, o)
 
@@ -266,14 +270,27 @@ func (g *gen) checkEmbedded(o *definitions.Operation) {
 
 // optionType is how the options struct holds an option: a pointer for a
 // boolean or a number, so false and 0 can be sent (a series' specials are
-// season 0, a backdrop is image 0), the plain type for the rest, whose zero
-// value is not sent.
-func (g *gen) optionType(t definitions.TypeRef) string {
-	switch t.Type {
-	case definitions.Boolean, definitions.Integer, definitions.Integer64, definitions.Float, definitions.Double:
-		return "*" + g.goType(t)
+// season 0, a backdrop is image 0), and for text the document says is sent
+// empty; the plain type for the rest, whose zero value is not sent.
+func (g *gen) optionType(opt definitions.Option) string {
+	// an option that goes out as 1 or 0 is still a plain yes or no to the caller
+	if opt.Type.Type == definitions.Flag {
+		return "*bool"
+	}
+	if pointed(&opt) {
+		return "*" + g.goType(opt.Type)
+	}
+
+	return g.goType(opt.Type)
+}
+
+// pointed reports whether the options struct holds an option by pointer.
+func pointed(opt *definitions.Option) bool {
+	switch opt.Type.Type {
+	case definitions.Boolean, definitions.Flag, definitions.Integer, definitions.Integer64, definitions.Float, definitions.Double:
+		return true
 	default:
-		return g.goType(t)
+		return opt.SendEmpty
 	}
 }
 
@@ -286,8 +303,8 @@ func (g *gen) shared(o, from *definitions.Operation) ([]definitions.Option, erro
 			if src.Field != opt.Field {
 				continue
 			}
-			if g.optionType(src.Type) != g.optionType(opt.Type) {
-				return nil, fmt.Errorf("OptionsFrom makes %s's options from %s's, but %s is %s in one and %s in the other", o.Name, from.Name, opt.Field, g.optionType(opt.Type), g.optionType(src.Type))
+			if g.optionType(src) != g.optionType(opt) {
+				return nil, fmt.Errorf("OptionsFrom makes %s's options from %s's, but %s is %s in one and %s in the other", o.Name, from.Name, opt.Field, g.optionType(opt), g.optionType(src))
 			}
 			out = append(out, opt)
 		}
@@ -338,7 +355,11 @@ func (g *gen) writeOptionsFrom(b *strings.Builder, o *definitions.Operation) {
 }
 
 func (g *gen) writeOptions(b *strings.Builder, o *definitions.Operation, optionsType string) {
-	fmt.Fprintf(b, "// %s holds the query and header parameters of %s.\n", optionsType, o.Name)
+	holds := "query and header parameters"
+	if uploads(o) {
+		holds = "parameters and upload parts"
+	}
+	fmt.Fprintf(b, "// %s holds the %s of %s.\n", optionsType, holds, o.Name)
 	fmt.Fprintf(b, "type %s struct {\n", optionsType)
 	for i, opt := range o.Options {
 		doc := opt.Description
@@ -349,21 +370,32 @@ func (g *gen) writeOptions(b *strings.Builder, o *definitions.Operation, options
 			b.WriteString("\n")
 		}
 		b.WriteString(comment("\t", doc))
-		fmt.Fprintf(b, "\t%s %s\n", opt.Field, g.optionType(opt.Type))
+		fmt.Fprintf(b, "\t%s %s\n", opt.Field, g.optionType(opt))
 	}
 	b.WriteString("}\n\n")
 
-	for _, in := range []struct{ where, method, typ string }{
+	places := []struct{ where, method, typ string }{
 		{definitions.InHeader, "ToHeaders", "Headers"},
 		{definitions.InQuery, "ToQuery", "QueryParams"},
-	} {
+	}
+	if slices.ContainsFunc(o.Options, func(opt definitions.Option) bool { return opt.In == definitions.InForm }) {
+		places = append(places, struct{ where, method, typ string }{definitions.InForm, "ToForm", "QueryParams"})
+	}
+	if uploads(o) {
+		places = append(places, struct{ where, method, typ string }{definitions.InMultipart, "ToMultipart", "Parts"})
+	}
+	for _, in := range places {
 		var set strings.Builder
 		for _, opt := range o.Options {
 			if opt.In == in.where {
 				set.WriteString(g.appendOption(o, opt))
 			}
 		}
-		fmt.Fprintf(b, "// %s returns the %s the options set.\n", in.method, strings.ToLower(in.where)+" parameters")
+		what := strings.ToLower(in.where) + " parameters"
+		if in.where == definitions.InMultipart {
+			what = "upload parts"
+		}
+		fmt.Fprintf(b, "// %s returns the %s the options set.\n", in.method, what)
 		if set.Len() == 0 {
 			// no option of this kind: nothing to build up
 			fmt.Fprintf(b, "func (o %s) %s() *client.%s {\n\treturn &client.%s{}\n}\n\n", optionsType, in.method, in.typ, in.typ)
@@ -374,6 +406,103 @@ func (g *gen) writeOptions(b *strings.Builder, o *definitions.Operation, options
 		b.WriteString(set.String())
 		b.WriteString("\treturn &out\n}\n\n")
 	}
+	g.writeOptionsByName(b, o, optionsType)
+}
+
+// writeOptionsByName writes, for a service that asks for options by name, the two methods that set an options struct from names and
+// text: Names, and With.
+func (g *gen) writeOptionsByName(b *strings.Builder, o *definitions.Operation, optionsType string) {
+	if !g.opts.OptionsByName {
+		return
+	}
+	named := g.byName(o)
+
+	fmt.Fprintf(b, "// Names are the names %s sends its options by, those With can set from text, in order.\n", o.Name)
+	if len(named) == 0 {
+		fmt.Fprintf(b, "func (o %s) Names() []string {\n\treturn nil\n}\n\n", optionsType)
+		fmt.Fprintf(b, "// With sets none of the options of %s, since text can set none of them.\n", o.Name)
+		fmt.Fprintf(b, "func (o %s) With(name, _ string) (%s, error) {\n\treturn o, fmt.Errorf(\"%s takes no option %%s that text can set\", name)\n}\n\n", optionsType, optionsType, o.Name)
+
+		return
+	}
+	names := make([]string, len(named))
+	for i, opt := range named {
+		names[i] = strconv.Quote(opt.Name)
+	}
+	fmt.Fprintf(b, "func (o %s) Names() []string {\n\treturn []string{%s}\n}\n\n", optionsType, strings.Join(names, ", "))
+
+	b.WriteString("// With is the options with the one sent as name set from text: a number, or true or false, as written, and a list as its\n")
+	b.WriteString("// values comma separated. Empty text sets nothing, but for text the server reads empty. A name With does not take, or text\n")
+	b.WriteString("// that does not fit, is an error.\n")
+	fmt.Fprintf(b, "func (o %s) With(name, text string) (%s, error) {\n", optionsType, optionsType)
+	if len(named) == 1 {
+		fmt.Fprintf(b, "\tif name == %q {\n%s", named[0].Name, g.setFromText(named[0]))
+	} else {
+		b.WriteString("\tswitch name {\n")
+		for _, opt := range named {
+			fmt.Fprintf(b, "\tcase %q:\n%s", opt.Name, g.setFromText(opt))
+		}
+	}
+	fmt.Fprintf(b, "\t}\n\n\treturn o, fmt.Errorf(\"%s takes no option %%s that text can set\", name)\n}\n\n", o.Name)
+}
+
+// byName are the options text can set, one for each name they are sent by, in the order of their names: a joined list is sent under
+// its string's name, and the first of the two is the one set.
+func (g *gen) byName(o *definitions.Operation) []definitions.Option {
+	var out []definitions.Option
+	for _, opt := range o.Options {
+		if g.setFromText(opt) != "" && !slices.ContainsFunc(out, func(have definitions.Option) bool { return have.Name == opt.Name }) {
+			out = append(out, opt)
+		}
+	}
+	slices.SortFunc(out, func(a, b definitions.Option) int { return strings.Compare(a.Name, b.Name) })
+
+	return out
+}
+
+// setFromText is the statements, as Go source, that set one option from the text With was given, and "" for an option text cannot
+// set: a dictionary, a date, a file.
+func (g *gen) setFromText(opt definitions.Option) string {
+	field := "o." + opt.Field
+	text := func(typ string) string {
+		value := "text"
+		if typ != "" {
+			value = typ + "(text)"
+		}
+
+		return fmt.Sprintf("\t\tif text != \"\" {\n\t\t\t%s = %s\n\t\t}\n\n\t\treturn o, nil\n", field, value)
+	}
+
+	switch t := opt.Type; t.Type {
+	case definitions.String:
+		if opt.SendEmpty {
+			return "\t\t" + field + " = &text\n\n\t\treturn o, nil\n"
+		}
+
+		return text("")
+	case definitions.Boolean, definitions.Flag:
+		return "\t\treturn o, client.SetBool(&" + field + ", name, text)\n"
+	case definitions.Integer, definitions.Integer64, definitions.Float, definitions.Double:
+		return "\t\treturn o, client.SetNumber(&" + field + ", name, text)\n"
+	case definitions.Reference:
+		return text(g.goType(t))
+	case definitions.ID:
+		if g.idBase(t.ReferenceName) == definitions.String {
+			return text(g.goType(t))
+		}
+
+		return "\t\treturn o, client.SetWhole(&" + field + ", name, text)\n"
+	case definitions.List:
+		switch item := *t.NestedItem; {
+		case item.Type == definitions.String, item.Type == definitions.Reference, item.Type == definitions.ID && g.idBase(item.ReferenceName) == definitions.String:
+			return "\t\tclient.SetTexts(&" + field + ", text)\n\n\t\treturn o, nil\n"
+		case item.Type == definitions.Integer, item.Type == definitions.Integer64, item.Type == definitions.ID:
+			return "\t\treturn o, client.SetWholes(&" + field + ", name, text)\n"
+		}
+	default:
+	}
+
+	return ""
 }
 
 // appendOption renders the statement that adds one option when it is set. A
@@ -382,10 +511,18 @@ func (g *gen) writeOptions(b *strings.Builder, o *definitions.Operation, options
 // the parameter, when it has one to ask.
 func (g *gen) appendOption(o *definitions.Operation, opt definitions.Option) string {
 	field := "o." + opt.Field
+	if opt.SendEmpty {
+		return fmt.Sprintf("\tif %s != nil {\n\t\tout.Append(%q, *%s)\n\t}\n", field, opt.Name, field)
+	}
+
 	var cond, value string
 	switch t := opt.Type; t.Type {
+	case definitions.FilePart:
+		return fmt.Sprintf("\tif %s.Content != nil {\n\t\tout.AppendFile(%q, %s)\n\t}\n", field, opt.Name, field)
 	case definitions.Boolean:
 		cond, value = field+" != nil", "strconv.FormatBool(*"+field+")"
+	case definitions.Flag:
+		cond, value = field+" != nil", "client.OneOrZero(*"+field+")"
 	case definitions.Integer:
 		cond, value = field+" != nil", "strconv.Itoa(*"+field+")"
 	case definitions.Integer64:
@@ -433,6 +570,11 @@ func (g *gen) appendOption(o *definitions.Operation, opt definitions.Option) str
 	}
 
 	return fmt.Sprintf("\tif %s {\n\t\tout.Append(%q, %s)\n\t}\n", cond, opt.Name, value)
+}
+
+// uploads reports whether an operation takes an upload: a multipart body whose parts are its options.
+func uploads(o *definitions.Operation) bool {
+	return slices.ContainsFunc(o.Options, func(opt definitions.Option) bool { return opt.In == definitions.InMultipart })
 }
 
 // pathExpression renders the path with each placeholder filled from its
@@ -553,8 +695,13 @@ func (g *gen) inline(o *definitions.Operation) bool {
 // what the pointer's nil said; an optional list is taken as its elements,
 // a required one as the slice.
 func (g *gen) inlineType(opt *definitions.Option) string {
-	if opt.Type.Type == definitions.List {
+	switch opt.Type.Type {
+	case definitions.List:
 		return g.goType(*opt.Type.NestedItem)
+	case definitions.Flag:
+		// sent as 1 or 0, and still a plain yes or no to the caller
+		return "bool"
+	default:
 	}
 
 	return g.goType(opt.Type)
@@ -817,12 +964,11 @@ func (g *gen) writeShapeChecks(b *strings.Builder, o *definitions.Operation) {
 // held is the expression the options struct holds an argument's value by: its
 // address for a boolean or a number, the value for the rest (see optionType).
 func held(opt *definitions.Option, expr string) string {
-	switch opt.Type.Type {
-	case definitions.Boolean, definitions.Integer, definitions.Integer64, definitions.Float, definitions.Double:
+	if pointed(opt) {
 		return "&" + expr
-	default:
-		return expr
 	}
+
+	return expr
 }
 
 var httpMethods = map[string]string{
@@ -985,10 +1131,92 @@ func (g *gen) writeCompleteMethod(b *strings.Builder, o *definitions.Operation, 
 	fmt.Fprintf(b, "\t\tpage, err = c.%s(%s)\n", o.Name, strings.Join(append([]string{"ctx"}, call...), ", "))
 	b.WriteString("\t\tresult.LatestHttpResponse = page.HttpResponse\n")
 	b.WriteString("\t\tif err != nil {\n\t\t\treturn result, fmt.Errorf(\"loading results: %w\", err)\n\t\t}\n")
-	fmt.Fprintf(b, "\t\tif page.Answer == nil || len(page.Answer.%s) == 0 {\n\t\t\treturn result, nil\n\t\t}\n", p.ItemsField)
-	fmt.Fprintf(b, "\t\tresult.Items = append(result.Items, page.Answer.%s...)\n", p.ItemsField)
-	writePageEnd(b, p, ov, "\t\t", "len(result.Items)", "return result, nil")
+	fmt.Fprintf(b, "\t\tif %s {\n\t\t\treturn result, nil\n\t\t}\n", pageEmpty(p))
+	fmt.Fprintf(b, "\t\tresult.Items = append(result.Items, %s...)\n", pageItems(p))
+	writePageEnd(b, p, ov, "\t\t", "len(result.Items)", "return result, nil", g.pageTotal(o))
 	b.WriteString("\t}\n}\n")
+}
+
+// writeWindowResult declares the result of a list's window, for a service that asks for windows.
+func (g *gen) writeWindowResult(b *strings.Builder, o *definitions.Operation) {
+	if !g.opts.Windows {
+		return
+	}
+	resultType := o.Name + "WindowResult"
+	g.declare(resultType, "operation "+o.Name)
+
+	fmt.Fprintf(b, "\n// %s is one window of the results of %s, and how many there are in all.\n", resultType, o.Name)
+	fmt.Fprintf(b, "type %s struct {\n\tLatestHttpResponse *http.Response\n\tItems []%s\n\tTotal int\n}\n\n", resultType, g.goType(o.Pageable.ItemType))
+}
+
+// writeWindowMethod writes a list's window, for a service that asks for windows: the results from offset to offset+limit and the list's
+// total, read through the base client's WindowByNumber or WindowByIndex, which the method hands each page as it loads one.
+func (g *gen) writeWindowMethod(b *strings.Builder, o *definitions.Operation, optionsType string) {
+	if !g.opts.Windows {
+		return
+	}
+	p := o.Pageable
+	method := o.Name + "Window"
+	item := g.goType(p.ItemType)
+	g.declare("Client."+method, "operation "+o.Name)
+	params, call := g.arguments(o, optionsType)
+
+	// the window goes before the options, under names no path argument has
+	offset, limit := "offset", "limit"
+	if slices.ContainsFunc(o.PathParameters, func(prm definitions.PathParameter) bool { return prm.Argument == offset || prm.Argument == limit }) {
+		offset, limit = "windowOffset", "windowLimit"
+	}
+	params = slices.Insert(params, len(params)-1, offset+", "+limit+" int")
+
+	fmt.Fprintf(b, "\n// %s loads results %s to %s+%s of %s, counted from 0, and how many there are in\n", method, offset, offset, limit, o.Name)
+	b.WriteString("// all, asking only for the pages they are on; the page options are set for it. Where the server gives no total that can be\n")
+	b.WriteString("// believed, the list is read from its start and counted.\n")
+	fmt.Fprintf(b, "func (c Client) %s(%s) (result %s, err error) {\n", method, signature(append([]string{"ctx context.Context"}, params...)...), g.typeName(o.Name+"WindowResult"))
+	g.writeOptionsPrelude(b, o, method, optionsType)
+	ov := g.optionsVar(o)
+
+	size := "size"
+	if p.LimitOption == "" {
+		size = "_"
+	}
+	if p.ByPage {
+		// the size asked for first is the window's, or none where the server fixes its own
+		ask := limit
+		if p.LimitOption == "" {
+			ask = "0"
+		}
+		fmt.Fprintf(b, "\tresult.Items, result.Total, err = client.WindowByNumber(%s, %s, %d, %s, func(number, %s int) (client.Page[%s], error) {\n", offset, limit, p.First(), ask, size, item)
+		fmt.Fprintf(b, "\t\t%s.%s = &number\n", ov, p.StartIndexOption)
+	} else {
+		fmt.Fprintf(b, "\tresult.Items, result.Total, err = client.WindowByIndex(%s, %s, func(start, %s int) (client.Page[%s], error) {\n", offset, limit, size, item)
+		fmt.Fprintf(b, "\t\t%s.%s = &start\n", ov, p.StartIndexOption)
+	}
+	if p.LimitOption != "" {
+		fmt.Fprintf(b, "\t\t%s.%s = &size\n", ov, p.LimitOption)
+	}
+	fmt.Fprintf(b, "\t\tpage, failed := c.%s(%s)\n", o.Name, strings.Join(append([]string{"ctx"}, call...), ", "))
+	b.WriteString("\t\tresult.LatestHttpResponse = page.HttpResponse\n")
+	fmt.Fprintf(b, "\t\tif failed != nil {\n\t\t\treturn client.Page[%s]{}, failed\n\t\t}\n", item)
+
+	answer := g.pageTotal(o)
+	switch {
+	case p.TotalHeader != "" && p.ItemsField == "":
+		fmt.Fprintf(b, "\t\ttotal, known := client.HeaderCount(page.HttpResponse, %q)\n\n", p.TotalHeader)
+		fmt.Fprintf(b, "\t\treturn client.Page[%s]{Items: page.Answer, Total: total, Known: known}, nil\n", item)
+	case p.TotalHeader != "":
+		fmt.Fprintf(b, "\t\ttotal, known := client.HeaderCount(page.HttpResponse, %q)\n", p.TotalHeader)
+		fmt.Fprintf(b, "\t\tif page.Answer == nil {\n\t\t\treturn client.Page[%s]{Total: total, Known: known}, nil\n\t\t}\n", item)
+		if p.TotalField != "" {
+			b.WriteString("\t\tif !known {\n\t\t\t// the answer's own total, believed when it covers the page it came with\n")
+			fmt.Fprintf(b, "\t\t\ttotal, known = %s, %s >= len(%s)\n\t\t}\n", answer, answer, pageItems(p))
+		}
+		fmt.Fprintf(b, "\n\t\treturn client.Page[%s]{Items: %s, Total: total, Known: known}, nil\n", item, pageItems(p))
+	default:
+		fmt.Fprintf(b, "\t\tif page.Answer == nil {\n\t\t\treturn client.Page[%s]{Known: true}, nil\n\t\t}\n\n", item)
+		b.WriteString("\t\t// a total is believed when it covers the page it came with (a list may report 0 whatever it holds)\n")
+		fmt.Fprintf(b, "\t\treturn client.Page[%s]{Items: %s, Total: %s, Known: %s >= len(%s)}, nil\n", item, pageItems(p), answer, answer, pageItems(p))
+	}
+	b.WriteString("\t})\n\n\treturn result, err\n}\n")
 }
 
 // writeEachMethod writes a list's pager that hands out one result at a time
@@ -1010,18 +1238,18 @@ func (g *gen) writeEachMethod(b *strings.Builder, o *definitions.Operation, opti
 	g.writeOptionsPreludeFailing(b, o, method, optionsType, func(expr string) string { return "yield(zero, " + expr + ")\n\t\t\treturn" })
 	ov := g.optionsVar(o)
 	writePageSetup(b, p, ov, "\t\t")
-	if p.ByPage && p.LimitOption == "" {
+	if countsLoaded(p) {
 		b.WriteString("\t\tloaded := 0\n")
 	}
 	b.WriteString("\t\tfor {\n")
 	fmt.Fprintf(b, "\t\t\tpage, err := c.%s(%s)\n", o.Name, strings.Join(append([]string{"ctx"}, call...), ", "))
 	b.WriteString("\t\t\tif err != nil {\n\t\t\t\tyield(zero, fmt.Errorf(\"loading results: %w\", err))\n\t\t\t\treturn\n\t\t\t}\n")
-	fmt.Fprintf(b, "\t\t\tif page.Answer == nil || len(page.Answer.%s) == 0 {\n\t\t\t\treturn\n\t\t\t}\n", p.ItemsField)
-	fmt.Fprintf(b, "\t\t\tfor i := range page.Answer.%[1]s {\n\t\t\t\tif !yield(page.Answer.%[1]s[i], nil) {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t}\n", p.ItemsField)
-	if p.ByPage && p.LimitOption == "" {
-		fmt.Fprintf(b, "\t\t\tloaded += len(page.Answer.%s)\n", p.ItemsField)
+	fmt.Fprintf(b, "\t\t\tif %s {\n\t\t\t\treturn\n\t\t\t}\n", pageEmpty(p))
+	fmt.Fprintf(b, "\t\t\tfor i := range %[1]s {\n\t\t\t\tif !yield(%[1]s[i], nil) {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t}\n", pageItems(p))
+	if countsLoaded(p) {
+		fmt.Fprintf(b, "\t\t\tloaded += len(%s)\n", pageItems(p))
 	}
-	writePageEnd(b, p, ov, "\t\t\t", "loaded", "return")
+	writePageEnd(b, p, ov, "\t\t\t", "loaded", "return", g.pageTotal(o))
 	b.WriteString("\t\t}\n\t}\n}\n")
 }
 
@@ -1035,6 +1263,10 @@ func writePageSetup(b *strings.Builder, p *definitions.Pageable, ov, in string) 
 		fmt.Fprintf(b, "%[3]slimit := client.DefaultPageSize\n%[3]sif %[2]s.%[1]s != nil && *%[2]s.%[1]s > 0 {\n%[3]s\tlimit = *%[2]s.%[1]s\n%[3]s}\n", p.LimitOption, ov, in)
 		fmt.Fprintf(b, "%s%s.%s = &limit\n", in, ov, p.LimitOption)
 	}
+	if p.LimitOption != "" && (p.TotalHeader != "" || !p.ByPage) {
+		// how many the server really answers a page, learnt from the first
+		fmt.Fprintf(b, "%ssize := 0\n", in)
+	}
 	if p.ByPage {
 		fmt.Fprintf(b, "%[3]snumber := %[4]d\n%[3]sif %[2]s.%[1]s != nil && *%[2]s.%[1]s > 0 {\n%[3]s\tnumber = *%[2]s.%[1]s\n%[3]s}\n", p.StartIndexOption, ov, in, p.First())
 		fmt.Fprintf(b, "%s%s.%s = &number\n", in, ov, p.StartIndexOption)
@@ -1045,28 +1277,103 @@ func writePageSetup(b *strings.Builder, p *definitions.Pageable, ov, in string) 
 
 // writePageEnd writes how a walk ends after a page, and moves to the next:
 // a short page is the last, and so is reaching the total when the server
-// reports one. loaded is the expression for how many results the walk has
-// handed out, which the walk by page number without a page size compares; ret is the return statement that ends the walk.
-func writePageEnd(b *strings.Builder, p *definitions.Pageable, ov, in, loaded, ret string) {
+// reports one. A server may answer fewer a page than asked for without saying so (UniFi never more than 200), so a first page short
+// of both the limit and the total is not the last. loaded is the expression for how many results the walk has
+// handed out, which the walk by page number without a page size compares; ret is the return statement that ends the walk, and total
+// the answer's own total as an int.
+func writePageEnd(b *strings.Builder, p *definitions.Pageable, ov, in, loaded, ret, total string) {
+	if p.TotalHeader != "" {
+		writeHeaderPageEnd(b, p, ov, in, loaded, ret)
+
+		return
+	}
+
 	switch {
 	case p.ByPage && p.LimitOption == "":
 		fmt.Fprintf(b, "%s// the first page says how long a page is; a shorter one is the last, and\n", in)
 		fmt.Fprintf(b, "%s// so is the page that reaches the total, when the server reports one\n", in)
 		fmt.Fprintf(b, "%[2]sif limit == 0 {\n%[2]s\tlimit = len(page.Answer.%[1]s)\n%[2]s}\n", p.ItemsField, in)
-		fmt.Fprintf(b, "%[3]sif len(page.Answer.%[1]s) < limit || page.Answer.%[2]s > 0 && %[4]s >= page.Answer.%[2]s {\n%[3]s\t%[5]s\n%[3]s}\n", p.ItemsField, p.TotalField, in, loaded, ret)
+		fmt.Fprintf(b, "%[3]sif len(page.Answer.%[1]s) < limit || %[2]s > 0 && %[4]s >= %[2]s {\n%[3]s\t%[5]s\n%[3]s}\n", p.ItemsField, total, in, loaded, ret)
 		fmt.Fprintf(b, "%snumber++\n", in)
 	case p.ByPage:
-		fmt.Fprintf(b, "%s// a short page is the last; so is the page that reaches the total, when\n", in)
-		fmt.Fprintf(b, "%s// the server reports one\n", in)
-		fmt.Fprintf(b, "%[3]sif len(page.Answer.%[1]s) < limit || page.Answer.%[2]s > 0 && %[4]s*limit >= page.Answer.%[2]s {\n%[3]s\t%[5]s\n%[3]s}\n", p.ItemsField, p.TotalField, in, pagesLoaded(p), ret)
+		fmt.Fprintf(b, "%s// a short page is the last, unless it is the list's first and short of the total: the server then answers fewer a page\n", in)
+		fmt.Fprintf(b, "%s// than asked for, and the rest are asked for by that length\n", in)
+		fmt.Fprintf(b, "%[3]sif len(page.Answer.%[1]s) < limit {\n%[3]s\tif number != %[4]d || %[2]s <= len(page.Answer.%[1]s) {\n%[3]s\t\t%[5]s\n%[3]s\t}\n%[3]s\tlimit = len(page.Answer.%[1]s)\n%[3]s}\n", p.ItemsField, total, in, p.First(), ret)
+		fmt.Fprintf(b, "%s// so is the page that reaches the total, when the server reports one\n", in)
+		fmt.Fprintf(b, "%[2]sif %[1]s > 0 && %[3]s*limit >= %[1]s {\n%[2]s\t%[4]s\n%[2]s}\n", total, in, pagesLoaded(p), ret)
 		// options holds a pointer to number, so the next call asks for the next page
 		fmt.Fprintf(b, "%snumber++\n", in)
 	default:
 		fmt.Fprintf(b, "%[4]sstart += len(page.Answer.%[1]s)\n%[4]s%[2]s.%[3]s = &start\n", p.ItemsField, ov, p.StartIndexOption, in)
-		fmt.Fprintf(b, "%s// a short page is the last; so is reaching the total, when the server\n", in)
-		fmt.Fprintf(b, "%s// reports one (a list may report 0 whatever it holds)\n", in)
-		fmt.Fprintf(b, "%[3]sif len(page.Answer.%[1]s) < limit || page.Answer.%[2]s > 0 && start >= page.Answer.%[2]s {\n%[3]s\t%[4]s\n%[3]s}\n", p.ItemsField, p.TotalField, in, ret)
+		fmt.Fprintf(b, "%s// the first page says how long a page is, which may be fewer than asked for: a shorter one is the last, and so is\n", in)
+		fmt.Fprintf(b, "%s// reaching the total. With no total (a list may report 0 whatever it holds) a page short of the limit is the last.\n", in)
+		fmt.Fprintf(b, "%[2]sif size == 0 {\n%[2]s\tsize = len(page.Answer.%[1]s)\n%[2]s}\n", p.ItemsField, in)
+		fmt.Fprintf(b, "%[3]sif len(page.Answer.%[1]s) < size || %[2]s > 0 && start >= %[2]s || %[2]s <= 0 && len(page.Answer.%[1]s) < limit {\n%[3]s\t%[4]s\n%[3]s}\n", p.ItemsField, total, in, ret)
 	}
+}
+
+// pageTotal is the total a list's answer gives, as Go source for an int: a wide count is narrowed, since a walk counts in ints.
+func (g *gen) pageTotal(o *definitions.Operation) string {
+	p, total := o.Pageable, "page.Answer."+o.Pageable.TotalField
+	if m := g.models[o.Response.Type.ReferenceName]; m != nil && slices.ContainsFunc(m.Fields, func(f definitions.Field) bool { return f.Name == p.TotalField && f.Type.Type == definitions.Integer64 }) {
+		return "int(" + total + ")"
+	}
+
+	return total
+}
+
+// pageItems is a page's results as Go source: the list its answer holds, or the answer itself when the list is all of it.
+func pageItems(p *definitions.Pageable) string {
+	if p.ItemsField == "" {
+		return "page.Answer"
+	}
+
+	return "page.Answer." + p.ItemsField
+}
+
+// pageEmpty is the condition, as Go source, that a page holds no results.
+func pageEmpty(p *definitions.Pageable) string {
+	if p.ItemsField == "" {
+		return "len(page.Answer) == 0"
+	}
+
+	return fmt.Sprintf("page.Answer == nil || len(page.Answer.%s) == 0", p.ItemsField)
+}
+
+// countsLoaded reports whether a walk that hands results out one at a time counts them: one by page number that learns the page size
+// from the first page, or that ends on the total a header gives.
+func countsLoaded(p *definitions.Pageable) bool {
+	return p.ByPage && (p.LimitOption == "" || p.TotalHeader != "")
+}
+
+// writeHeaderPageEnd is writePageEnd for a list whose total comes in a response header. Such a server may answer fewer a page than
+// asked for (Forgejo never more than 50), and need not send the header on every list, so the first page says how long a page really
+// is: a shorter one is the last, and so is the one that reaches the total. A first page that is itself the last is followed by one empty
+// page, which ends the walk.
+func writeHeaderPageEnd(b *strings.Builder, p *definitions.Pageable, ov, in, loaded, ret string) {
+	items, size := pageItems(p), pageSize(p)
+	fmt.Fprintf(b, "%stotal := client.HeaderTotal(page.HttpResponse, %q)\n", in, p.TotalHeader)
+	if !p.ByPage {
+		fmt.Fprintf(b, "%[4]sstart += len(%[1]s)\n%[4]s%[2]s.%[3]s = &start\n", items, ov, p.StartIndexOption, in)
+		loaded = "start"
+	}
+	fmt.Fprintf(b, "%s// the first page says how long a page is, which may be fewer than asked for;\n", in)
+	fmt.Fprintf(b, "%s// a shorter one is the last, and so is the one that reaches the total\n", in)
+	fmt.Fprintf(b, "%[2]sif %[3]s == 0 {\n%[2]s\t%[3]s = len(%[1]s)\n%[2]s}\n", items, in, size)
+	fmt.Fprintf(b, "%[2]sif len(%[1]s) < %[5]s || total > 0 && %[3]s >= total {\n%[2]s\t%[4]s\n%[2]s}\n", items, in, loaded, ret, size)
+	if p.ByPage {
+		fmt.Fprintf(b, "%snumber++\n", in)
+	}
+}
+
+// pageSize names the variable a walk of a list whose total comes in a header keeps the first page's length in: limit where the server
+// chooses the page size, since nothing else is held there, and size beside the limit asked for otherwise.
+func pageSize(p *definitions.Pageable) string {
+	if p.LimitOption == "" {
+		return "limit"
+	}
+
+	return "size"
 }
 
 // pagesLoaded is how many pages a walk by number has loaded once it holds page number, as Go source: the number itself when pages count from 1.

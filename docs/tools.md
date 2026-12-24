@@ -2,7 +2,7 @@
 
 truenas-mcp has 60 tools: 31 that read, 22 that write and 7 that delete. Each is named for what it acts on, then what it does: `pool_list`, `dataset_create`, `audit_space`.
 
-A session only reads until it is told it may do more. Tools that write load with `--enable-write`, and tools that delete only with `--enable-delete` as well; a delete still removes nothing without `confirm: true`, and answers what would go. Every write takes `dry_run`.
+A session only reads until it is told it may do more. Tools that write load with `--enable-write`, and tools that delete only with `--enable-delete` as well; a delete still removes nothing without `confirm: true`, and answers what would go. Every write takes `dry_run`. With `--ask` as well, each change and delete waits for your yes at the client; a dry run, or a delete without `confirm`, is not asked about.
 
 `truenas-mcp tools` lists what the flags given would load, and needs no NAS. This page is written from the tools themselves by `go test ./cli/ -run TestTheToolsPageIsWhatIsRegistered -update`, and that test fails while it is out of date.
 

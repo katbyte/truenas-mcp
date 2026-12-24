@@ -9,7 +9,9 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"mime/multipart"
 	"net/http"
+	"net/textproto"
 	"net/url"
 	"slices"
 	"strings"
@@ -23,6 +25,115 @@ import (
 type Options interface {
 	ToHeaders() *Headers
 	ToQuery() *QueryParams
+}
+
+// FormOptions is an options struct that also holds the fields of a form body, as a generated one does for an operation that takes a form.
+type FormOptions interface {
+	ToForm() *QueryParams
+}
+
+// UploadOptions is an options struct that also holds the parts of a multipart body, as a generated one does for an operation that takes
+// an upload.
+type UploadOptions interface {
+	ToMultipart() *Parts
+}
+
+// formMedia is the media type of a form body.
+const formMedia = "application/x-www-form-urlencoded"
+
+// File is one file a request uploads.
+type File struct {
+	// Name is the file name the server is told; the name of the option it is set on when empty.
+	Name string
+	// Content is the file itself, read once as the request is sent. A File with none is left out.
+	Content io.Reader
+	// ContentType is the file's media type; application/octet-stream when empty.
+	ContentType string
+}
+
+// Parts are the parts of a multipart body from an options object: text and files, sent in the order added.
+type Parts struct {
+	parts []part
+}
+
+type part struct {
+	name, value string
+	file        *File
+}
+
+// Append adds a part of text.
+func (p *Parts) Append(key, value string) {
+	p.parts = append(p.parts, part{name: key, value: value})
+}
+
+// AppendFile adds a file.
+func (p *Parts) AppendFile(key string, file File) {
+	p.parts = append(p.parts, part{name: key, file: &file})
+}
+
+// attach makes the parts the request's body. Text alone is held as bytes, so a request turned away can be sent again; a file is read
+// once as it is sent, never held whole, and the body's length is given when every file knows its own.
+func (p *Parts) attach(req *http.Request) error {
+	var buf bytes.Buffer
+	var pieces []io.Reader
+	w, length, files := multipart.NewWriter(&buf), int64(0), false
+
+	for _, pt := range p.parts {
+		if pt.file == nil {
+			if err := w.WriteField(pt.name, pt.value); err != nil {
+				return fmt.Errorf("%s %s: writing part %s: %w", req.Method, req.URL.Path, pt.name, err)
+			}
+
+			continue
+		}
+
+		header := textproto.MIMEHeader{}
+		header.Set("Content-Disposition", multipart.FileContentDisposition(pt.name, cmp.Or(pt.file.Name, pt.name)))
+		header.Set("Content-Type", cmp.Or(pt.file.ContentType, "application/octet-stream"))
+		if _, err := w.CreatePart(header); err != nil {
+			return fmt.Errorf("%s %s: writing file %s: %w", req.Method, req.URL.Path, pt.name, err)
+		}
+
+		// what is written so far goes before the file, and the file is read where it stands
+		pieces = append(pieces, bytes.NewReader(bytes.Clone(buf.Bytes())), pt.file.Content)
+		if size := lengthOf(pt.file.Content); size < 0 || length < 0 {
+			length = -1
+		} else {
+			length += int64(buf.Len()) + size
+		}
+		buf.Reset()
+		files = true
+	}
+	if err := w.Close(); err != nil {
+		return fmt.Errorf("%s %s: writing the request body: %w", req.Method, req.URL.Path, err)
+	}
+
+	end := buf.Bytes()
+	req.Header.Set("Content-Type", w.FormDataContentType())
+	if !files {
+		req.GetBody = func() (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(end)), nil }
+	}
+	if length >= 0 {
+		length += int64(len(end))
+	}
+	req.ContentLength = length
+	req.Body = io.NopCloser(io.MultiReader(append(pieces, bytes.NewReader(end))...))
+
+	return nil
+}
+
+// lengthOf is how many bytes are left in a reader that knows, and -1 for one that does not.
+func lengthOf(r io.Reader) int64 {
+	switch b := r.(type) {
+	case *bytes.Reader:
+		return int64(b.Len())
+	case *bytes.Buffer:
+		return int64(b.Len())
+	case *strings.Reader:
+		return int64(b.Len())
+	default:
+		return -1
+	}
 }
 
 // Headers are request headers from an options object.
@@ -121,6 +232,26 @@ func (c *Client) NewRequest(ctx context.Context, input RequestOptions) (*Request
 		req.Header.Set("User-Agent", c.service.UserAgent)
 	}
 
+	// a form goes in the body, held as bytes so a request turned away can be sent again
+	if f, ok := input.OptionsObject.(FormOptions); ok {
+		if form := f.ToForm(); form != nil && len(form.Values()) > 0 {
+			b := []byte(form.Values().Encode())
+			req.GetBody = func() (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(b)), nil }
+			req.ContentLength = int64(len(b))
+			req.Body = io.NopCloser(bytes.NewReader(b))
+			req.Header.Set("Content-Type", formMedia)
+		}
+	}
+
+	// an upload's parts go in the body too
+	if u, ok := input.OptionsObject.(UploadOptions); ok {
+		if parts := u.ToMultipart(); parts != nil && len(parts.parts) > 0 {
+			if err := parts.attach(req); err != nil {
+				return nil, err
+			}
+		}
+	}
+
 	// a credential is a header or a query parameter the authorizer adds, or a cookie the server gave a session
 	plain, query := len(req.Header), req.URL.RawQuery
 	c.Authorizer.Authorize(req)
@@ -170,16 +301,7 @@ func (r *Request) SetBody(body io.Reader, contentType string) error {
 
 	// a reader that knows its length says so, so the upload is not sent chunked
 	r.Body = io.NopCloser(body)
-	switch b := body.(type) {
-	case *bytes.Reader:
-		r.ContentLength = int64(b.Len())
-	case *bytes.Buffer:
-		r.ContentLength = int64(b.Len())
-	case *strings.Reader:
-		r.ContentLength = int64(b.Len())
-	default:
-		r.ContentLength = -1
-	}
+	r.ContentLength = lengthOf(body)
 	if contentType != "" {
 		r.Header.Set("Content-Type", contentType)
 	}
@@ -191,6 +313,54 @@ func (r *Request) SetBody(body io.Reader, contentType string) error {
 // status and body. Its body is held, and readable again until Unmarshal decodes it, unless the request streams a successful response, which is
 // then the caller's to read and close.
 func (r *Request) Execute(ctx context.Context) (*Response, error) {
+	resp, err := r.attempt(ctx)
+
+	// a read the server refused for now is asked again, as its service says
+	for n := 0; r.refusedForNow(err) && n+1 < max(1, cmp.Or(r.client.retry.Tries, httpc.DefaultTries)); n++ {
+		if !pause(ctx, r.wait(n)) {
+			break
+		}
+		resp, err = r.attempt(ctx)
+	}
+
+	return resp, err
+}
+
+// refusedForNow reports whether err is the refusal of a read the service says is worth asking again.
+func (r *Request) refusedForNow(err error) bool {
+	o := r.client.service.Outcome
+	if o == nil || o.Again == nil || r.Method != http.MethodGet && r.Method != http.MethodHead {
+		return false
+	}
+	refused, ok := errors.AsType[*OutcomeError](err)
+
+	return ok && o.Again(refused)
+}
+
+// wait is how long to wait after try n (from 0) was refused: the service's waits, or httpc's own 1s, 2s, 4s.
+func (r *Request) wait(n int) time.Duration {
+	if r.client.retry.Wait != nil {
+		return r.client.retry.Wait(n)
+	}
+
+	return time.Second << n
+}
+
+// pause waits d, and reports false when ctx ends first.
+func pause(ctx context.Context, d time.Duration) bool {
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+
+	select {
+	case <-ctx.Done():
+		return false
+	case <-timer.C:
+		return true
+	}
+}
+
+// attempt sends the request once, as Execute says.
+func (r *Request) attempt(ctx context.Context) (*Response, error) {
 	req := r.WithContext(ctx)
 	if r.StreamResponse {
 		return r.stream(req)
@@ -247,7 +417,7 @@ func (r *Request) stream(req *http.Request) (*Response, error) {
 		return nil, r.client.redactErr(fmt.Errorf("%s %s: %w", r.Method, r.URL.Path, httpc.RedactError(err)))
 	}
 	if slices.Contains(r.ExpectedStatusCodes, httpResp.StatusCode) {
-		return &Response{Response: httpResp, client: r.client}, nil
+		return r.file(httpResp)
 	}
 
 	// a refusal is small whatever the call would have streamed
@@ -255,6 +425,42 @@ func (r *Request) stream(req *http.Request) (*Response, error) {
 	_ = httpResp.Body.Close()
 
 	return held(httpResp, body, r.client), r.statusError(httpResp, body)
+}
+
+// refusalSize is the most of a file read to see whether it is a refusal, which is a few hundred bytes.
+const refusalSize = 64 << 10
+
+// file hands back the file a server sent, unread. For a service that says in the body whether a call worked, a small JSON answer carrying
+// one of its failures is the refusal it is; any other is handed back whole, the bytes read put back in front.
+func (r *Request) file(httpResp *http.Response) (*Response, error) {
+	o := r.client.service.Outcome
+	if o == nil || o.Field == "" || !jsonAnswer(httpResp.Header.Get("Content-Type")) {
+		return &Response{Response: httpResp, client: r.client}, nil
+	}
+
+	head, err := io.ReadAll(io.LimitReader(httpResp.Body, refusalSize+1))
+	if err == nil && len(head) <= refusalSize {
+		if refused := r.outcomeError(head); refused != nil {
+			_ = httpResp.Body.Close()
+
+			return held(httpResp, head, r.client), refused
+		}
+	}
+
+	httpResp.Body = struct {
+		io.Reader
+		io.Closer
+	}{io.MultiReader(bytes.NewReader(head), httpResp.Body), httpResp.Body}
+
+	return &Response{Response: httpResp, client: r.client}, nil
+}
+
+// jsonAnswer reports whether a content type is JSON: application/json, text/json or one that ends +json.
+func jsonAnswer(contentType string) bool {
+	base, _, _ := strings.Cut(strings.ToLower(contentType), ";")
+	base = strings.TrimSpace(base)
+
+	return base == "application/json" || base == "text/json" || strings.HasSuffix(base, "+json")
 }
 
 func redirect(status int) bool {
@@ -390,8 +596,8 @@ func (r *Response) decode(model any) error {
 		return nil
 	}
 
-	if r.client != nil && r.client.service.AnswerIn != "" {
-		if body = Member(r.body, r.client.service.AnswerIn); body == nil {
+	if r.client != nil {
+		if body = r.client.Inside(r.body); body == nil {
 			return fmt.Errorf("%s %s: the answer has no %q, which is where this server puts what it answers: %s", r.Request.Method, r.Request.URL.Path, r.client.service.AnswerIn, r.client.redact(httpc.Preview(r.body)))
 		}
 	}
@@ -409,6 +615,22 @@ func (r *Response) decode(model any) error {
 	presize(body, model)
 	if err := json.Unmarshal(body, model); err != nil {
 		return fmt.Errorf("%s %s: the answer is not what this client reads there (%w): %s", r.Request.Method, r.Request.URL.Path, err, r.client.redact(httpc.Preview(r.body)))
+	}
+
+	return nil
+}
+
+// Inside is the part of an answer a call reads into its model: what sits inside the service's AnswerIn, or all of it for a service that wraps
+// nothing or an answer it leaves bare (BareAnswers). It is nil for an answer missing the member every answer should have.
+func (c *Client) Inside(body []byte) []byte {
+	if c.service.AnswerIn == "" {
+		return body
+	}
+	if inner := Member(body, c.service.AnswerIn); inner != nil {
+		return inner
+	}
+	if c.service.BareAnswers {
+		return body
 	}
 
 	return nil
@@ -511,6 +733,14 @@ type StatusError struct {
 
 // Unwrap is the httpc status error this one is.
 func (e *StatusError) Unwrap() error { return e.StatusError }
+
+// HeaderTotal is how many results a list holds in all, as a server that says so in a response header gives it (Forgejo's X-Total-Count),
+// or 0 when the answer carries none. A generated pager whose service names the header reads it.
+func HeaderTotal(resp *http.Response, header string) int {
+	total, _ := HeaderCount(resp, header)
+
+	return total
+}
 
 // StatusCode returns the status of a status error in err's chain, or 0: the
 // status of an answer the operation did not document, and 0 for any other

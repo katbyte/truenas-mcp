@@ -62,10 +62,10 @@ func (g *gen) testHelpersFile() string {
 	}
 
 	if g.opts.Grouped {
-		return g.fileHeader(helpers + g.pagedServerHelper())
+		return g.fileHeader(helpers + g.sentPartsHelper() + g.pagedServerHelper())
 	}
 
-	return g.fileHeader(helpers + g.pagedServerHelper() + newTest)
+	return g.fileHeader(helpers + g.sentPartsHelper() + g.pagedServerHelper() + newTest)
 }
 
 // clientType is the type the test helpers hand out: a tag's Client by
@@ -186,14 +186,66 @@ func expectQuery(t *testing.T, r *http.Request, name string, want ...string) {
 
 `
 
+// sentPartsHelper is what the tests of uploads read a request's body with; "" for a service with no upload.
+func (g *gen) sentPartsHelper() string {
+	if !slices.ContainsFunc(g.svc.Operations(), uploads) {
+		return ""
+	}
+
+	return `// sentParts reads the multipart body a request sent: its text parts by name,
+// and each file as its file name and content.
+func sentParts(t *testing.T, r *http.Request, body string) (fields map[string][]string, files map[string]string) {
+	t.Helper()
+
+	kind, params, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil || kind != "multipart/form-data" {
+		t.Fatalf("an upload went as %q: %v", r.Header.Get("Content-Type"), err)
+	}
+	form, err := multipart.NewReader(strings.NewReader(body), params["boundary"]).ReadForm(1 << 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	files = map[string]string{}
+	for name, sent := range form.File {
+		file, err := sent[0].Open()
+		if err != nil {
+			t.Fatal(err)
+		}
+		content, err := io.ReadAll(file)
+		_ = file.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		files[name] = sent[0].Filename + ": " + string(content)
+	}
+
+	return form.Value, files
+}
+
+`
+}
+
 // pagedServerHelper is the canned server the Complete tests share, which answers pages in the names each list's answer
 // carries, since a service's lists need not all answer alike. A service with no lists has none.
 func (g *gen) pagedServerHelper() string {
-	if g.paged == nil {
-		return ""
+	// the first list of each kind, by where its total comes: in the answer, or in a header
+	var inAnswer, inHeader *definitions.Operation
+	for _, o := range g.svc.Operations() {
+		switch {
+		case o.Pageable == nil:
+		case o.Pageable.TotalHeader != "" && inHeader == nil:
+			inHeader = o
+		case o.Pageable.TotalHeader == "" && inAnswer == nil:
+			inAnswer = o
+		}
 	}
+	if inAnswer == nil {
+		return g.pagedHeaderServerHelper(inHeader)
+	}
+
 	records := "start index"
-	if g.paged.Pageable.ByPage {
+	if inAnswer.Pageable.ByPage {
 		records = "page"
 	}
 	// a page comes wrapped, as the server wraps every answer
@@ -216,6 +268,54 @@ func pagedServer(t *testing.T, startIndex, items, total, item string, count, pag
 			item = ""
 		}
 		_, _ = fmt.Fprintf(w, ` + page + `, items, item, total, count)
+	}))
+	t.Cleanup(srv.Close)
+` + g.newTestClient("srv.URL") + `	c.Client.HTTPClient = srv.Client()
+
+	return c, &starts
+}
+
+` + g.pagedHeaderServerHelper(inHeader)
+}
+
+// pagedHeaderServerHelper is the canned server the Complete tests of lists whose total comes in a header share; "" for a service with no
+// such list.
+func (g *gen) pagedHeaderServerHelper(first *definitions.Operation) string {
+	if first == nil {
+		return ""
+	}
+	records := "start index"
+	if first.Pageable.ByPage {
+		records = "page"
+	}
+	// a page comes wrapped, as the server wraps every answer
+	wrap := ""
+	if g.opts.AnswerIn != "" {
+		wrap = fmt.Sprintf("\t\tpage = `{%q:` + page + `}`\n", g.opts.AnswerIn)
+	}
+
+	return `// pagedHeaderServer answers the first pages requests with one item each and an
+// empty list after, reporting total items in a header when there is one to
+// report, and records the ` + records + ` of each request. A list with no name is the
+// whole answer.
+func pagedHeaderServer(t *testing.T, startIndex, items, header, item string, count, pages int) (paged ` + g.clientType() + `, asked *[]string) {
+	t.Helper()
+
+	var starts []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		starts = append(starts, r.URL.Query().Get(startIndex))
+		w.Header().Set("Content-Type", "application/json")
+		if count > 0 {
+			w.Header().Set(header, strconv.Itoa(count))
+		}
+		if len(starts) > pages {
+			item = ""
+		}
+		page := "[" + item + "]"
+		if items != "" {
+			page = fmt.Sprintf("{%q:%s}", items, page)
+		}
+` + wrap + `		_, _ = io.WriteString(w, page)
 	}))
 	t.Cleanup(srv.Close)
 ` + g.newTestClient("srv.URL") + `	c.Client.HTTPClient = srv.Client()
@@ -278,6 +378,31 @@ func (g *gen) testFile(o *definitions.Operation) string {
 	}
 	for _, h := range call.headers {
 		fmt.Fprintf(&b, "\tif got := r.Header.Get(%q); got != %q {\n\t\tt.Errorf(\"header %s = %%q, want %%q\", got, %q)\n\t}\n", textproto.CanonicalMIMEHeaderKey(h.name), h.value, h.name, h.value)
+	}
+	if len(call.form) > 0 {
+		// a form's fields go in the body, none of them in the web address
+		b.WriteString("\tif got := r.Header.Get(\"Content-Type\"); got != \"application/x-www-form-urlencoded\" {\n\t\tt.Errorf(\"a form went as %q\", got)\n\t}\n")
+		b.WriteString("\tsent, err := url.ParseQuery(body)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n")
+		for _, f := range call.form {
+			fmt.Fprintf(&b, "\tif got := sent[%q]; !slices.Equal(got, []string{%s}) || r.URL.Query().Has(%q) {\n\t\tt.Errorf(\"form %s = %%q, want %%q in the body alone\", got, []string{%s})\n\t}\n", f.name, quoteAll(f.values), f.name, f.name, quoteAll(f.values))
+		}
+	}
+	if len(call.parts)+len(call.files) > 0 {
+		// an upload's parts go in the body, text and files under their names
+		fields, files := "fields", "files"
+		if len(call.parts) == 0 {
+			fields = "_"
+		}
+		if len(call.files) == 0 {
+			files = "_"
+		}
+		fmt.Fprintf(&b, "\t%s, %s := sentParts(t, r, body)\n", fields, files)
+		for _, p := range call.parts {
+			fmt.Fprintf(&b, "\tif got := fields[%q]; !slices.Equal(got, []string{%s}) || r.URL.Query().Has(%q) {\n\t\tt.Errorf(\"part %s = %%q, want %%q in the body alone\", got, []string{%s})\n\t}\n", p.name, quoteAll(p.values), p.name, p.name, quoteAll(p.values))
+		}
+		for _, f := range call.files {
+			fmt.Fprintf(&b, "\tif got := files[%q]; got != %q {\n\t\tt.Errorf(\"the file sent as %s = %%q, want %%q\", got, %q)\n\t}\n", f.name, f.values[0], f.name, f.values[0])
+		}
 	}
 	if asksFor := o.Response.AsksFor(); asksFor != "" && !acceptOption(o) {
 		fmt.Fprintf(&b, "\tif got := r.Header.Get(\"Accept\"); !strings.HasPrefix(got, %q) {\n\t\tt.Errorf(\"Accept = %%q, want %s asked for first\", got)\n\t}\n", asksFor, asksFor)
@@ -347,7 +472,9 @@ func (g *gen) testFile(o *definitions.Operation) string {
 
 	if o.Pageable != nil {
 		b.WriteString(g.completeTest(o, call))
+		b.WriteString(g.windowTest(o, call))
 	}
+	b.WriteString(g.byNameTest(o))
 	if o.Command != "" {
 		b.WriteString(g.andWaitTest(o))
 	}
@@ -361,6 +488,9 @@ type testCallInfo struct {
 	args     []string
 	path     string // the escaped path expected
 	query    []wireValue
+	form     []wireValue
+	parts    []wireValue // an upload's text parts
+	files    []wireValue // an upload's files, each as its file name and content
 	headers  []wireHeader
 	bodyType string
 	options  string   // the options literal, or ""
@@ -446,6 +576,12 @@ func (g *gen) testCall(o *definitions.Operation) testCallInfo {
 				info.query = append(info.query, wireValue{opt.Name + "[a]", []string{"b"}}, wireValue{opt.Name + "[k]", []string{"v"}})
 			case opt.In == definitions.InHeader:
 				info.headers = append(info.headers, wireHeader{opt.Name, wire[0]})
+			case opt.In == definitions.InForm:
+				info.form = append(info.form, wireValue{opt.Name, wire})
+			case opt.Type.Type == definitions.FilePart:
+				info.files = append(info.files, wireValue{opt.Name, wire})
+			case opt.In == definitions.InMultipart:
+				info.parts = append(info.parts, wireValue{opt.Name, wire})
 			default:
 				info.query = append(info.query, wireValue{opt.Name, wire})
 			}
@@ -511,6 +647,8 @@ func (g *gen) sampleOption(opt definitions.Option) (expr string, wire []string, 
 	switch opt.Type.Type {
 	case definitions.Boolean:
 		return "new(true)", []string{"true"}, true
+	case definitions.Flag:
+		return "new(true)", []string{"1"}, true
 	case definitions.Integer:
 		return "new(7)", []string{"7"}, true
 	case definitions.Integer64:
@@ -519,7 +657,14 @@ func (g *gen) sampleOption(opt definitions.Option) (expr string, wire []string, 
 		return "new(float32(1.5))", []string{"1.5"}, true
 	case definitions.Double:
 		return "new(1.5)", []string{"1.5"}, true
+	case definitions.FilePart:
+		name := "v-" + opt.Field + ".bin"
+		return fmt.Sprintf("client.File{Name: %q, Content: strings.NewReader(\"raw bytes\")}", name), []string{name + ": raw bytes"}, true
 	case definitions.String:
+		if opt.SendEmpty {
+			// the empty value proves it is sent
+			return `new("")`, []string{""}, true
+		}
 		value := "v-" + opt.Field
 		return strconv.Quote(value), []string{value}, true
 	case definitions.DateTime:
@@ -637,6 +782,9 @@ func (g *gen) sampleResponse(o *definitions.Operation) (contentType, body string
 		return "", ""
 	case o.Response.Type.Type == definitions.RawFile:
 		return concreteType(o.Response.ContentType), "file bytes"
+	case o.Response.Text() && g.opts.AnswerIn != "":
+		// under its own label, since the canned server wraps what is labelled JSON as such a service wraps its answers, and text is not wrapped
+		return concreteType(o.Response.ContentType), sampleText
 	case o.Response.Text():
 		// labelled JSON, as a server that sends text may label it: the method reads it as text all the same
 		return definitions.JSONContentType, sampleText
@@ -676,6 +824,13 @@ func (g *gen) sampleJSON(t definitions.TypeRef) string {
 		return "1.5"
 	case definitions.Boolean:
 		return "true"
+	case definitions.Flag:
+		// as the servers that need one write it
+		return "1"
+	case definitions.TextInteger:
+		return `"7"`
+	case definitions.TextNumber:
+		return `"1.5"`
 	case definitions.Reference:
 		if c := g.constants[t.ReferenceName]; c != nil && len(c.Values) > 0 {
 			b, _ := json.Marshal(c.Values[0].Value)
@@ -751,6 +906,88 @@ func (g *gen) pagedNames(o *definitions.Operation) (items, total string) {
 	return items, total
 }
 
+// byNameTest proves an options struct set by name from text is the one set field by field, with each option's sample value, and that
+// a name it does not take is refused. "" for a service that does not ask for options by name, and an operation with no options.
+func (g *gen) byNameTest(o *definitions.Operation) string {
+	if !g.opts.OptionsByName || len(o.Options) == 0 {
+		return ""
+	}
+	optionsType := g.typeName(o.Name) + "Options"
+	named := g.byName(o)
+
+	var names, sets, fields []string
+	for _, opt := range named {
+		names = append(names, strconv.Quote(opt.Name))
+		expr, wire, ok := g.sampleOption(opt)
+		if !ok || opt.DeepObject {
+			continue
+		}
+		sets = append(sets, fmt.Sprintf("{%q, %q}", opt.Name, strings.Join(wire, ",")))
+		fields = append(fields, opt.Field+": "+expr)
+	}
+
+	var b strings.Builder
+	fmt.Fprintf(&b, "\nfunc TestOperation%sOptionsByName(t *testing.T) {\n\tt.Parallel()\n\n", o.Name)
+	fmt.Fprintf(&b, "\tvar options %s\n", optionsType)
+	if len(sets) > 0 {
+		b.WriteString("\tvar err error\n")
+		fmt.Fprintf(&b, "\tfor _, set := range [][2]string{%s} {\n", strings.Join(sets, ", "))
+		b.WriteString("\t\tif options, err = options.With(set[0], set[1]); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t}\n")
+		fmt.Fprintf(&b, "\tif want := (%s{%s}); !reflect.DeepEqual(options, want) {\n", optionsType, strings.Join(fields, ", "))
+		b.WriteString("\t\tt.Errorf(\"options by name = %+v, want %+v\", options, want)\n\t}\n")
+	}
+	fmt.Fprintf(&b, "\tif got := options.Names(); !slices.Equal(got, []string{%s}) {\n\t\tt.Errorf(\"Names = %%q\", got)\n\t}\n", strings.Join(names, ", "))
+	b.WriteString("\tif _, err := options.With(\"no such option\", \"x\"); err == nil {\n\t\tt.Error(\"an option the operation does not take was set\")\n\t}\n}\n")
+
+	return b.String()
+}
+
+// windowTest proves a paged list's Window method reads through the base client's window: one page asked for where the server gives a
+// total, with the page options set, and the list read from its start and counted where it gives none. The windowing itself is the base
+// client's, proven there. "" for a service that asks for no windows.
+func (g *gen) windowTest(o *definitions.Operation, call testCallInfo) string {
+	if !g.opts.Windows {
+		return ""
+	}
+	p := o.Pageable
+	startName := call.optNames[p.StartIndexOption]
+	items, total := g.pagedNames(o)
+	server := "pagedServer"
+	if p.TotalHeader != "" {
+		server, total = "pagedHeaderServer", p.TotalHeader
+	}
+	args := strings.Join(slicesWithout(call.args, call.options), ", ")
+	if args != "" {
+		args += ", "
+	}
+
+	// the page a window from 0 asks for, and what a count of the canned server's two one-item pages comes to: a walk by page number
+	// with no page size to ask for counts the page it aimed at, and any other asks again from the start
+	start, counted := "0", 1
+	if p.ByPage {
+		start = strconv.Itoa(p.First())
+		if p.LimitOption == "" {
+			counted = 2
+		}
+	}
+
+	var b strings.Builder
+	fmt.Fprintf(&b, "\nfunc TestOperation%sWindow(t *testing.T) {\n\tt.Parallel()\n\n", o.Name)
+	fmt.Fprintf(&b, "\tc, starts := %s(t, %q, %q, %q, %q, 3, 9)\n", server, startName, items, total, g.sampleJSON(p.ItemType))
+	fmt.Fprintf(&b, "\tresult, err := c.%sWindow(%s0, 1, %sOptions{})\n", o.Name, args, g.typeName(o.Name))
+	b.WriteString("\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n")
+	fmt.Fprintf(&b, "\tif len(result.Items) != 1 || result.Total != 3 || !slices.Equal(*starts, []string{%q}) || result.LatestHttpResponse == nil {\n", start)
+	b.WriteString("\t\tt.Errorf(\"Window = %d of %d over pages starting %q, want 1 of 3 over one page\", len(result.Items), result.Total, *starts)\n\t}\n\n")
+	b.WriteString("\t// with no total to believe, the list is read from its start and counted\n")
+	fmt.Fprintf(&b, "\tc, starts = %s(t, %q, %q, %q, %q, 0, 2)\n", server, startName, items, total, g.sampleJSON(p.ItemType))
+	fmt.Fprintf(&b, "\tresult, err = c.%sWindow(%s0, 1, %sOptions{})\n", o.Name, args, g.typeName(o.Name))
+	b.WriteString("\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n")
+	fmt.Fprintf(&b, "\tif len(result.Items) != 1 || result.Total != %d || len(*starts) != 3 {\n", counted)
+	fmt.Fprintf(&b, "\t\tt.Errorf(\"a counted Window = %%d of %%d over %%d pages, want 1 of %d over 3\", len(result.Items), result.Total, len(*starts))\n\t}\n}\n", counted)
+
+	return b.String()
+}
+
 // completeTest proves a paged list's Complete method walks the pages.
 func (g *gen) completeTest(o *definitions.Operation, call testCallInfo) string {
 	p := o.Pageable
@@ -770,8 +1007,7 @@ func (g *gen) completeTest(o *definitions.Operation, call testCallInfo) string {
 
 	var b strings.Builder
 	fmt.Fprintf(&b, "\nfunc TestOperation%sComplete(t *testing.T) {\n\tt.Parallel()\n\n", o.Name)
-	b.WriteString("\t// the three ways a walk ends: the total is reached, an empty page when the\n")
-	b.WriteString("\t// server reports no total, and a page shorter than the limit\n")
+	b.WriteString("\t// the ways a walk ends: the total is reached, an empty page whatever the total says, and a page shorter than the limit\n")
 	b.WriteString("\tfor _, tc := range []struct {\n\t\tname          string\n\t\ttotal, pages  int\n\t\toptions       ")
 	fmt.Fprintf(&b, "%sOptions\n\t\titems         int\n\t\tstarts        []string\n\t}{\n", g.typeName(o.Name))
 	// a walk by index starts with no index and goes on from the count it
@@ -784,12 +1020,26 @@ func (g *gen) completeTest(o *definitions.Operation, call testCallInfo) string {
 	}
 	fmt.Fprintf(&b, "\t\t{\"total reached\", 2, 9, %s, 2, []string{%s}},\n", options(1), starts[0])
 	fmt.Fprintf(&b, "\t\t{\"empty page\", 0, 2, %s, 2, []string{%s}},\n", options(1), starts[1])
-	if p.LimitOption != "" {
+	// a server may report a total larger than what it answers (UniFi's, beside a filter, counts every row): the empty page past the end is the last
+	fmt.Fprintf(&b, "\t\t{\"total past the end\", 6, 1, %s, 1, []string{%s}},\n", options(2), starts[0])
+	switch {
+	case p.LimitOption == "":
 		// with the server's page size learnt from the first page, every page it answers is full
+	case p.TotalHeader != "":
+		// a server that answers fewer a page than asked for is walked to its total, or to an empty page when it reports none
+		fmt.Fprintf(&b, "\t\t{\"capped page\", 3, 9, %s, 3, []string{%s}},\n", options(2), starts[1])
+		fmt.Fprintf(&b, "\t\t{\"capped page, no total\", 0, 2, %s, 2, []string{%s}},\n", options(2), starts[1])
+	default:
+		// a server that answers fewer a page than asked for is walked to its total; with no total, a short page is the last
+		fmt.Fprintf(&b, "\t\t{\"capped page\", 3, 9, %s, 3, []string{%s}},\n", options(2), starts[1])
 		fmt.Fprintf(&b, "\t\t{\"short page\", 0, 9, %s, 1, []string{%s}},\n", options(2), starts[2])
 	}
+	server := "pagedServer"
+	if p.TotalHeader != "" {
+		server, total = "pagedHeaderServer", p.TotalHeader
+	}
 	b.WriteString("\t} {\n\t\tt.Run(tc.name, func(t *testing.T) {\n\t\t\tt.Parallel()\n\n")
-	fmt.Fprintf(&b, "\t\t\tc, starts := pagedServer(t, %q, %q, %q, %q, tc.total, tc.pages)\n", startName, items, total, g.sampleJSON(p.ItemType))
+	fmt.Fprintf(&b, "\t\t\tc, starts := %s(t, %q, %q, %q, %q, tc.total, tc.pages)\n", server, startName, items, total, g.sampleJSON(p.ItemType))
 	fmt.Fprintf(&b, "\t\t\tresult, err := c.%sComplete(%stc.options)\n", o.Name, args)
 	b.WriteString("\t\t\tif err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n")
 	b.WriteString("\t\t\tif len(result.Items) != tc.items || !slices.Equal(*starts, tc.starts) || result.LatestHttpResponse == nil {\n")
@@ -798,12 +1048,12 @@ func (g *gen) completeTest(o *definitions.Operation, call testCallInfo) string {
 
 	// Each hands out the same results one at a time, and a loop that stops asks for no page more
 	fmt.Fprintf(&b, "\nfunc TestOperation%sEach(t *testing.T) {\n\tt.Parallel()\n\n", o.Name)
-	fmt.Fprintf(&b, "\tc, starts := pagedServer(t, %q, %q, %q, %q, 0, 2)\n", startName, items, total, g.sampleJSON(p.ItemType))
+	fmt.Fprintf(&b, "\tc, starts := %s(t, %q, %q, %q, %q, 0, 2)\n", server, startName, items, total, g.sampleJSON(p.ItemType))
 	b.WriteString("\tn := 0\n")
 	fmt.Fprintf(&b, "\tfor _, err := range c.%sEach(%s%s) {\n\t\tif err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t\tn++\n\t}\n", o.Name, args, options(1))
 	b.WriteString("\tif n != 2 || len(*starts) != 3 {\n\t\tt.Errorf(\"Each handed out %d results over %d pages, want 2 over 3\", n, len(*starts))\n\t}\n\n")
 	b.WriteString("\t// stopping after the first result asks for no page more\n")
-	fmt.Fprintf(&b, "\tc, starts = pagedServer(t, %q, %q, %q, %q, 0, 2)\n", startName, items, total, g.sampleJSON(p.ItemType))
+	fmt.Fprintf(&b, "\tc, starts = %s(t, %q, %q, %q, %q, 0, 2)\n", server, startName, items, total, g.sampleJSON(p.ItemType))
 	fmt.Fprintf(&b, "\tfor _, err := range c.%sEach(%s%s) {\n\t\tif err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\n\t\tbreak\n\t}\n", o.Name, args, options(1))
 	b.WriteString("\tif len(*starts) != 1 {\n\t\tt.Errorf(\"a stopped Each asked for %d pages, want 1\", len(*starts))\n\t}\n}\n")
 
@@ -875,6 +1125,12 @@ func (g *gen) emptyBodyJSON(o *definitions.Operation) (string, bool) {
 	var parts []string
 	for i := range m.Fields {
 		f := &m.Fields[i]
+		if f.SendsEmpty {
+			// a list the server must be sent goes out as an empty one
+			parts = append(parts, strconv.Quote(f.JSONName)+":[]")
+
+			continue
+		}
 		if !f.Required {
 			continue
 		}
@@ -895,9 +1151,9 @@ func (g *gen) zeroJSON(m *definitions.Model, f *definitions.Field) (string, bool
 		return "null", true
 	}
 	switch f.Type.Type {
-	case definitions.Boolean:
+	case definitions.Boolean, definitions.Flag:
 		return "false", true
-	case definitions.Integer, definitions.Integer64, definitions.Float, definitions.Double:
+	case definitions.Integer, definitions.Integer64, definitions.Float, definitions.Double, definitions.TextInteger, definitions.TextNumber:
 		return "0", true
 	case definitions.String:
 		return `""`, true

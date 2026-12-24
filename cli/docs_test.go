@@ -120,7 +120,7 @@ func toolsPage(t *testing.T) string {
 	var b strings.Builder
 	fmt.Fprint(&b, "# Tools\n\n")
 	fmt.Fprintf(&b, "truenas-mcp has %d tools: %d that read, %d that write and %d that delete. Each is named for what it acts on, then what it does: `pool_list`, `dataset_create`, `audit_space`.\n\n", len(described), kinds["read"], kinds["write"], kinds["delete"])
-	fmt.Fprint(&b, "A session only reads until it is told it may do more. Tools that write load with `--enable-write`, and tools that delete only with `--enable-delete` as well; a delete still removes nothing without `confirm: true`, and answers what would go. Every write takes `dry_run`.\n\n")
+	fmt.Fprint(&b, "A session only reads until it is told it may do more. Tools that write load with `--enable-write`, and tools that delete only with `--enable-delete` as well; a delete still removes nothing without `confirm: true`, and answers what would go. Every write takes `dry_run`. With `--ask` as well, each change and delete waits for your yes at the client; a dry run, or a delete without `confirm`, is not asked about.\n\n")
 	fmt.Fprint(&b, "`truenas-mcp tools` lists what the flags given would load, and needs no NAS. This page is written from the tools themselves by `go test ./cli/ -run TestTheToolsPageIsWhatIsRegistered -update`, and that test fails while it is out of date.\n\n")
 
 	defaults := slices.Concat(core, tools.Toolsets["audit"])

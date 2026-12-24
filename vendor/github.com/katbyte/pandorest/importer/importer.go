@@ -22,6 +22,7 @@ import (
 	"github.com/katbyte/pandorest/openapi"
 	"github.com/katbyte/pandorest/proxmox"
 	"github.com/katbyte/pandorest/shapes"
+	"github.com/katbyte/pandorest/swagger"
 )
 
 // Import loads a service's document, applies the workarounds among all that
@@ -44,13 +45,16 @@ func Import(cfg config.Service, all []workarounds.Workaround, log func(string)) 
 	// after the workarounds, since one may say an answer is JSON without saying what it holds
 	if cfg.Document != config.JSONRPCDocument {
 		learnAnswers(spec, answers)
+		if cfg.LearnFields {
+			learnFields(spec, answers)
+		}
 	}
 
 	return FromSpec(cfg, spec, applied, log)
 }
 
-// LoadDocument reads the service's vendored document as the kind its config says: an OpenAPI document, or a JSON-RPC method
-// description read into one, whose notes on what it folded are logged. With LearnAnswers, a JSON-RPC method's untyped answer is what a
+// LoadDocument reads the service's vendored document as the kind its config says: an OpenAPI document, or a Swagger 2.0 document,
+// JSON-RPC method description or Proxmox description read into one, whose notes on what it folded are logged. With LearnAnswers, a JSON-RPC method's untyped answer is what a
 // real server was seen to answer; an OpenAPI document's are typed by Import, after the workarounds.
 func LoadDocument(cfg config.Service, log func(string)) (*openapi.Spec, error) {
 	answers, err := seenAnswers(cfg, log)
@@ -72,6 +76,8 @@ func readDocument(cfg config.Service, answers shapes.File, log func(string)) (*o
 		spec, notes, err = jsonrpc.LoadWith(cfg.Path(cfg.Spec), cfg.Name, cfg.Version, jsonrpc.Options{Separator: cfg.MethodSeparator, Ungrouped: cfg.Ungrouped, MixedUnions: cfg.MixedUnions, Tuples: cfg.Tuples, IgnoreSpacing: cfg.IgnoreSpacing, Answers: answers})
 	case config.ProxmoxDocument:
 		spec, notes, err = proxmox.Load(cfg.Path(cfg.Spec), cfg.Name, cfg.Version)
+	case config.SwaggerDocument:
+		return swagger.Load(cfg.Path(cfg.Spec))
 	default:
 		return openapi.Load(cfg.Path(cfg.Spec))
 	}
@@ -112,6 +118,7 @@ func FromSpec(cfg config.Service, spec *openapi.Spec, applied []string, log func
 	}
 
 	im.checkWords()
+	im.foldParts()
 	im.importSchemas()
 	groups := im.importOperations()
 	im.checkReads()
@@ -155,6 +162,7 @@ func FromSpec(cfg config.Service, spec *openapi.Spec, applied []string, log func
 	if cfg.SendNull {
 		sendNull(svc)
 	}
+	sendEmptyLists(svc)
 	if err := definitions.Validate(svc); err != nil {
 		return nil, err
 	}
@@ -220,12 +228,13 @@ func (im *importer) keepNull(groups map[string]*definitions.Group) {
 			}
 		}
 
-		// every field of the record that a pointer can keep the null of, the records and maps in it aside
+		// every field of the record that a pointer can keep the null of, its records, maps and lists aside: a list named alone keeps
+		// the nulls among its items, which is not the list's own null
 		if prop == "*" {
 			kept := 0
 			for i := 0; model != nil && i < len(model.Fields); i++ {
 				f := &model.Fields[i]
-				if list := f.Type.Type == definitions.List && f.Type.NestedItem != nil && plain(*f.Type.NestedItem); list || plain(f.Type) && (!f.Type.Numeric() || f.Nullable || sent[model.Name]) {
+				if plain(f.Type) && (!f.Type.Numeric() || f.Nullable || sent[model.Name]) {
 					f.KeepsNull = true
 					kept++
 				}
@@ -256,7 +265,7 @@ func (im *importer) keepNull(groups map[string]*definitions.Group) {
 
 // plain is whether a type is a boolean, a string or a number, which are what a pointer keeps the null of.
 func plain(t definitions.TypeRef) bool {
-	return t.Numeric() || t.Type == definitions.String || t.Type == definitions.Boolean
+	return t.Numeric() || t.Type == definitions.String || t.Type == definitions.Boolean || t.Type == definitions.Flag
 }
 
 // sendNull marks every field the document says may be null, in the records a request sends, for the generator to hold as a
@@ -267,6 +276,17 @@ func sendNull(svc *definitions.Service) {
 		m := models[name]
 		for i := range m.Fields {
 			m.Fields[i].SendsNull = m.Fields[i].Nullable
+		}
+	}
+}
+
+// sendEmptyLists keeps the mark on a required list only in the records a request sends: a record only ever answered is never written,
+// and stays as it was.
+func sendEmptyLists(svc *definitions.Service) {
+	sent := svc.SentModels()
+	for name, m := range svc.Models() {
+		for i := range m.Fields {
+			m.Fields[i].SendsEmpty = m.Fields[i].SendsEmpty && sent[name]
 		}
 	}
 }

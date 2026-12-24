@@ -52,10 +52,15 @@ func (im *importer) callOperation(name string, op *openapi.Operation) definition
 			continue
 		}
 		args[arg] = prm.Name
+		// a yes or no handed to a call is a plain one whatever Flags says of records, as an option is: the caller writes true
+		typ := im.typeRef(prm.Schema, want, fieldName(prm.Name))
+		if typ.Type == definitions.Flag {
+			typ.Type = definitions.Boolean
+		}
 		o.Arguments = append(o.Arguments, definitions.Argument{
 			Name:        prm.Name,
 			Argument:    arg,
-			Type:        im.typeRef(prm.Schema, want, fieldName(prm.Name)),
+			Type:        typ,
 			Required:    prm.Required,
 			Description: cleanText(prm.Description),
 		})

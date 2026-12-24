@@ -100,6 +100,10 @@ type Options struct {
 	// InlineSingleOptions has an operation with one option take it as an
 	// argument in place of the struct (see config.Service).
 	InlineSingleOptions bool
+	// OptionsByName gives each options struct Names and With (see config.Service).
+	OptionsByName bool
+	// Windows gives each list operation a <Name>Window method (see config.Service).
+	Windows bool
 	// OptionsFrom names operations whose options can be made from another's (see config.Service).
 	OptionsFrom map[string]string
 	// IsRead has a service of calls get IsRead(method) beside Operations (see config.Service).

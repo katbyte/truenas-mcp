@@ -164,13 +164,16 @@ type PathParameter struct {
 	RestOfPath bool `json:"RestOfPath,omitempty"`
 }
 
-// Option locations.
+// Option locations. A Form option is a field of a form body, sent in the body so a password stays out of the web address; a Multipart
+// option is a part of a multipart body, text or a file.
 const (
-	InQuery  = "Query"
-	InHeader = "Header"
+	InQuery     = "Query"
+	InHeader    = "Header"
+	InForm      = "Form"
+	InMultipart = "Multipart"
 )
 
-// Option is one query or header parameter, a field of the options struct.
+// Option is one query, header, form or multipart parameter, a field of the options struct.
 type Option struct {
 	// Name is the parameter as sent.
 	Name string `json:"Name"`
@@ -189,6 +192,9 @@ type Option struct {
 	// (OpenAPI's deepObject style, which Jellyfin's stream options use);
 	// otherwise the dictionary goes as one JSON string.
 	DeepObject bool `json:"DeepObject,omitempty"`
+	// SendEmpty is set for a String the server reads an empty value of, such as one that clears a setting: it is held by pointer, so ""
+	// can be sent.
+	SendEmpty bool `json:"SendEmpty,omitempty"`
 }
 
 // Body is a request or response body.
@@ -235,10 +241,12 @@ type Pageable struct {
 	ByPage bool `json:"ByPage,omitempty"`
 	// FirstPage is the number of the first page where the list pages by number and does not count from 1; First is the number to read.
 	FirstPage *int `json:"FirstPage,omitempty"`
-	// ItemsField and TotalField are fields of the response model.
-	ItemsField string  `json:"ItemsField"`
-	TotalField string  `json:"TotalField"`
-	ItemType   TypeRef `json:"ItemType"`
+	// ItemsField and TotalField are fields of the response model. ItemsField is empty for a list that is the whole answer, and TotalField
+	// for one whose total comes in TotalHeader, the response header that carries it.
+	ItemsField  string  `json:"ItemsField"`
+	TotalField  string  `json:"TotalField"`
+	TotalHeader string  `json:"TotalHeader,omitempty"`
+	ItemType    TypeRef `json:"ItemType"`
 }
 
 // First is the number of the first page of a list that pages by number: 1 unless the service says otherwise.
@@ -320,7 +328,16 @@ type Field struct {
 	// SendsNull makes the generated field a client.Nullable, which tells left out, null and a value apart: the fields the document
 	// says may be null, in the records a request sends, of a service whose config sets SendNull.
 	SendsNull bool `json:"SendsNull,omitempty"`
+	// SendsEmpty makes the generated record send the field, a list, as [] when it holds nothing: the lists the document requires and
+	// says are never null, in the records a request sends, of a service whose config sets SendEmptyLists.
+	SendsEmpty bool `json:"SendsEmpty,omitempty"`
+	// Numbered marks a field that stands for a run of keys, its JSONName with a number in place of the NumberedMark it ends in
+	// (net[n] for net0, net1): the generated field is a map by number of its Type, read from and written as those keys.
+	Numbered bool `json:"Numbered,omitempty"`
 }
+
+// NumberedMark is what the name of a field of numbered keys ends in, where the number goes, as the document writes it.
+const NumberedMark = "[n]"
 
 // Constant is a string enum.
 type Constant struct {
@@ -345,18 +362,26 @@ type ObjectType string
 // decodes (untyped objects, unions, binary strings); Any is a value of no
 // declared type; RawFile is a body that is not JSON.
 const (
-	Boolean    ObjectType = "Boolean"
-	Integer    ObjectType = "Integer"
-	Integer64  ObjectType = "Integer64"
-	Float      ObjectType = "Float"
-	Double     ObjectType = "Double"
-	String     ObjectType = "String"
-	List       ObjectType = "List"
-	Dictionary ObjectType = "Dictionary"
-	Reference  ObjectType = "Reference"
-	RawObject  ObjectType = "RawObject"
-	Any        ObjectType = "Any"
-	RawFile    ObjectType = "RawFile"
+	Boolean ObjectType = "Boolean"
+	// Flag is a yes or no from a server that may write one as 1 or 0, held as the base client's Flag, which reads both.
+	Flag ObjectType = "Flag"
+	// TextInteger and TextNumber are a whole number and a number from a server that may write one as text, held as the base client's
+	// Integer and Decimal, which read both.
+	TextInteger ObjectType = "TextInteger"
+	TextNumber  ObjectType = "TextNumber"
+	Integer     ObjectType = "Integer"
+	Integer64   ObjectType = "Integer64"
+	Float       ObjectType = "Float"
+	Double      ObjectType = "Double"
+	String      ObjectType = "String"
+	List        ObjectType = "List"
+	Dictionary  ObjectType = "Dictionary"
+	Reference   ObjectType = "Reference"
+	RawObject   ObjectType = "RawObject"
+	Any         ObjectType = "Any"
+	RawFile     ObjectType = "RawFile"
+	// FilePart is a file sent as a part of a multipart body: an option held as the base client's File.
+	FilePart ObjectType = "FilePart"
 	// DateTime and Date are strings the document declares as a date and
 	// time or a day, held as the package's Time and Day when the service
 	// gives the layouts it writes them in (Service.Dates, Days).
@@ -423,7 +448,7 @@ func (t TypeRef) Equal(o TypeRef) bool { return t.String() == o.String() }
 // Numeric reports whether the type is a number: an integer or a float of
 // either size.
 func (t TypeRef) Numeric() bool {
-	return t.Type == Integer || t.Type == Integer64 || t.Type == Float || t.Type == Double
+	return t.Type == Integer || t.Type == Integer64 || t.Type == Float || t.Type == Double || t.Type == TextInteger || t.Type == TextNumber
 }
 
 // Operations returns every operation of the service.

@@ -49,6 +49,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"net/url"
 	"slices"
@@ -166,6 +167,9 @@ type Service struct {
 	// answer puts what it answers in ("data" on Proxmox), which a call
 	// then reads straight through; empty reads the answer as it is.
 	AnswerIn string
+	// BareAnswers reads an answer without AnswerIn's member as it is, for a server that wraps most answers but not all, as Technitium's login
+	// answers beside its status. A list read item by item still looks inside the member.
+	BareAnswers bool
 
 	// FollowRedirects follows a redirect no operation documents, without
 	// the credentials when it leaves the server's host or goes from https
@@ -322,6 +326,8 @@ type Client struct {
 	// retries is how HTTPClient was made, kept so an answer read whole is
 	// asked again for the same failures a request is
 	retries *httpc.Client
+	// retry is the rule retries was made with, for a read refused in the body, which httpc never sees
+	retry httpc.Retry
 	// redirects is the service's redirect rule, for an HTTPClient put in
 	// its place that has none, and follow the rule for an operation that
 	// documents a redirect on the way to its answer
@@ -381,7 +387,7 @@ func (s Service) New(baseURL string, authorizer Authorizer, opts ...Option) (*Cl
 		secrets = append(secrets, holder.Secrets()...)
 	}
 
-	return &Client{BaseURL: strings.TrimRight(baseURL, "/"), HTTPClient: retries.Client, Authorizer: authorizer, service: s, calls: cfg.calls, misfits: cfg.misfits, secrets: secrets, retries: retries, redirects: retries.CheckRedirect, follow: follow}, nil
+	return &Client{BaseURL: strings.TrimRight(baseURL, "/"), HTTPClient: retries.Client, Authorizer: authorizer, service: s, calls: cfg.calls, misfits: cfg.misfits, secrets: secrets, retries: retries, retry: cfg.http.Retry, redirects: retries.CheckRedirect, follow: follow}, nil
 }
 
 // AnswersIn is the service reading every answer from inside the member named, as AnswerIn says; a generated New calls it for a service
@@ -544,6 +550,15 @@ type Outcome struct {
 	Field    string
 	Failures map[string]string
 	Message  string
+
+	// Details are other fields of a refusal worth keeping, such as its cause or which server of a cluster answered.
+	Details []string
+	// Describe words a refused call's error the service's own way, from the refusal's parts, for one whose users already know its words;
+	// nil keeps pandorest's.
+	Describe func(e *OutcomeError) string
+	// Again says a refused read is worth asking again, as one refused while the server is busy changing what it reads; the read is sent again
+	// with the service's Retry tries and waits. A write is never sent again.
+	Again func(e *OutcomeError) bool
 }
 
 // OutcomeError is a call the server refused in the body of a 200: the
@@ -554,12 +569,32 @@ type OutcomeError struct {
 	Value        string
 	Meaning      string
 	Message      string
+
+	// Details are the fields the service names in its Outcome's Details that the refusal has, by name.
+	Details map[string]string
+
+	describe func(e *OutcomeError) string
 }
 
 func (e *OutcomeError) Error() string {
+	if e.describe != nil {
+		return e.describe(e)
+	}
+
 	msg := fmt.Sprintf("%s %s: the server answered %s %q", e.Method, e.Path, e.Value, e.Meaning)
 	if e.Message != "" {
 		msg += ": " + e.Message
+	}
+
+	// each detail once, and none that only says the message again
+	var details []string
+	for _, name := range slices.Sorted(maps.Keys(e.Details)) {
+		if said := e.Details[name]; said != "" && said != e.Message {
+			details = append(details, name+": "+said)
+		}
+	}
+	if len(details) > 0 {
+		msg += " (" + strings.Join(details, ", ") + ")"
 	}
 
 	return msg
@@ -591,9 +626,17 @@ func (r *Request) outcomeError(body []byte) error {
 	if !failed {
 		return nil
 	}
-	e := &OutcomeError{Method: r.Method, Path: r.URL.Path, Value: value, Meaning: meaning}
+	e := &OutcomeError{Method: r.Method, Path: r.URL.Path, Value: value, Meaning: meaning, describe: o.Describe}
 	if msg, ok := textAt(top, o.Message); ok {
 		e.Message = r.client.redact(msg)
+	}
+	for _, name := range o.Details {
+		if said, ok := textAt(top, name); ok {
+			if e.Details == nil {
+				e.Details = map[string]string{}
+			}
+			e.Details[name] = r.client.redact(said)
+		}
 	}
 
 	return e

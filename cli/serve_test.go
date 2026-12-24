@@ -123,6 +123,18 @@ func TestToolsFollowsTheFlags(t *testing.T) {
 		t.Errorf("with everything enabled the listing still says something is held back: %v\n%s", err, out)
 	}
 
+	// --ask marks each tool that changes, loads none itself, and needs --enable-write
+	out, err = run(t, "tools", "--toolsets", "all", "--enable-write", "--ask")
+	if err != nil || !strings.Contains(out, "write, asks") || strings.Contains(out, "read, asks") || strings.Contains(out, "delete, asks") || !strings.Contains(out, "ask the person at the client before each call (--ask)") || !strings.Contains(out, "delete tools are hidden") {
+		t.Errorf("with --enable-write --ask: %v\n%s", err, out)
+	}
+	if _, err = run(t, "tools", "--ask"); err == nil || !strings.Contains(err.Error(), "--ask needs --enable-write") {
+		t.Errorf("tools --ask alone = %v", err)
+	}
+	if _, err = run(t, "tools", "--read-only", "--ask"); err == nil || !strings.Contains(err.Error(), "--read-only and --ask contradict") {
+		t.Errorf("tools --read-only --ask = %v", err)
+	}
+
 	if _, err = run(t, "tools", "--enable-delete"); err == nil || !strings.Contains(err.Error(), "--enable-delete needs --enable-write") {
 		t.Errorf("tools --enable-delete alone = %v", err)
 	}

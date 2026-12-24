@@ -2,6 +2,7 @@ package importer
 
 import (
 	"go/token"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -25,6 +26,20 @@ func typeName(schemaName string) string { return openapi.Camel(schemaName) }
 // fieldName is the Go field name for a property or option. Names are kept as
 // the spec spells them (Id, ImdbId, Url) so they read like the API docs.
 func fieldName(prop string) string { return openapi.Camel(prop) }
+
+// optionMethods are the methods a generated options record may have, which a field of the same name would not compile beside.
+var optionMethods = []string{"ToHeaders", "ToQuery", "ToForm", "ToMultipart", "Names", "With"}
+
+// optionField is the field an option is held in: its name as a field, with Option added where a method of the record has that name
+// (an option called names, beside Names).
+func optionField(name string) string {
+	field := fieldName(name)
+	if slices.Contains(optionMethods, field) {
+		field += "Option"
+	}
+
+	return field
+}
 
 // reservedArgs are identifiers a generated method already uses (its locals,
 // the packages it imports), plus Go keywords' neighbours among the

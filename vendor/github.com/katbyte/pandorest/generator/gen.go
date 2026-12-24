@@ -288,6 +288,12 @@ func (g *gen) goType(t definitions.TypeRef) string {
 	switch t.Type {
 	case definitions.Boolean:
 		return "bool"
+	case definitions.Flag:
+		return "client.Flag"
+	case definitions.TextInteger:
+		return "client.Integer"
+	case definitions.TextNumber:
+		return "client.Decimal"
 	case definitions.Integer:
 		return "int"
 	case definitions.Integer64:
@@ -314,6 +320,8 @@ func (g *gen) goType(t definitions.TypeRef) string {
 		return "json.RawMessage"
 	case definitions.RawFile:
 		return "io.Reader"
+	case definitions.FilePart:
+		return "client.File"
 	case definitions.List:
 		return "[]" + g.goType(*t.NestedItem)
 	case definitions.Dictionary:
@@ -378,6 +386,10 @@ func (g *gen) heldType(t definitions.TypeRef) string {
 // pointer where boolPointer says, the rest by value. A list whose nulls are kept holds each item by pointer. One that may be sent as null
 // (SendsNull) is a client.Nullable of its type.
 func (g *gen) fieldType(m *definitions.Model, f *definitions.Field) string {
+	if f.Numbered {
+		return "map[int]" + g.goType(f.Type)
+	}
+
 	list := ""
 	if f.KeepsNull && f.Type.Type == definitions.List && f.Type.NestedItem != nil {
 		list = "[]*" + g.goType(*f.Type.NestedItem)
@@ -395,6 +407,11 @@ func (g *gen) fieldType(m *definitions.Model, f *definitions.Field) string {
 	return g.heldType(f.Type)
 }
 
+// yesOrNo reports whether a type is a boolean, plain or one that also reads 1 and 0.
+func yesOrNo(t definitions.TypeRef) bool {
+	return t.Type == definitions.Boolean || t.Type == definitions.Flag
+}
+
 // boolPointer says when a boolean is held by pointer: when the document
 // declares it nullable or KeepNull names it; and in a model a request body
 // reaches, unless the model is written back whole or the field is required,
@@ -404,7 +421,7 @@ func (g *gen) fieldType(m *definitions.Model, f *definitions.Field) string {
 // booleans by value, false when the server left them out, which is what
 // every caller read them as through a helper.
 func (g *gen) boolPointer(m *definitions.Model, f *definitions.Field) bool {
-	if f.Type.Type != definitions.Boolean || f.SendsNull {
+	if !yesOrNo(f.Type) || f.SendsNull {
 		return false
 	}
 
@@ -425,7 +442,11 @@ func (g *gen) fieldTag(m *definitions.Model, f *definitions.Field) string {
 	if f.SendsNull && !f.Required {
 		return f.JSONName + ",omitzero"
 	}
-	if f.Required || (f.Type.Type == definitions.Boolean && !g.boolPointer(m, f)) {
+	if f.SendsEmpty {
+		// always sent: the record writes it as [] when it holds nothing
+		return f.JSONName
+	}
+	if f.Required || (yesOrNo(f.Type) && !g.boolPointer(m, f)) {
 		return f.JSONName
 	}
 	if union := g.models[f.Type.ReferenceName]; f.Type.Type == definitions.Reference && union != nil && len(union.Members) > 0 {
@@ -435,7 +456,7 @@ func (g *gen) fieldTag(m *definitions.Model, f *definitions.Field) string {
 	switch f.Type.Type {
 	case definitions.List, definitions.Dictionary, definitions.DateTime, definitions.Date, definitions.UnixSeconds, definitions.UnixMillis, definitions.UnixFloat, definitions.Named:
 		return f.JSONName + ",omitzero"
-	case definitions.String, definitions.Integer, definitions.Integer64, definitions.Float, definitions.Double:
+	case definitions.String, definitions.Integer, definitions.Integer64, definitions.Float, definitions.Double, definitions.TextInteger, definitions.TextNumber:
 		// a number or string whose null is kept is a pointer, and its nil is left out
 		if m.WrittenWhole && !f.KeepsNull {
 			return f.JSONName
@@ -464,6 +485,8 @@ func (g *gen) fileHeader(body string) string {
 		{"io", "io."},
 		{"iter", "iter."},
 		{"maps", "maps."},
+		{"mime", "mime."},
+		{"mime/multipart", "multipart."},
 		{"net/http", "http."},
 		{"net/http/httptest", "httptest."},
 		{"net/url", "url."},
@@ -789,6 +812,9 @@ func (g *gen) docFile() string {
 			pages += " and " + g.paged.Pageable.LimitOption
 		}
 		fmt.Fprintf(&b, "//\n// A list operation, one whose options page with %s, also has a\n// <Name>Complete method that loads every result, and a <Name>Each that\n// hands them out one at a time as a range, so a loop that stops asks for no\n// page more.\n", pages)
+		if g.opts.Windows {
+			b.WriteString("// A <Name>Window loads results offset to offset+limit and how many there are\n// in all, asking only for the pages they are on.\n")
+		}
 	}
 	if notes := comment("", g.opts.Notes); notes != "" {
 		// before the Ids heading, or the service's own words read as part of it

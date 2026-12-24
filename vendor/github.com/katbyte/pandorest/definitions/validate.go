@@ -49,7 +49,7 @@ func Validate(svc *Service) error {
 				return
 			}
 			check(where, *t.NestedItem)
-		case Boolean, Integer, Integer64, Float, Double, String, RawObject, Any, RawFile, DateTime, Date, UnixSeconds, UnixMillis, UnixFloat:
+		case Boolean, Flag, Integer, Integer64, Float, Double, TextInteger, TextNumber, String, RawObject, Any, RawFile, FilePart, DateTime, Date, UnixSeconds, UnixMillis, UnixFloat:
 		case ID:
 			if svc.IDBase(t.ReferenceName) == "" {
 				problems = append(problems, fmt.Sprintf("%s: id of a kind the service does not declare %q", where, t.ReferenceName))
@@ -83,11 +83,22 @@ func Validate(svc *Service) error {
 				problems = append(problems, fmt.Sprintf("%s: path parameter %s takes the rest of the path and is %s, not a String", o.Name, p.Name, p.Type))
 			}
 		}
+		for _, opt := range o.Options {
+			if opt.SendEmpty && opt.Type.Type != String {
+				problems = append(problems, fmt.Sprintf("%s: option %s sends an empty value and is %s, not a String", o.Name, opt.Name, opt.Type))
+			}
+			if opt.Type.Type == FilePart && opt.In != InMultipart {
+				problems = append(problems, fmt.Sprintf("%s: option %s is a file and goes in the %s, where only a multipart body carries one", o.Name, opt.Name, strings.ToLower(opt.In)))
+			}
+		}
 		if o.Call != nil && (len(o.PathParameters) > 0 || len(o.Options) > 0 || o.Request != nil) {
 			problems = append(problems, o.Name+": a call has arguments alone, not path parameters, options or a request body")
 		}
 		if o.Call != nil && o.Call.Form != "" && (!o.Call.Filterable || (o.Call.Form != QueryGet && o.Call.Form != QueryCount)) {
 			problems = append(problems, fmt.Sprintf("%s: a query form %q, which is %q or %q on a filterable call alone", o.Name, o.Call.Form, QueryGet, QueryCount))
+		}
+		if p := o.Pageable; p != nil && p.TotalHeader == "" && (p.ItemsField == "" || p.TotalField == "") {
+			problems = append(problems, o.Name+": a list that pages names its items and its total, or the header its total comes in")
 		}
 		if p := o.Pageable; p != nil && p.FirstPage != nil && (!p.ByPage || *p.FirstPage < 0) {
 			problems = append(problems, fmt.Sprintf("%s: a first page of %d, which is 0 or more on a list paged by number alone", o.Name, *p.FirstPage))
@@ -96,6 +107,9 @@ func Validate(svc *Service) error {
 	for name, m := range models {
 		for _, f := range m.Fields {
 			check(name+"."+f.Name, f.Type)
+			if f.Numbered && (!strings.HasSuffix(f.JSONName, NumberedMark) || f.JSONName == NumberedMark || f.Required || f.KeepsNull || f.SendsNull) {
+				problems = append(problems, fmt.Sprintf("%s.%s: a field of numbered keys has a name ending %s and is neither required nor kept apart from null", name, f.Name, NumberedMark))
+			}
 		}
 		if m.ExtraKeys && slices.ContainsFunc(m.Fields, func(f Field) bool { return f.Name == "Extra" }) && slices.ContainsFunc(m.Fields, func(f Field) bool { return f.Name == "OtherKeys" }) {
 			problems = append(problems, name+": keeps extra keys and has fields called both Extra and OtherKeys, so they have nowhere to go")

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"sync"
 	"time"
 
 	"github.com/katbyte/go-kt/clog"
@@ -42,12 +43,35 @@ func Listen(ctx context.Context, addr string) (net.Listener, error) {
 }
 
 // Serve serves h on ln until the context ends, then gives requests under way ten seconds to finish. Each onStop runs as the stop begins: an MCP
-// server closes its sessions there, which would otherwise hold the stop open. Whoever calls it ends the context on a signal.
+// server closes its sessions there, which would otherwise hold the stop open. A connection that has asked nothing yet is closed at the stop too:
+// Go waits five seconds on one before it counts it as doing nothing. Whoever calls it ends the context on a signal.
 func Serve(ctx context.Context, ln net.Listener, h http.Handler, onStop ...func()) error {
 	srv := &http.Server{Handler: h, ReadHeaderTimeout: readHeaderTimeout}
 	for _, f := range onStop {
 		srv.RegisterOnShutdown(f)
 	}
+
+	var mu sync.Mutex
+	unasked := map[net.Conn]bool{}
+	srv.ConnState = func(conn net.Conn, state http.ConnState) {
+		mu.Lock()
+		defer mu.Unlock()
+
+		if state == http.StateNew {
+			unasked[conn] = true
+
+			return
+		}
+		delete(unasked, conn)
+	}
+	srv.RegisterOnShutdown(func() {
+		mu.Lock()
+		defer mu.Unlock()
+
+		for conn := range unasked {
+			_ = conn.Close()
+		}
+	})
 
 	failed := make(chan error, 1)
 	go func() { failed <- srv.Serve(ln) }()

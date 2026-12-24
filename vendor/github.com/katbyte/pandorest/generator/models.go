@@ -119,6 +119,11 @@ func (g *gen) modelFile(m *definitions.Model) string {
 				b.WriteString("\n")
 			}
 			b.WriteString(comment("\t", f.Description))
+			if f.Numbered {
+				fmt.Fprintf(&b, "\t%s %s `json:\"-\"`\n", f.Name, g.fieldType(m, f))
+
+				continue
+			}
 			fmt.Fprintf(&b, "\t%s %s `json:%q`\n", f.Name, g.fieldType(m, f), g.fieldTag(m, f))
 		}
 		if m.ExtraKeys {
@@ -127,7 +132,7 @@ func (g *gen) modelFile(m *definitions.Model) string {
 			fmt.Fprintf(&b, "\t%s map[string]any `json:\"-\" pandorest:\"extra\"`\n", extraField(m))
 		}
 		b.WriteString("}\n")
-		b.WriteString(extraMethods(m))
+		b.WriteString(g.extraMethods(m))
 		b.WriteString(g.accessors(m))
 		b.WriteString(g.commandReaders(m))
 		b.WriteString(g.settingHelpers(m))
@@ -234,19 +239,44 @@ func extraField(m *definitions.Model) string {
 	return "Extra"
 }
 
-// extraMethods read and write a record that keeps keys beyond its fields, through a copy of its type with no methods, so the
-// fields are read and written as any record's are.
-func extraMethods(m *definitions.Model) string {
-	if !m.ExtraKeys {
-		return ""
+// extraMethods read and write a record that keeps keys beyond its fields, or numbered keys, or that sends a list as [] when it holds
+// nothing, through a copy of its type with no methods, so the fields are read and written as any record's are.
+func (g *gen) extraMethods(m *definitions.Model) string {
+	// each list the server must be sent, made an empty one where it is nil: the record is a copy, so the caller's is left as it was
+	var filled strings.Builder
+	for i := range m.Fields {
+		if f := &m.Fields[i]; f.SendsEmpty {
+			fmt.Fprintf(&filled, "\tif m.%[1]s == nil {\n\t\tm.%[1]s = %[2]s{}\n\t}\n", f.Name, g.fieldType(m, f))
+		}
 	}
-	extra := extraField(m)
+	fill := filled.String()
+
+	// each field of numbered keys, named for the base client: net0, net1 and so on into m.NetN
+	var named strings.Builder
+	for _, f := range m.Fields {
+		if f.Numbered {
+			fmt.Fprintf(&named, ", client.Numbered(%q, &m.%s)", strings.TrimSuffix(f.JSONName, definitions.NumberedMark), f.Name)
+		}
+	}
+	numbered := named.String()
 
 	var b strings.Builder
-	fmt.Fprintf(&b, "\n// MarshalJSON writes the record's fields and its %s keys.\n", extra)
-	fmt.Fprintf(&b, "func (m %s) MarshalJSON() ([]byte, error) {\n\ttype plain %s\n\n\treturn client.MarshalExtra(plain(m), m.%s)\n}\n", m.Name, m.Name, extra)
-	fmt.Fprintf(&b, "\n// UnmarshalJSON reads the record's fields, and the keys no field has into %s.\n", extra)
-	fmt.Fprintf(&b, "func (m *%s) UnmarshalJSON(data []byte) (err error) {\n\ttype plain %s\n\tm.%s, err = client.UnmarshalExtra(data, (*plain)(m))\n\n\treturn err\n}\n", m.Name, m.Name, extra)
+	switch {
+	case m.ExtraKeys:
+		extra := extraField(m)
+		fmt.Fprintf(&b, "\n// MarshalJSON writes the record's fields and its %s keys.\n", extra)
+		fmt.Fprintf(&b, "func (m %s) MarshalJSON() ([]byte, error) {\n\ttype plain %s\n%s\n\treturn client.MarshalExtra(plain(m), m.%s%s)\n}\n", m.Name, m.Name, fill, extra, numbered)
+		fmt.Fprintf(&b, "\n// UnmarshalJSON reads the record's fields, and the keys no field has into %s.\n", extra)
+		fmt.Fprintf(&b, "func (m *%s) UnmarshalJSON(data []byte) (err error) {\n\ttype plain %s\n\tm.%s, err = client.UnmarshalExtra(data, (*plain)(m)%s)\n\n\treturn err\n}\n", m.Name, m.Name, extra, numbered)
+	case numbered != "":
+		b.WriteString("\n// MarshalJSON writes the record's fields, and each numbered key under its name and number.\n")
+		fmt.Fprintf(&b, "func (m %s) MarshalJSON() ([]byte, error) {\n\ttype plain %s\n%s\n\treturn client.MarshalNumbered(plain(m)%s)\n}\n", m.Name, m.Name, fill, numbered)
+		b.WriteString("\n// UnmarshalJSON reads the record's fields, and each key that is a name and a number into that name's field.\n")
+		fmt.Fprintf(&b, "func (m *%s) UnmarshalJSON(data []byte) error {\n\ttype plain %s\n\n\treturn client.UnmarshalNumbered(data, (*plain)(m)%s)\n}\n", m.Name, m.Name, numbered)
+	case fill != "":
+		b.WriteString("\n// MarshalJSON writes the record with each list the server must be sent as [] when it holds nothing.\n")
+		fmt.Fprintf(&b, "func (m %s) MarshalJSON() ([]byte, error) {\n\ttype plain %s\n%s\n\treturn json.Marshal(plain(m))\n}\n", m.Name, m.Name, fill)
+	}
 
 	return b.String()
 }
@@ -339,7 +369,7 @@ func (g *gen) constantsFile(grp *definitions.Group) string {
 // or false, an id or an enum, or a list or map of them.
 func plainValue(t definitions.TypeRef, constants map[string]*definitions.Constant) bool {
 	switch t.Type {
-	case definitions.String, definitions.Integer, definitions.Integer64, definitions.Float, definitions.Double, definitions.Boolean, definitions.ID:
+	case definitions.String, definitions.Integer, definitions.Integer64, definitions.Float, definitions.Double, definitions.TextInteger, definitions.TextNumber, definitions.Boolean, definitions.Flag, definitions.ID:
 		return true
 	case definitions.Reference:
 		return constants[t.ReferenceName] != nil
@@ -370,11 +400,11 @@ func (g *gen) memberName(member definitions.Member) (word, said string) {
 	switch t := member.Value; t.Type {
 	case definitions.String:
 		return "String", "text"
-	case definitions.Integer, definitions.Integer64:
+	case definitions.Integer, definitions.Integer64, definitions.TextInteger:
 		return "Integer", "a whole number"
-	case definitions.Float, definitions.Double:
+	case definitions.Float, definitions.Double, definitions.TextNumber:
 		return "Number", "a number"
-	case definitions.Boolean:
+	case definitions.Boolean, definitions.Flag:
 		return "Boolean", "true or false"
 	case definitions.List:
 		return "List", "a list"

@@ -74,6 +74,89 @@ func learnAnswers(spec *openapi.Spec, answers shapes.File) {
 	}
 }
 
+// leftOut is what a field the document leaves out says of itself in the generated record.
+const leftOut = "Not in the document: a real server was seen to send it."
+
+// learnFields gives each record an answer is described as the fields a real server was seen to send there that the description leaves
+// out, for a service that sets LearnFields: never required, and typed as answerSchema types them. A record learned whole has them
+// already, and one that is a choice, built of parts or has no fields of its own is left as it is.
+func learnFields(spec *openapi.Spec, answers shapes.File) {
+	if len(answers) == 0 {
+		return
+	}
+	if spec.Components.Schemas == nil {
+		spec.Components.Schemas = map[string]*openapi.Schema{}
+	}
+
+	for _, path := range openapi.SortedKeys(spec.Paths) {
+		for _, m := range spec.Paths[path].Methods() {
+			seen := answers[m.Method+" "+path]
+			if seen == nil || slices.Contains(seen.Kinds, shapes.NotJSON) {
+				continue
+			}
+			for _, status := range openapi.SortedKeys(m.Operation.Responses) {
+				r := m.Operation.Responses[status]
+				if r == nil || !strings.HasPrefix(status, "2") {
+					continue
+				}
+				for _, mediaType := range openapi.SortedKeys(r.Content) {
+					if media := r.Content[mediaType]; media != nil && openapi.JSONMedia(mediaType) {
+						addSeenFields(spec, media.Schema, seen, map[*openapi.Schema]bool{})
+					}
+				}
+			}
+		}
+	}
+}
+
+// addSeenFields walks a described answer beside what was seen there, adding to each record the fields seen that it lacks. A key is a
+// field's however it is cased, as the client reads one, and a key that is a numbered field's name and a number is that field's.
+func addSeenFields(spec *openapi.Spec, s *openapi.Schema, seen *shapes.Shape, walked map[*openapi.Schema]bool) {
+	if s != nil && s.RefName() != "" {
+		s = spec.Components.Schemas[s.RefName()]
+	}
+	if s == nil || seen == nil || walked[s] || s.Learned || s.GoType != nil || s.IsUnion() || len(s.AllOf) > 0 {
+		return
+	}
+	walked[s] = true
+
+	switch seen.Kind() {
+	case shapes.Array:
+		addSeenFields(spec, s.Items, seen.Items, walked)
+	case shapes.Object:
+		if len(s.Properties) == 0 {
+			return
+		}
+
+		held := map[string]*openapi.Schema{}
+		for name, p := range s.Properties {
+			held[strings.ToLower(name)] = p
+		}
+		for _, name := range slices.Sorted(maps.Keys(seen.Fields)) {
+			switch p := held[strings.ToLower(name)]; {
+			case p != nil:
+				addSeenFields(spec, p, seen.Fields[name], walked)
+			case numberedKey(s, name):
+			default:
+				added := answerSchema(seen.Fields[name], spec.Components.Schemas)
+				if added.Ref == "" {
+					added.Description = leftOut
+				}
+				s.Properties[name] = added
+			}
+		}
+	default:
+	}
+}
+
+// numberedKey reports whether a key is one of a record's numbered fields' names and a number: net0 for net[n].
+func numberedKey(s *openapi.Schema, key string) bool {
+	name := strings.TrimRight(key, "0123456789")
+	p := s.Properties[name+openapi.NumberedMark]
+
+	return name != key && p != nil && p.Numbered
+}
+
 // answerSchema is a shape seen in answers as an OpenAPI document writes it. A place seen as nothing, or as more than one kind of value, is
 // left untyped.
 func answerSchema(seen *shapes.Shape, components map[string]*openapi.Schema) *openapi.Schema {

@@ -221,7 +221,7 @@ func generateService(svc config.Service, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	n, err := generator.Generate(defs, generator.Options{Dir: svc.Path(svc.Output), Definitions: svc.Definitions, Version: svc.Version, ClientImport: cmp.Or(svc.ClientImport, config.DefaultClient), Client: svc.Client, ClientService: svc.ClientService, AnswerIn: svc.AnswerIn, Credential: svc.Credential, NewDoc: svc.NewDoc, Notes: svc.Notes, Grouped: svc.Grouped, Packages: svc.Packages, ImportPath: importPath, InlineSingleOptions: svc.InlineSingleOptions, OptionsFrom: svc.OptionsFrom, IsRead: svc.IsRead, CopiesTo: svc.CopiesTo, ClientPackage: svc.ClientPackage})
+	n, err := generator.Generate(defs, generator.Options{Dir: svc.Path(svc.Output), Definitions: svc.Definitions, Version: svc.Version, ClientImport: cmp.Or(svc.ClientImport, config.DefaultClient), Client: svc.Client, ClientService: svc.ClientService, AnswerIn: svc.AnswerIn, Credential: svc.Credential, NewDoc: svc.NewDoc, Notes: svc.Notes, Grouped: svc.Grouped, Packages: svc.Packages, ImportPath: importPath, InlineSingleOptions: svc.InlineSingleOptions, Windows: svc.Windows, OptionsByName: svc.OptionsByName, OptionsFrom: svc.OptionsFrom, IsRead: svc.IsRead, CopiesTo: svc.CopiesTo, ClientPackage: svc.ClientPackage})
 	if err != nil {
 		return err
 	}

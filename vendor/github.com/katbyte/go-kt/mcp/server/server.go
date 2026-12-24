@@ -11,7 +11,6 @@ import (
 	"os/signal"
 	"strings"
 	"syscall"
-	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -24,9 +23,6 @@ const (
 	Path = "/mcp"
 	// HealthPath answers "ok" to a GET with no token, or a container with a token would never be healthy.
 	HealthPath = httpd.HealthPath
-
-	// sessionTimeout closes a session its client abandoned, so a server does not keep every one it ever served
-	sessionTimeout = 30 * time.Minute
 )
 
 // DefaultInstructions is what every server tells a client that connects, before its own words: what the registry makes true of every tool, said once
@@ -50,12 +46,12 @@ func Instructions(own ...string) string {
 	return strings.Join(paragraphs, "\n\n")
 }
 
-// FixedTools is the capabilities of a server whose tools never change while it runs: what the SDK says unasked, less the promise to tell clients of
-// a changed tool list. A server whose registry builds schemas on first call (registry.Config.SchemasOnFirstCall) is made with it. Prompts and
-// resources, when a server has them, are still added by the SDK.
+// FixedTools is the capabilities of a server whose tools never change while it runs: it has tools, and makes no promise to tell clients of a changed
+// list. The registry tells the clients of such a server they may keep its tool list a while, and one that builds schemas on first call
+// (registry.Config.SchemasOnFirstCall) must be made with it. Prompts and resources, when a server has them, are still added by the SDK. It does not
+// say the server sends its log to clients: none does, and that is on its way out of the protocol.
 func FixedTools() *mcp.ServerCapabilities {
-	//nolint:staticcheck // logging is on its way out of the protocol, and the SDK still says it for a server that names no capabilities
-	return &mcp.ServerCapabilities{Logging: &mcp.LoggingCapabilities{}, Tools: &mcp.ToolCapabilities{}}
+	return &mcp.ServerCapabilities{Tools: &mcp.ToolCapabilities{}}
 }
 
 // Options says how to serve.
@@ -100,9 +96,10 @@ func CheckAuth(o Options) error {
 }
 
 // Handler is the routes: the MCP endpoint at Path behind the bearer check, the health probe at HealthPath outside it. Apart from Run so they can be
-// tested or mounted elsewhere without a port.
+// tested or mounted elsewhere without a port. It keeps no session between requests: the protocol from 2026-07-28 has none, and the SDK serves that
+// version only to a server that keeps none. Older clients are served as before, less the stream that told them of a changed tool list.
 func Handler(srv *mcp.Server, o Options) http.Handler {
-	mcpHandler := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return srv }, &mcp.StreamableHTTPOptions{SessionTimeout: sessionTimeout})
+	mcpHandler := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return srv }, &mcp.StreamableHTTPOptions{Stateless: true})
 
 	mux := http.NewServeMux()
 	mux.Handle(Path, requireBearer(o.AuthToken, o.Name, mcpHandler))
@@ -121,7 +118,7 @@ func serve(ctx context.Context, srv *mcp.Server, ln net.Listener, o Options) err
 	}
 	clog.Log.Infof("serving MCP over HTTP on %s%s", ln.Addr(), Path)
 
-	// a client holds its event stream open and a stop waits for it; the sessions must be closed or a stop takes the whole timeout
+	// a client may hold a stream open and a stop waits for it; what is open must be closed or a stop takes the whole timeout
 	return httpd.Serve(ctx, ln, Handler(srv, o), func() {
 		for ss := range srv.Sessions() {
 			_ = ss.Close()
