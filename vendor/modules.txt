@@ -33,6 +33,7 @@ github.com/katbyte/go-kt/mcp/registry
 github.com/katbyte/go-kt/mcp/server
 github.com/katbyte/go-kt/outside
 github.com/katbyte/go-kt/pointer
+github.com/katbyte/go-kt/text
 github.com/katbyte/go-kt/version
 # github.com/katbyte/pandorest v0.19.0
 ## explicit; go 1.27.0

@@ -16,6 +16,7 @@ import (
 	"github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/go-kt/mcp/server"
 	"github.com/katbyte/go-kt/pointer"
+	"github.com/katbyte/go-kt/text"
 	"github.com/katbyte/truenas-mcp/sdk/truenasrpc"
 	"github.com/katbyte/truenas-mcp/sdk/truenastest"
 	"github.com/katbyte/truenas-mcp/tools"
@@ -154,7 +155,7 @@ func toolsPage(t *testing.T) string {
 		fmt.Fprintf(&b, "\n## %s\n\n| tool | needs | what it does |\n|---|---|---|\n", set)
 		for _, name := range tools.Toolsets[set] {
 			d := byName[name]
-			fmt.Fprintf(&b, "| `%s` | %s | %s |\n", name, needs(d.Kind), strings.ReplaceAll(firstSentence(d.Description), "|", `\|`))
+			fmt.Fprintf(&b, "| `%s` | %s | %s |\n", name, needs(d.Kind), strings.ReplaceAll(text.FirstSentence(d.Description), "|", `\|`))
 		}
 	}
 

@@ -145,20 +145,3 @@ func TestToolsFollowsTheFlags(t *testing.T) {
 		t.Errorf("an unknown toolset = %v, want an error naming the sets and families", err)
 	}
 }
-
-func TestFirstSentenceStopsAtTheFirstFullStopThatEndsOne(t *testing.T) {
-	t.Parallel()
-
-	for _, c := range []struct{ in, want string }{
-		{"One thing. And then another.", "One thing."},
-		{"No full stop at all", "No full stop at all"},
-		{"Trailing full stop.", "Trailing full stop."},
-		{"A kind, e.g. socket. Then more.", "A kind, e.g. socket."},
-		{"Ends in etc. and goes on", "Ends in etc. and goes on"},
-		{"", ""},
-	} {
-		if got := firstSentence(c.in); got != c.want {
-			t.Errorf("firstSentence(%q) = %q, want %q", c.in, got, c.want)
-		}
-	}
-}
