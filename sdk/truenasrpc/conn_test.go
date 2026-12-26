@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -1242,5 +1244,169 @@ func TestAUserTheNASDoesNotKnowIsToldSoAndTheSocketsLoginIsOnlyForTheSocket(t *t
 
 	if err := gone.Connect(t.Context()); !truenasrpc.IsDisconnected(err) || !strings.Contains(err.Error(), "unix:///nowhere/at/all.sock") {
 		t.Errorf("a socket that is not there was answered %v, want the NAS said to be unreachable at the socket", err)
+	}
+}
+
+// counted is a transport that counts what goes through it on the way to another.
+type counted struct {
+	base http.RoundTripper
+	n    atomic.Int32
+}
+
+func (c *counted) RoundTrip(r *http.Request) (*http.Response, error) {
+	c.n.Add(1)
+
+	return c.base.RoundTrip(r)
+}
+
+// A transport of the caller's own carries the request that opens the connection, and checking the NAS's certificate is then its business.
+func TestATransportOfTheCallersOwnOpensTheConnection(t *testing.T) {
+	t.Parallel()
+
+	nas := truenastest.New(t)
+	nas.Answer("system.info", map[string]any{})
+
+	through := &counted{base: &http.Transport{TLSClientConfig: &tls.Config{RootCAs: nas.Roots(), MinVersion: tls.VersionTLS12}}}
+	conn, err := truenasrpc.New(nas.Address(), truenasrpc.APIKey(nas.Username(), nas.Key()), truenasrpc.WithTransport(through))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = conn.Close() })
+
+	if err := conn.Call(t.Context(), "system.info", nil, nil); err != nil || through.n.Load() == 0 {
+		t.Errorf("a call through the caller's transport ended %v, with %d requests through it", err, through.n.Load())
+	}
+}
+
+// A NAS that takes the connection and then says nothing is given up on after the wait set, not the default twenty seconds.
+func TestANASThatNeverAnswersIsGivenUpOnAfterTheDialWait(t *testing.T) {
+	t.Parallel()
+
+	silent, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = silent.Close() })
+
+	conn, err := truenasrpc.New(silent.Addr().String(), truenasrpc.APIKey("metrics", "1-aKeyOfSomeLength"), truenasrpc.WithDialWait(100*time.Millisecond))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = conn.Close() })
+
+	started := time.Now()
+	if err := conn.Connect(t.Context()); err == nil || time.Since(started) > truenasrpc.DefaultDialWait/4 {
+		t.Errorf("a NAS that never answers ended %v after %s, want it given up on soon after the wait set", err, time.Since(started))
+	}
+
+	if _, err := truenasrpc.New(silent.Addr().String(), truenasrpc.APIKey("metrics", "1-aKeyOfSomeLength"), truenasrpc.WithDialWait(0)); err == nil || !strings.Contains(err.Error(), "dial wait") {
+		t.Errorf("no wait at all: %v, want it refused", err)
+	}
+}
+
+// An answer longer than the connection was told to hold fails the call, and one that fits is read.
+func TestAnAnswerLongerThanTheLimitFailsTheCall(t *testing.T) {
+	t.Parallel()
+
+	nas := truenastest.New(t)
+	nas.Answer("system.info", map[string]any{"hostname": "nas"})
+	nas.Answer("pool.snapshot.query", []any{strings.Repeat("tank/a-snapshot ", 4096)})
+
+	conn := connect(t, nas, truenasrpc.WithMaxAnswer(16<<10))
+	if err := conn.Call(t.Context(), "system.info", nil, nil); err != nil {
+		t.Fatalf("an answer that fits: %v", err)
+	}
+	if err := conn.Call(t.Context(), "pool.snapshot.query", nil, nil); err == nil {
+		t.Error("an answer four times the limit was read")
+	}
+	if err := connect(t, nas).Call(t.Context(), "pool.snapshot.query", nil, nil); err != nil {
+		t.Errorf("the same answer with the default limit: %v", err)
+	}
+
+	if _, err := truenasrpc.New(nas.Address(), truenasrpc.APIKey(nas.Username(), nas.Key()), truenasrpc.WithMaxAnswer(0)); err == nil || !strings.Contains(err.Error(), "at least a byte") {
+		t.Errorf("no answer at all: %v, want it refused", err)
+	}
+}
+
+// A field the caller names as a secret is hidden in the trace, beside the ones hidden unasked.
+func TestAFieldNamedAsASecretIsHiddenInTheTrace(t *testing.T) {
+	t.Parallel()
+
+	const code = "a-pairing-code-nothing-would-guess"
+
+	nas := truenastest.New(t)
+	nas.Answer("app.pairing", map[string]any{"pairing_code": code, "note": "shown-in-the-trace"})
+
+	shown, hidden := &written{}, &written{}
+	if err := connect(t, nas, truenasrpc.WithLog(shown)).Call(t.Context(), "app.pairing", nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := connect(t, nas, truenasrpc.WithLog(hidden), truenasrpc.WithSecretNames("pairing_code")).Call(t.Context(), "app.pairing", nil, nil); err != nil {
+		t.Fatal(err)
+	}
+
+	if !strings.Contains(shown.text(), code) {
+		t.Fatal("the field is hidden unasked, so this test shows nothing: pick another name")
+	}
+	if strings.Contains(hidden.text(), code) || !strings.Contains(hidden.text(), "shown-in-the-trace") {
+		t.Errorf("the trace with the field named a secret:\n%s", hidden.text())
+	}
+}
+
+// canned answers each method with what it was given, standing in for a NAS where code takes a Caller.
+type canned map[string]string
+
+func (c canned) Call(_ context.Context, method string, _ []any, into any) error {
+	return json.Unmarshal([]byte(c[method]), into)
+}
+
+// Code written against a Caller takes a connection or whatever stands in for one.
+func TestACallerIsAConnectionOrAStandIn(t *testing.T) {
+	t.Parallel()
+
+	hostname := func(nas truenasrpc.Caller) string {
+		var info struct{ Hostname string }
+		if err := nas.Call(t.Context(), "system.info", nil, &info); err != nil {
+			t.Fatal(err)
+		}
+
+		return info.Hostname
+	}
+
+	nas := truenastest.New(t)
+	nas.Answer("system.info", map[string]any{"hostname": "over-the-wire"})
+
+	if got := hostname(connect(t, nas)); got != "over-the-wire" {
+		t.Errorf("through a connection: %q", got)
+	}
+	if got := hostname(canned{"system.info": `{"hostname":"canned"}`}); got != "canned" {
+		t.Errorf("through a stand-in: %q", got)
+	}
+}
+
+// A stand-in NAS can be given a user and password of the test's own, and take another key later, as a NAS does once one is made on it.
+func TestAStandInTakesAUserOfTheTestsOwnAndAnotherKey(t *testing.T) {
+	t.Parallel()
+
+	nas := truenastest.New(t, truenastest.WithUsername("backup"), truenastest.WithPassword("a-password-of-the-tests-own"))
+	nas.Answer("system.info", map[string]any{})
+
+	if nas.Username() != "backup" || nas.Password() != "a-password-of-the-tests-own" {
+		t.Fatalf("the stand-in's user is %q", nas.Username())
+	}
+	if err := connectAs(t, nas, truenasrpc.Password("backup", "a-password-of-the-tests-own")).Call(t.Context(), "system.info", nil, nil); err != nil {
+		t.Errorf("the user and password given did not log in: %v", err)
+	}
+	if err := connectAs(t, nas, truenasrpc.Password("backup", truenastest.DefaultPassword)).Connect(t.Context()); err == nil {
+		t.Error("the password the stand-in would have had logged in")
+	}
+
+	const second = "2-aSecondKeyMadeLater"
+	if err := connectAs(t, nas, truenasrpc.APIKeyOnly(second)).Connect(t.Context()); err == nil {
+		t.Fatal("a key the stand-in was never given logged in")
+	}
+	nas.AddKey("backup", second)
+	if err := connectAs(t, nas, truenasrpc.APIKeyOnly(second)).Call(t.Context(), "system.info", nil, nil); err != nil {
+		t.Errorf("a key added later did not log in: %v", err)
 	}
 }

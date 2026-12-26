@@ -252,7 +252,7 @@ testenv-down: ## Stop and remove the throwaway TrueNAS
 	@.scripts/testenv.sh down
 
 COVERDIR?=.coverage
-COVERPKG=./sdk/...,./cli/...
+COVERPKG=./sdk/...,./cli/...,./tools/...
 
 cover: ## Run the tests with coverage and report the total
 	@rm -rf $(COVERDIR)

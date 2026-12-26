@@ -1,5 +1,14 @@
 # truenas-mcp - a TrueNAS MCP server, CLI and Go SDK
 
+[![GitHub release](https://img.shields.io/github/v/release/katbyte/truenas-mcp?color=blueviolet)](https://github.com/katbyte/truenas-mcp/releases/latest)
+[![Go Version](https://img.shields.io/github/go-mod/go-version/katbyte/truenas-mcp?color=00ADD8)](https://github.com/katbyte/truenas-mcp/blob/main/go.mod)
+[![License](https://img.shields.io/github/license/katbyte/truenas-mcp?color=blue)](https://github.com/katbyte/truenas-mcp/blob/main/LICENSE)
+![build](https://github.com/katbyte/truenas-mcp/actions/workflows/build.yaml/badge.svg)
+![tests](https://github.com/katbyte/truenas-mcp/actions/workflows/pr-tests.yaml/badge.svg)
+![acceptance](https://github.com/katbyte/truenas-mcp/actions/workflows/pr-acceptance.yaml/badge.svg)
+![lint](https://github.com/katbyte/truenas-mcp/actions/workflows/pr-golangci-lint.yaml/badge.svg)
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/katbyte/truenas-mcp/badges/coverage.json)](https://github.com/katbyte/truenas-mcp/actions/workflows/coverage.yaml)
+
 An [MCP](https://modelcontextprotocol.io) server, CLI and Go SDK for looking after a [TrueNAS](https://www.truenas.com) from Claude Code, Claude Desktop, or any other MCP client.
 
 **It was made mainly to get a Go SDK for [truenas-exporter](https://github.com/katbyte/truenas-exporter).** A server with a tool for much of the NAS tests an SDK far harder than an exporter that reads a handful of things. So the SDK lives here, and the exporter imports it.
