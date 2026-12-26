@@ -11,6 +11,7 @@
 - **Built on go-kt 0.10.0 and pandorest 0.19.0.** Over HTTP it also serves clients on the newest MCP version.
 - **One settings file, in your home folder.** Breaking: one in the current folder is no longer read; `--config` names another.
 - **A name in the settings file that is no setting stops the start.** Before, it did nothing.
+- **`LOG` works in the settings file,** and `--log` on the command line.
 - **`--read-only` is gone.** Breaking: drop it, as every tool only reads unless `--enable-write` is given.
 
 ### Fixed

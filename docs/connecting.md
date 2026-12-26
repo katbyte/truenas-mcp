@@ -32,4 +32,4 @@ Run on the NAS, the address can be the NAS's own socket: `--server unix://`, or 
 
 ## Logging
 
-`TRUENAS_LOG` sets how much is logged: `INFO`, `DEBUG`, or `TRACE` for every message, with its secrets hidden.
+`--log` (`TRUENAS_LOG`) sets how much is logged: `INFO`, `DEBUG`, or `TRACE` for every message, with its secrets hidden.

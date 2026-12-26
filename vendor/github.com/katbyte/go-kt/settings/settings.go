@@ -5,6 +5,9 @@
 // DOCKHAND_AUTH_TOKEN for --auth-token. The file is the one in the home folder, or the one --config names and no other; no file is looked for
 // in the folder the tool is started from, so nothing left in a project can say where a token goes.
 //
+// How much is logged is a setting too, --log, and Load sets it for the whole process. A tool that logs before its settings are read still reads
+// its LOG variable first, with clog.SetLevelFromEnv.
+//
 // It stands in for spf13/viper, which the tools used before and each had to work around. That choice is for now: look at it again if the file
 // needs more than NAME=value lines, or the reading here grows past what it saves.
 package settings
@@ -19,11 +22,32 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/katbyte/go-kt/clog"
+	"github.com/sirupsen/logrus"
 	"github.com/spf13/pflag"
 )
 
 // ConfigFlag is the flag that names a settings file to read in place of the one in the home folder.
 const ConfigFlag = "config"
+
+// LogFlag is the flag that says how much is logged: info, debug or trace, and warnings alone when it is not given.
+const LogFlag = "log"
+
+// level is how much to log, as a flag takes it: nothing until it is set, and then a word the log knows.
+type level string
+
+func (l *level) String() string { return string(*l) }
+
+func (*level) Type() string { return "level" }
+
+func (l *level) Set(value string) error {
+	if _, err := logrus.ParseLevel(value); err != nil {
+		return err
+	}
+	*l = level(strings.ToLower(value))
+
+	return nil
+}
 
 // From says where a tool's settings come from besides its flags.
 type From struct {
@@ -42,9 +66,10 @@ func (f From) EnvName(flag string) string {
 	return f.Prefix + "_" + strings.ToUpper(strings.ReplaceAll(flag, "-", "_"))
 }
 
-// Flags adds --config to a tool's flags, to be called before they are read from the command line.
+// Flags adds --config and --log to a tool's flags, to be called before they are read from the command line.
 func Flags(flags *pflag.FlagSet, from From) {
 	flags.String(ConfigFlag, "", fmt.Sprintf("read settings from this file and not ~/%s (%s)", from.File, from.EnvName(ConfigFlag)))
+	flags.Var(new(level), LogFlag, fmt.Sprintf("how much to log: info, debug or trace; warnings and errors alone unless given (%s)", from.EnvName(LogFlag)))
 }
 
 // Load fills every flag not typed on the command line from the environment, or else from the settings file, to be called once the command line
@@ -89,6 +114,11 @@ func Load(flags *pflag.FlagSet, from From) error {
 		}
 	})
 
+	// how much is logged is the process's, so it is set here and no tool has to
+	if log := flags.Lookup(LogFlag); log != nil && log.Value.String() != "" {
+		clog.SetLevel(log.Value.String())
+	}
+
 	// everything wrong is said at once, on one line: a tool logs an error as one
 	if len(failed) > 0 {
 		return errors.New(strings.Join(failed, "; "))
@@ -118,6 +148,8 @@ func kind(flag *pflag.Flag) string {
 		return "a length of time, as 30s or 5m"
 	case "int", "int64", "uint", "uint64":
 		return "a whole number"
+	case "level":
+		return "error, warn, info, debug or trace"
 	default:
 		return "a " + t
 	}

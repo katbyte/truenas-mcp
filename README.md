@@ -111,7 +111,7 @@ Each audit only reports, and changes nothing. [Audits](docs/audits.md) has every
 | `--listen` | `TRUENAS_LISTEN` | serve over HTTP on this address, in place of stdio |
 | `--auth-token` | `TRUENAS_AUTH_TOKEN` | the token an HTTP client must send |
 | `--config` | `TRUENAS_CONFIG` | read settings from this file, in place of `~/.truenas-mcp` |
-| | `TRUENAS_LOG` | `INFO`, `DEBUG` or `TRACE` |
+| `--log` | `TRUENAS_LOG` | `INFO`, `DEBUG` or `TRACE` |
 
 The same settings can go in a `.truenas-mcp` file in your home directory, as `SERVER=...` or `CERTIFICATE_FILE=...` lines. `--config` names another file to read in its place, and a name in the file that is no setting stops the start.
 
