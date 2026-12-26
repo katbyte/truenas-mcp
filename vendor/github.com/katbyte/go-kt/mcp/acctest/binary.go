@@ -193,8 +193,15 @@ type readCloser struct {
 
 // Stdio starts the program as a client does, with the arguments given ("serve" among them), and connects a session over its stdin and stdout. It
 // answers the session and everything the program writes to each stream. When the test ends the session is closed, which closes the program's
-// stdin, and a program that does not end by itself then fails the test.
+// stdin, and a program that then does not end by itself, or ends having failed, fails the test.
 func (b *Binary) Stdio(t *testing.T, dir string, env []string, args ...string) (session *mcp.ClientSession, wrote, wroteErr *Output) {
+	t.Helper()
+
+	return b.StdioWith(t, nil, dir, env, args...)
+}
+
+// StdioWith is Stdio for a client with options of its own, as one that answers when the server asks the person something.
+func (b *Binary) StdioWith(t *testing.T, options *mcp.ClientOptions, dir string, env []string, args ...string) (session *mcp.ClientSession, wrote, wroteErr *Output) {
 	t.Helper()
 
 	// the test's own context is over before its clean-up runs, where the session is closed
@@ -214,7 +221,7 @@ func (b *Binary) Stdio(t *testing.T, dir string, env []string, args ...string) (
 		t.Fatal(err)
 	}
 
-	session, err = mcp.NewClient(&mcp.Implementation{Name: "binary-test", Version: "0"}, nil).Connect(ctx, &mcp.IOTransport{Reader: readCloser{Reader: io.TeeReader(stdout, wrote), Closer: stdout}, Writer: stdin}, nil)
+	session, err = mcp.NewClient(&mcp.Implementation{Name: "binary-test", Version: "0"}, options).Connect(ctx, &mcp.IOTransport{Reader: readCloser{Reader: io.TeeReader(stdout, wrote), Closer: stdout}, Writer: stdin}, nil)
 	if err != nil {
 		_ = cmd.Process.Kill()
 		t.Fatalf("connecting to %s over stdio: %v\nstderr: %s", b.Name, err, wroteErr)
@@ -223,23 +230,35 @@ func (b *Binary) Stdio(t *testing.T, dir string, env []string, args ...string) (
 	t.Cleanup(func() {
 		_ = session.Close()
 
-		ended := make(chan struct{})
-		go func() {
-			_ = cmd.Wait()
-			close(ended)
-		}()
-		select {
-		case <-ended:
-		case <-time.After(stopWait):
-			_ = cmd.Process.Kill()
-			<-ended
-			t.Errorf("%s was still running %s after its stdin closed, and was killed: a server over stdio ends when its client goes", b.Name, stopWait)
+		if err := b.ended(cmd, stopWait); err != nil {
+			shown, _ := b.leak(wroteErr.String())
+			t.Errorf("%v\nstderr: %s", err, shown)
 		}
 		b.kept(t, "stdout", wrote.String())
 		b.kept(t, "stderr", wroteErr.String())
 	})
 
 	return session, wrote, wroteErr
+}
+
+// ended waits for a started program whose stdin has closed and answers what was wrong with how it ended, nil for nothing: one still running
+// after the wait is killed, and one that ends by itself having failed is said to have.
+func (b *Binary) ended(cmd *exec.Cmd, within time.Duration) error {
+	ended := make(chan error, 1)
+	go func() { ended <- cmd.Wait() }()
+
+	select {
+	case err := <-ended:
+		if err != nil {
+			return fmt.Errorf("%s failed once its stdin closed: %w: a server over stdio ends cleanly when its client goes", b.Name, err)
+		}
+
+		return nil
+	case <-time.After(within):
+		_ = cmd.Process.Kill()
+
+		return fmt.Errorf("%s was still running %s after its stdin closed, and was killed (%w): a server over stdio ends when its client goes", b.Name, within, <-ended)
+	}
 }
 
 // HTTP starts the program serving over HTTP on a free port of this machine, given to it as --listen after the arguments, and waits until it says
