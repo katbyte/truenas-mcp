@@ -326,7 +326,7 @@ func TestAPanicInAToolIsAnErrorNotACrash(t *testing.T) {
 	})
 
 	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
-	if _, err := r.queued().Register(srv, mcpregistry.Selection{EnableDelete: true}); err != nil {
+	if _, err := r.queued().Register(srv, mcpregistry.Selection{EnableWrite: true, EnableDelete: true}); err != nil {
 		t.Fatal(err)
 	}
 	s := connect(t, srv)

@@ -1,4 +1,4 @@
-// Package cli implements the truenas-mcp command line interface: the cobra commands and the flag, environment and config file handling.
+// Package cli implements the truenas-mcp command line interface: the cobra commands, and the flags they share.
 package cli
 
 import (
@@ -10,37 +10,26 @@ import (
 	"github.com/katbyte/truenas-mcp/sdk/truenasrpc"
 	"github.com/katbyte/truenas-mcp/tools"
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 )
 
-func ValidateParams(params []string) func(cmd *cobra.Command, args []string) error {
-	return func(_ *cobra.Command, _ []string) error {
-		for _, p := range params {
-			if viper.GetString(p) != "" {
-				continue
-			}
-
-			return errors.New(p + " parameter can't be empty")
-		}
-
-		return nil
-	}
-}
-
-// connectionGiven refuses to start a command that talks to a TrueNAS without an address and a key, before anything is dialled.
-func connectionGiven(cmd *cobra.Command, args []string) error {
-	if err := ValidateParams([]string{"server"})(cmd, args); err != nil {
+// connection fills the settings, then refuses to start a command that talks to a TrueNAS without an address and a key, before anything is dialled.
+func (f *FlagData) connection(cmd *cobra.Command) error {
+	if err := f.load(cmd); err != nil {
 		return err
 	}
+
+	if f.Server == "" {
+		return errors.New("server parameter can't be empty")
+	}
 	// over the NAS's own socket the NAS can see who is asking, and wants no key
-	if viper.GetString("token") == "" && viper.GetString("token-file") == "" && !truenasrpc.OverSocket(viper.GetString("server")) {
+	if f.Token == "" && f.TokenFile == "" && !truenasrpc.OverSocket(f.Server) {
 		return errors.New("token parameter can't be empty (or give token-file)")
 	}
 
 	return nil
 }
 
-func Make() (*cobra.Command, error) {
+func Make() *cobra.Command {
 	root := &cobra.Command{
 		Use:   "truenas-mcp [command]",
 		Short: "truenas-mcp is an MCP server and CLI for looking after a TrueNAS",
@@ -64,20 +53,22 @@ Complete documentation is available at https://github.com/katbyte/truenas-mcp`,
 		},
 	})
 
-	root.AddCommand(serveCmd())
-	root.AddCommand(toolsCmd())
+	f := configureFlags(root)
+
+	root.AddCommand(serveCmd(f))
+	root.AddCommand(toolsCmd(f))
 
 	root.AddCommand(&cobra.Command{
 		Use:           "info",
 		Short:         "Check the connection and the key, and print the TrueNAS's version",
 		Long:          `Connects to the configured TrueNAS, logs in with the API key and prints the version it runs: the way to find out that the address, the certificate and the key are right.`,
 		Args:          cobra.NoArgs,
-		PreRunE:       connectionGiven,
+		PreRunE:       func(cmd *cobra.Command, _ []string) error { return f.connection(cmd) },
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			cmd.SilenceUsage = true
 
-			conn, err := GetFlags().NewConn()
+			conn, err := f.NewConn()
 			if err != nil {
 				return err
 			}
@@ -96,14 +87,10 @@ Complete documentation is available at https://github.com/katbyte/truenas-mcp`,
 		},
 	})
 
-	if err := configureFlags(root); err != nil {
-		return nil, fmt.Errorf("unable to configure flags: %w", err)
-	}
-
-	return root, nil
+	return root
 }
 
-func toolsCmd() *cobra.Command {
+func toolsCmd(f *FlagData) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "tools",
 		Short: "List the tools and toolsets, and what the current flags would register",
@@ -117,13 +104,13 @@ Needs no NAS: it reports what would be registered, not what a NAS accepts.
   truenas-mcp tools --toolsets all --enable-write --ask # those, each asking first
   truenas-mcp tools -q                            # names only`,
 		Args:          cobra.NoArgs,
+		PreRunE:       func(cmd *cobra.Command, _ []string) error { return f.load(cmd) },
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			cmd.SilenceUsage = true
 			out := cmd.OutOrStdout()
 			quiet, _ := cmd.Flags().GetBool("quiet")
 
-			f := GetFlags()
 			opts, err := f.ToolOptions()
 			if err != nil {
 				return err
@@ -177,9 +164,9 @@ Needs no NAS: it reports what would be registered, not what a NAS accepts.
 				_, _ = fmt.Fprintf(out, "%d ask the person at the client before each call (--ask)\n", asks)
 			}
 			switch {
-			case !f.EnableWrite:
+			case !opts.EnableWrite:
 				_, _ = fmt.Fprintln(out, "only tools that read are listed; --enable-write registers the ones that change something, and --enable-delete beside it the ones that delete; --ask beside them has each ask the person at the client first")
-			case !f.EnableDelete:
+			case !opts.EnableDelete:
 				_, _ = fmt.Fprintln(out, "delete tools are hidden; --enable-delete registers them")
 			default:
 			}

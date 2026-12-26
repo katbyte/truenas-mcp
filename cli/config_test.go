@@ -1,116 +1,89 @@
 package cli
 
 import (
-	"bytes"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
-	"github.com/katbyte/go-kt/clog"
+	"github.com/katbyte/go-kt/mcp/registry"
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 )
 
-// viper is global, so none of these can run in parallel and each resets it.
 const (
 	testServer = "nas.example.net"
 	testUser   = "metrics"
 	testKey    = "1-aKeyOfSomeLength"
-	binary     = "truenas-mcp"
 	fromHome   = "from-home"
+	fromEnv    = "from-env"
+	noInfo     = "*_info"
 	nasPEM     = "/etc/nas.pem"
 	allSets    = "all"
+	// on is how a boolean is switched on from the environment or a file
+	on = "true"
 )
 
-// load drives the real flag wiring against a temporary home and working directory.
-func load(t *testing.T, home, wd string) *FlagData {
+// load reads a command line as the binary does and fills the rest of the settings from the environment given and the settings file in home.
+// Reading the settings is go-kt's and tested there; what is tested here is that every setting of this tool is read that way.
+func load(t *testing.T, home string, env map[string]string, args ...string) (*FlagData, error) {
 	t.Helper()
 
-	viper.Reset()
-	t.Cleanup(viper.Reset)
-	t.Setenv("HOME", home)
-	t.Chdir(wd)
+	root := &cobra.Command{Use: toolName}
+	f := configureFlags(root)
+	f.from.Home = home
+	f.from.Getenv = func(name string) (string, bool) {
+		value, set := env[name]
 
-	if err := configureFlags(&cobra.Command{Use: binary}); err != nil {
-		t.Fatalf("configureFlags: %v", err)
+		return value, set
 	}
+	if err := root.ParseFlags(args); err != nil {
+		t.Fatalf("ParseFlags: %v", err)
+	}
+	err := f.load(root)
 
-	return GetFlags()
+	return f, err
 }
 
-func write(t *testing.T, dir, body string) {
+func write(t *testing.T, dir, name, body string) string {
 	t.Helper()
 
-	if err := os.WriteFile(filepath.Join(dir, ".truenas-mcp"), []byte(body), 0o600); err != nil {
+	path := filepath.Join(dir, name)
+	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}
+
+	return path
 }
 
-// on is how a boolean is switched on from the environment.
-const on = "true"
+// A flag beats the environment, and the environment the settings file, so a container can override what is baked into an image.
+func TestSettingsComeFromFlagsTheEnvironmentAndTheHomeFile(t *testing.T) {
+	t.Parallel()
 
-// A .truenas-mcp in the working directory is documented as per-project settings, which it only is if what it names wins over the one in $HOME, and
-// what it leaves out still comes from there.
-//
-//nolint:paralleltest // viper is global state; these mutate it
-func TestAConfigFileInTheWorkingDirectoryWinsOverTheOneAtHome(t *testing.T) {
-	home, project := t.TempDir(), t.TempDir()
-
-	t.Run("project wins over home", func(t *testing.T) {
-		write(t, home, "SERVER="+fromHome+"\n")
-		write(t, project, "SERVER=from-project\n")
-		if got := load(t, home, project).Server; got != "from-project" {
-			t.Errorf("server = %q, want the project config", got)
-		}
-	})
-
-	t.Run("what the project leaves out comes from home", func(t *testing.T) {
-		write(t, home, "SERVER=from-home\nTOKEN=from-home\n")
-		write(t, project, "SERVER=from-project\n")
-		if f := load(t, home, project); f.Server != "from-project" || f.Token != fromHome {
-			t.Errorf("server = %q and token = %q, want the project's server and home's token", f.Server, f.Token)
-		}
-	})
-
-	t.Run("home is used when there is no project config", func(t *testing.T) {
-		empty := t.TempDir()
-		if got := load(t, home, empty).Server; got != fromHome {
-			t.Errorf("server = %q, want the home config", got)
-		}
-	})
-
-	t.Run("no config at all is not an error", func(t *testing.T) {
-		if got := load(t, t.TempDir(), t.TempDir()).Server; got != "" {
-			t.Errorf("server = %q, want empty", got)
-		}
-	})
-}
-
-// The environment beats a config file, so a container can override what is baked into an image.
-func TestTheEnvironmentOverridesAConfigFile(t *testing.T) {
 	home := t.TempDir()
-	write(t, home, "SERVER=from-home\nTOKEN=from-home\n")
+	write(t, home, ".truenas-mcp", "SERVER="+fromHome+"\nTOKEN="+fromHome+"\nCERTIFICATE_FILE="+nasPEM+"\nTRUENAS_ENABLE_WRITE=true\nDENY_TOOLS="+noInfo+"\nLISTEN=:1\n")
 
-	t.Setenv("TRUENAS_SERVER", "from-env")
-	f := load(t, home, t.TempDir())
-
-	if f.Server != "from-env" {
-		t.Errorf("server = %q, want the environment", f.Server)
+	f, err := load(t, home, map[string]string{"TRUENAS_SERVER": fromEnv, "TRUENAS_USERNAME": fromEnv}, "--username", testUser)
+	if err != nil {
+		t.Fatal(err)
 	}
-	// and a key the environment did not set still comes from the file
-	if f.Token != fromHome {
-		t.Errorf("token = %q, want the config file", f.Token)
+	if f.Username != testUser || f.Server != fromEnv || f.Token != fromHome || f.CertificateFile != nasPEM {
+		t.Errorf("user %q, server %q, token from the file %t, certificate %q: want the flag, the environment, and the file for the rest", f.Username, f.Server, f.Token == fromHome, f.CertificateFile)
+	}
+	if !f.Tools.EnableWrite || !slices.Equal(f.Tools.Deny, []string{noInfo}) || f.Serve.Listen != ":1" || f.Serve.Name != toolName || f.Serve.EnvPrefix != envPrefix {
+		t.Errorf("the settings every server shares: %+v, %+v", f.Tools, f.Serve)
+	}
+
+	// with nothing anywhere, nothing is set: the tool only reads, over stdio
+	if f, err := load(t, t.TempDir(), nil); err != nil || f.Server != "" || f.Token != "" || f.Tools.EnableWrite || f.Serve.Listen != "" {
+		t.Errorf("with nothing given = %+v, %v", f, err)
 	}
 }
 
-// Every documented TRUENAS_* variable has to actually reach its field; a typo in the binding map is invisible until someone sets the variable and
-// nothing happens.
-//
-//nolint:paralleltest // viper is global state; these mutate it
+// Every documented TRUENAS_* variable has to reach its setting: one that does not is invisible until someone sets it and nothing happens.
 func TestEveryEnvironmentVariableReachesItsSetting(t *testing.T) {
-	dir := t.TempDir()
+	t.Parallel()
+
 	for _, env := range []struct {
 		key, value string
 		check      func(*FlagData) bool
@@ -124,55 +97,79 @@ func TestEveryEnvironmentVariableReachesItsSetting(t *testing.T) {
 		{"TRUENAS_TOKEN_FILE", "/etc/nas.key", func(f *FlagData) bool { return f.TokenFile == "/etc/nas.key" }},
 		{"TRUENAS_SEND_KEY_UNCHECKED", on, func(f *FlagData) bool { return f.SendKeyUnchecked }},
 		{"TRUENAS_NO_CHANNEL_BINDING", on, func(f *FlagData) bool { return f.NoChannelBinding }},
-		{"TRUENAS_READ_ONLY", on, func(f *FlagData) bool { return f.ReadOnly }},
-		{"TRUENAS_ENABLE_WRITE", on, func(f *FlagData) bool { return f.EnableWrite }},
-		{"TRUENAS_ENABLE_DELETE", on, func(f *FlagData) bool { return f.EnableDelete }},
-		{"TRUENAS_TOOLSETS", "core,all", func(f *FlagData) bool { return len(f.Toolsets) == 2 && f.Toolsets[1] == allSets }},
-		{"TRUENAS_ALLOW_TOOLS", "server_*", func(f *FlagData) bool { return len(f.AllowTools) == 1 && f.AllowTools[0] == "server_*" }},
-		{"TRUENAS_DENY_TOOLS", "*_info", func(f *FlagData) bool { return len(f.DenyTools) == 1 && f.DenyTools[0] == "*_info" }},
-		{"TRUENAS_LISTEN", ":8080", func(f *FlagData) bool { return f.Listen == ":8080" }},
-		{"TRUENAS_AUTH_TOKEN", "bearer", func(f *FlagData) bool { return f.AuthToken == "bearer" }},
-		{"TRUENAS_ALLOW_NO_AUTH", on, func(f *FlagData) bool { return f.AllowNoAuth }},
+		{"TRUENAS_ENABLE_WRITE", on, func(f *FlagData) bool { return f.Tools.EnableWrite }},
+		{"TRUENAS_ENABLE_DELETE", on, func(f *FlagData) bool { return f.Tools.EnableDelete }},
+		{"TRUENAS_ASK", on, func(f *FlagData) bool { return f.Tools.Ask }},
+		{"TRUENAS_TOOLSETS", "core,all", func(f *FlagData) bool { return slices.Equal(f.Tools.Toolsets, []string{"core", allSets}) }},
+		{"TRUENAS_ALLOW_TOOLS", "server_*", func(f *FlagData) bool { return slices.Equal(f.Tools.Allow, []string{"server_*"}) }},
+		{"TRUENAS_DENY_TOOLS", noInfo, func(f *FlagData) bool { return slices.Equal(f.Tools.Deny, []string{noInfo}) }},
+		{"TRUENAS_LISTEN", ":8080", func(f *FlagData) bool { return f.Serve.Listen == ":8080" }},
+		{"TRUENAS_AUTH_TOKEN", "bearer", func(f *FlagData) bool { return f.Serve.AuthToken == "bearer" }},
+		{"TRUENAS_ALLOW_NO_AUTH", on, func(f *FlagData) bool { return f.Serve.AllowNoAuth }},
 	} {
-		t.Setenv(env.key, env.value)
-		if f := load(t, dir, dir); !env.check(f) {
-			t.Errorf("%s=%s did not reach its field: %+v", env.key, env.value, f)
+		if f, err := load(t, t.TempDir(), map[string]string{env.key: env.value}); err != nil || !env.check(f) {
+			t.Errorf("%s=%s did not reach its setting: %v", env.key, env.value, err)
 		}
-		_ = os.Unsetenv(env.key)
 	}
 }
 
-// A setting of two words is spelled in a config file the way the environment spells it, with or without the prefix. viper alone matches only the
-// flag's spelling, which such a file cannot hold, so every two-word setting was once ignored.
-//
-//nolint:paralleltest // viper is global state; these mutate it
-func TestATwoWordSettingInAConfigFileIsRead(t *testing.T) {
-	home := t.TempDir()
-	write(t, home, "CERTIFICATE_FILE=/etc/nas.pem\nTRUENAS_ENABLE_WRITE=true\nDENY_TOOLS=*_info\nTOOLSETS=core\n")
+// --config names a settings file to read in place of the one in home, and a name in either that is no setting stops the start. --read-only was a
+// setting once: a file that still holds it is told so, and not quietly left to do nothing.
+func TestTheSettingsFile(t *testing.T) {
+	t.Parallel()
 
-	f := load(t, home, t.TempDir())
-	if f.CertificateFile != nasPEM || !f.EnableWrite || len(f.DenyTools) != 1 || len(f.Toolsets) != 1 || f.Toolsets[0] != "core" {
-		t.Errorf("the config file was read as %+v", f)
+	home, elsewhere := t.TempDir(), t.TempDir()
+	write(t, home, ".truenas-mcp", "SERVER="+fromHome+"\nTOKEN="+fromHome+"\n")
+	named := write(t, elsewhere, "work", "SERVER=from-named\n")
+
+	for name, how := range map[string]struct {
+		env  map[string]string
+		args []string
+	}{
+		"the flag":     {nil, []string{"--config", named}},
+		"the variable": {map[string]string{"TRUENAS_CONFIG": named}, nil},
+	} {
+		if f, err := load(t, home, how.env, how.args...); err != nil || f.Server != "from-named" || f.Token != "" {
+			t.Errorf("a file named by %s: server %q, token set %t, %v; want the named file alone", name, f.Server, f.Token != "", err)
+		}
+	}
+
+	for name, body := range map[string]string{"READ_ONLY": "SERVER=" + testServer + "\nREAD_ONLY=true\n", "ENABLE_WRITES": "ENABLE_WRITES=true\nTOKEN=" + testKey + "\n"} {
+		wrong := t.TempDir()
+		path := write(t, wrong, ".truenas-mcp", body)
+		if _, err := load(t, wrong, nil); err == nil || !strings.Contains(err.Error(), name+" in "+path+" names no setting") || strings.Contains(err.Error(), testKey) {
+			t.Errorf("a file holding %s: %v, want the start stopped naming it and the file", name, err)
+		}
+	}
+
+	// a line that cannot be read is said to be wrong without being repeated: it may be the one holding a key
+	bad := t.TempDir()
+	path := write(t, bad, ".truenas-mcp", "SERVER="+testServer+"\n"+testKey+"\n")
+	if _, err := load(t, bad, nil); err == nil || !strings.Contains(err.Error(), "line 2 of "+path) || !strings.Contains(err.Error(), "each line is NAME=value") || strings.Contains(err.Error(), testKey) {
+		t.Errorf("a line that cannot be read: %v", err)
 	}
 }
 
-// A session only reads unless it is told otherwise, and with no toolset asked for gets the default set; an allow list alone is the whole choice. Being
-// told to only read and to write at once is refused.
-func TestToolOptionsReadUntilToldOtherwiseAndRefuseAContradiction(t *testing.T) {
+// A session only reads unless it is told otherwise, and with no toolset asked for gets the default set; an allow list alone is the whole choice.
+// Deletes and asking are changes: each is refused with writes off, naming this tool's variable.
+func TestToolOptionsReadUntilToldOtherwise(t *testing.T) {
 	t.Parallel()
 
 	opts, err := (&FlagData{}).ToolOptions()
 	if err != nil || opts.EnableWrite || opts.EnableDelete || !slices.Equal(opts.Toolsets, DefaultToolsets) {
 		t.Errorf("with nothing said the options are %+v (%v)", opts, err)
 	}
-	if opts, _ = (&FlagData{AllowTools: []string{"server_info"}}).ToolOptions(); len(opts.Toolsets) != 0 {
+	if opts, _ = (&FlagData{Tools: registry.Selection{Allow: []string{"server_info"}}}).ToolOptions(); len(opts.Toolsets) != 0 {
 		t.Errorf("an allow list alone also asked for the toolsets %v", opts.Toolsets)
 	}
-	if opts, _ = (&FlagData{EnableWrite: true, EnableDelete: true, Toolsets: []string{allSets}}).ToolOptions(); !opts.EnableWrite || !opts.EnableDelete || opts.Toolsets[0] != allSets {
+	if opts, _ = (&FlagData{Tools: registry.Selection{EnableWrite: true, EnableDelete: true, Toolsets: []string{allSets}}}).ToolOptions(); !opts.EnableWrite || !opts.EnableDelete || opts.Toolsets[0] != allSets {
 		t.Errorf("writes, deletes and every toolset were asked for, and the options are %+v", opts)
 	}
-	if _, err = (&FlagData{ReadOnly: true, EnableWrite: true}).ToolOptions(); err == nil {
-		t.Error("--read-only beside --enable-write was taken")
+
+	for alone, sel := range map[string]registry.Selection{flagDelete: {EnableDelete: true}, "--ask": {Ask: true}} {
+		if _, err := (&FlagData{Tools: sel}).ToolOptions(); err == nil || !strings.Contains(err.Error(), alone+" needs --enable-write (TRUENAS_ENABLE_WRITE=true)") {
+			t.Errorf("%s with writes off = %v", alone, err)
+		}
 	}
 }
 
@@ -205,25 +202,5 @@ func TestAConnectionThatCannotWorkIsRefusedBeforeAnythingIsDialled(t *testing.T)
 			continue
 		}
 		_ = conn.Close()
-	}
-}
-
-// A line the config file's reader cannot read is said to be wrong without being repeated: it may be the one holding a token or a key.
-//
-//nolint:paralleltest // viper is global state, and so is the log
-func TestABadConfigLineIsNotRepeated(t *testing.T) {
-	const key = "Q_CFNjTuj7aj-not-a-real-token"
-
-	var logged bytes.Buffer
-	was := clog.Log.Out
-	clog.Log.SetOutput(&logged)
-	t.Cleanup(func() { clog.Log.SetOutput(was) })
-
-	home := t.TempDir()
-	write(t, home, "SERVER="+testServer+"\nauth-token="+key+"\n")
-	load(t, home, t.TempDir())
-
-	if said := logged.String(); !strings.Contains(said, filepath.Join(home, configName)) || !strings.Contains(said, "each line is NAME=value") || strings.Contains(said, key) {
-		t.Errorf("logged %q", said)
 	}
 }

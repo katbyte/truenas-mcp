@@ -11,6 +11,7 @@ import (
 	"github.com/katbyte/go-kt/mcp/server"
 	"github.com/katbyte/truenas-mcp/tools"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/spf13/cobra"
 )
 
 const (
@@ -23,9 +24,13 @@ const (
 func TestServeHandsOverTheFlagsAndThisToolsOwnNames(t *testing.T) {
 	t.Parallel()
 
-	f := &FlagData{Listen: testListen, AuthToken: testToken, AllowNoAuth: true}
-	if got, want := f.serveOptions(), (server.Options{Listen: testListen, AuthToken: testToken, AllowNoAuth: true, Name: "truenas-mcp", EnvPrefix: "TRUENAS"}); got != want {
-		t.Errorf("serveOptions = %+v, want %+v", got, want)
+	root := &cobra.Command{Use: toolName}
+	f := configureFlags(root)
+	if err := root.ParseFlags([]string{"--listen", testListen, "--auth-token", testToken, "--allow-no-auth"}); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := f.Serve, (server.Options{Listen: testListen, AuthToken: testToken, AllowNoAuth: true, Name: toolName, EnvPrefix: envPrefix}); got != want {
+		t.Errorf("how it serves = %+v, want %+v", got, want)
 	}
 }
 
@@ -35,7 +40,7 @@ func TestTheHealthProbeIsOpenAndTheEndpointIsBehindTheToken(t *testing.T) {
 	t.Parallel()
 
 	srv := mcp.NewServer(&mcp.Implementation{Name: "truenas-mcp", Version: "test"}, nil)
-	routes := server.Handler(srv, (&FlagData{AuthToken: testToken}).serveOptions())
+	routes := server.Handler(srv, server.Options{AuthToken: testToken, Name: toolName, EnvPrefix: envPrefix})
 
 	rec := httptest.NewRecorder()
 	routes.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, server.HealthPath, http.NoBody))
@@ -56,13 +61,10 @@ func TestTheHealthProbeIsOpenAndTheEndpointIsBehindTheToken(t *testing.T) {
 // --listen with no bearer token is an open port, so serve refuses it unless the operator said so in as many words, and the refusal names this tool's
 // own variables. It is refused before the NAS is asked anything.
 //
-//nolint:paralleltest // viper is global state; Make mutates it
-func TestServeRefusesAnOpenPortAndAContradiction(t *testing.T) {
+//nolint:paralleltest // the environment and the home folder are the process's, and run sets both
+func TestServeRefusesAnOpenPortAndDeletesWithoutWrites(t *testing.T) {
 	if _, err := run(t, "serve", "--server", testServer, "--token", testKey, "--listen", "127.0.0.1:0"); err == nil || !strings.Contains(err.Error(), "TRUENAS_AUTH_TOKEN") || !strings.Contains(err.Error(), "TRUENAS_ALLOW_NO_AUTH") {
 		t.Errorf("--listen with no token = %v, want a refusal naming both ways out", err)
-	}
-	if _, err := run(t, "serve", "--server", testServer, "--token", testKey, "--read-only", "--enable-write"); err == nil || !strings.Contains(err.Error(), "contradict") {
-		t.Errorf("--read-only beside --enable-write = %v", err)
 	}
 	if _, err := run(t, "serve", "--server", testServer, "--token", testKey, "--enable-delete"); err == nil || !strings.Contains(err.Error(), "--enable-delete needs --enable-write") {
 		t.Errorf("--enable-delete alone = %v", err)
@@ -74,9 +76,9 @@ func TestServeRefusesAnOpenPortAndAContradiction(t *testing.T) {
 
 // `truenas-mcp tools` needs no NAS, so it has to work with nothing configured.
 //
-//nolint:paralleltest // viper is global state; Make mutates it
+//nolint:paralleltest // the environment and the home folder are the process's, and run sets both
 func TestToolsListsWhatWouldBeRegisteredWithNothingConfigured(t *testing.T) {
-	out, err := run(t, "tools")
+	out, err := run(t, cmdTools)
 	if err != nil {
 		t.Fatalf("tools: %v", err)
 	}
@@ -105,43 +107,37 @@ func TestToolsListsWhatWouldBeRegisteredWithNothingConfigured(t *testing.T) {
 
 // What the listing holds and what it says is held back follow the flags, and a choice that cannot be made is refused as serve refuses it.
 //
-//nolint:paralleltest // viper is global state; Make mutates it
+//nolint:paralleltest // the environment and the home folder are the process's, and run sets both
 func TestToolsFollowsTheFlags(t *testing.T) {
-	if out, err := run(t, "tools", "--allow-tools", "server_*", "-q"); err != nil || strings.TrimSpace(out) != coreTool {
+	if out, err := run(t, cmdTools, "--allow-tools", "server_*", "-q"); err != nil || strings.TrimSpace(out) != coreTool {
 		t.Errorf("tools --allow-tools server_* -q = %q, %v", out, err)
 	}
-	if out, err := run(t, "tools", "--toolsets", "all", "--deny-tools", "*_info,*_list,audit_*", "-q"); err != nil || !slices.Equal(strings.Fields(out), []string{"dataset_get", "network_configuration_get", "pool_get"}) {
+	if out, err := run(t, cmdTools, "--toolsets", "all", "--deny-tools", "*_info,*_list,audit_*", "-q"); err != nil || !slices.Equal(strings.Fields(out), []string{"dataset_get", "network_configuration_get", "pool_get"}) {
 		t.Errorf("tools --toolsets all --deny-tools *_info,*_list,audit_* -q = %q, %v", out, err)
 	}
 
-	out, err := run(t, "tools", "--toolsets", "all", "--enable-write")
+	out, err := run(t, cmdTools, "--toolsets", "all", "--enable-write")
 	if err != nil || !strings.Contains(out, "delete tools are hidden; --enable-delete registers them") || strings.Contains(out, "only tools that read") {
 		t.Errorf("with --enable-write: %v\n%s", err, out)
 	}
-	out, err = run(t, "tools", "--toolsets", "all", "--enable-write", "--enable-delete")
+	out, err = run(t, cmdTools, "--toolsets", "all", "--enable-write", "--enable-delete")
 	if err != nil || strings.Contains(out, "tools are hidden") || strings.Contains(out, "only tools that read") {
 		t.Errorf("with everything enabled the listing still says something is held back: %v\n%s", err, out)
 	}
 
 	// --ask marks each tool that changes, loads none itself, and needs --enable-write
-	out, err = run(t, "tools", "--toolsets", "all", "--enable-write", "--ask")
+	out, err = run(t, cmdTools, "--toolsets", "all", "--enable-write", "--ask")
 	if err != nil || !strings.Contains(out, "write, asks") || strings.Contains(out, "read, asks") || strings.Contains(out, "delete, asks") || !strings.Contains(out, "ask the person at the client before each call (--ask)") || !strings.Contains(out, "delete tools are hidden") {
 		t.Errorf("with --enable-write --ask: %v\n%s", err, out)
 	}
-	if _, err = run(t, "tools", "--ask"); err == nil || !strings.Contains(err.Error(), "--ask needs --enable-write") {
+	if _, err = run(t, cmdTools, "--ask"); err == nil || !strings.Contains(err.Error(), "--ask needs --enable-write") {
 		t.Errorf("tools --ask alone = %v", err)
 	}
-	if _, err = run(t, "tools", "--read-only", "--ask"); err == nil || !strings.Contains(err.Error(), "--read-only and --ask contradict") {
-		t.Errorf("tools --read-only --ask = %v", err)
-	}
 
-	if _, err = run(t, "tools", "--enable-delete"); err == nil || !strings.Contains(err.Error(), "--enable-delete needs --enable-write") {
+	if _, err = run(t, cmdTools, "--enable-delete"); err == nil || !strings.Contains(err.Error(), "--enable-delete needs --enable-write") {
 		t.Errorf("tools --enable-delete alone = %v", err)
 	}
-	if _, err = run(t, "tools", "--read-only", "--enable-write"); err == nil || !strings.Contains(err.Error(), "contradict") {
-		t.Errorf("tools --read-only --enable-write = %v", err)
-	}
-	if _, err = run(t, "tools", "--toolsets", "nope"); err == nil || !strings.Contains(err.Error(), "core") || !strings.Contains(err.Error(), "server") {
+	if _, err = run(t, cmdTools, "--toolsets", "nope"); err == nil || !strings.Contains(err.Error(), "core") || !strings.Contains(err.Error(), "server") {
 		t.Errorf("an unknown toolset = %v, want an error naming the sets and families", err)
 	}
 }

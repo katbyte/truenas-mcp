@@ -13,6 +13,7 @@ import (
 	"syscall"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/spf13/pflag"
 
 	"github.com/katbyte/go-kt/clog"
 	"github.com/katbyte/go-kt/httpd"
@@ -144,4 +145,12 @@ func requireBearer(token, realm string, next http.Handler) http.Handler {
 
 		next.ServeHTTP(w, r)
 	})
+}
+
+// Flags adds the settings every server shares for how it is reached. They fill o once the command line is read (and settings.Load has filled the
+// rest). Set its EnvPrefix first: the help names the tool's own variable.
+func Flags(flags *pflag.FlagSet, o *Options) {
+	flags.StringVar(&o.Listen, "listen", "", "serve MCP over HTTP on this address (e.g. :8080) instead of stdio")
+	flags.StringVar(&o.AuthToken, "auth-token", "", fmt.Sprintf("bearer token required on the HTTP endpoint (consider exporting to %s_AUTH_TOKEN instead)", o.EnvPrefix))
+	flags.BoolVar(&o.AllowNoAuth, "allow-no-auth", false, "serve HTTP with no bearer token: anyone who can reach the port can use every tool")
 }

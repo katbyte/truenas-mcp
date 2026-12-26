@@ -4,33 +4,53 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/katbyte/truenas-mcp/sdk/truenastest"
-	"github.com/spf13/viper"
+	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 )
 
-// run executes the command tree the binary builds and returns what it printed. viper is global, so none of the tests that use it can run in parallel.
+const (
+	cmdTools = "tools"
+	// flagDelete is the switch for deletes, which no listing of every flag leaves out
+	flagDelete = "--enable-delete"
+)
+
+// isolate keeps a developer's own settings out of a run: with a real NAS configured in ~/.truenas-mcp or the environment, info would connect to it.
+func isolate(t *testing.T, home string) {
+	t.Helper()
+
+	t.Setenv("HOME", home)
+	t.Chdir(t.TempDir())
+
+	// a variable set to nothing is one not set
+	f := configureFlags(&cobra.Command{Use: toolName})
+	f.flags.VisitAll(func(flag *pflag.Flag) { t.Setenv(f.from.EnvName(flag.Name), "") })
+}
+
+// run executes the command tree the binary builds, beside an empty home folder, and returns what it printed.
 func run(t *testing.T, args ...string) (string, error) {
 	t.Helper()
 
-	viper.Reset()
-	t.Cleanup(viper.Reset)
-	// a developer's own ~/.truenas-mcp must not leak into the run: with a real NAS configured, info would connect to it
-	t.Setenv("HOME", t.TempDir())
-	t.Chdir(t.TempDir())
+	return runAt(t, t.TempDir(), args...)
+}
 
-	root, err := Make()
-	if err != nil {
-		t.Fatalf("Make: %v", err)
-	}
+// runAt is run beside a home folder of the test's own, for one with a settings file in it.
+func runAt(t *testing.T, home string, args ...string) (string, error) {
+	t.Helper()
+
+	isolate(t, home)
+
+	root := Make()
 	var out bytes.Buffer
 	root.SetOut(&out)
 	root.SetErr(&out)
 	root.SetArgs(args)
-	err = root.Execute()
+	err := root.Execute()
 
 	return out.String(), err
 }
@@ -53,13 +73,13 @@ func standIn(t *testing.T) (nas *truenastest.NAS, caFile string) {
 	return nas, caFile
 }
 
-//nolint:paralleltest // viper is global state; Make mutates it
+//nolint:paralleltest // the environment and the home folder are the process's, and run sets both
 func TestMakeBuildsTheCommands(t *testing.T) {
 	out, err := run(t, "--help")
 	if err != nil {
 		t.Fatalf("--help: %v", err)
 	}
-	for _, want := range []string{"info", "serve", "tools", "version"} {
+	for _, want := range []string{"info", "serve", cmdTools, "version"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("%q is missing from --help:\n%s", want, out)
 		}
@@ -71,7 +91,7 @@ func TestMakeBuildsTheCommands(t *testing.T) {
 	}
 }
 
-//nolint:paralleltest // viper is global state; Make mutates it
+//nolint:paralleltest // the environment and the home folder are the process's, and run sets both
 func TestVersionCommand(t *testing.T) {
 	out, err := run(t, "version")
 	if err != nil || !strings.HasPrefix(out, "truenas-mcp ") {
@@ -81,7 +101,7 @@ func TestVersionCommand(t *testing.T) {
 
 // A command that talks to the NAS refuses to start without an address and a key, before any connection is attempted.
 //
-//nolint:paralleltest // viper is global state; Make mutates it
+//nolint:paralleltest // the environment and the home folder are the process's, and run sets both
 func TestInfoNeedsAnAddressAndAKey(t *testing.T) {
 	_, err := run(t, "info")
 	if err == nil || !strings.Contains(err.Error(), "server") {
@@ -97,7 +117,7 @@ func TestInfoNeedsAnAddressAndAKey(t *testing.T) {
 // info is how someone finds out their settings are right, so it has to go the whole way: reach the NAS through the certificate file it was given,
 // log in with the key, and print what the NAS says it runs.
 //
-//nolint:paralleltest // viper is global state; Make mutates it
+//nolint:paralleltest // the environment and the home folder are the process's, and run sets both
 func TestInfoLogsInAndPrintsTheVersionTheNASRuns(t *testing.T) {
 	nas, caFile := standIn(t)
 
@@ -118,7 +138,7 @@ func TestInfoLogsInAndPrintsTheVersionTheNASRuns(t *testing.T) {
 
 // Without a user name the key is logged in the older way, so that a setup with only an address and a key works on the versions that allow it.
 //
-//nolint:paralleltest // viper is global state; Make mutates it
+//nolint:paralleltest // the environment and the home folder are the process's, and run sets both
 func TestInfoWithNoUserNameLogsInWithTheKeyAlone(t *testing.T) {
 	nas, caFile := standIn(t)
 
@@ -133,7 +153,7 @@ func TestInfoWithNoUserNameLogsInWithTheKeyAlone(t *testing.T) {
 // A NAS's certificate is its own, so the first run of info usually fails on it. The failure says what to do, a wrong key says it is the key, and
 // neither prints the key.
 //
-//nolint:paralleltest // viper is global state; Make mutates it
+//nolint:paralleltest // the environment and the home folder are the process's, and run sets both
 func TestInfoSaysWhatIsWrongWithTheCertificateOrTheKey(t *testing.T) {
 	nas, caFile := standIn(t)
 
@@ -161,7 +181,7 @@ func TestInfoSaysWhatIsWrongWithTheCertificateOrTheKey(t *testing.T) {
 // A TrueNAS from version 26 on is logged into without the key being sent, so switching the certificate check off needs nothing more; the key can
 // come from a file, as a secret is handed to a container; and a NAS behind something that shows its own certificate is told the flag for that.
 //
-//nolint:paralleltest // viper is global state; Make mutates it
+//nolint:paralleltest // the environment and the home folder are the process's, and run sets both
 func TestInfoLogsIntoANewerNASFromAKeyFileWithoutSendingTheKey(t *testing.T) {
 	nas := truenastest.New(t, truenastest.Version26())
 	nas.Answer("system.info", said)
@@ -203,7 +223,7 @@ func TestInfoLogsIntoANewerNASFromAKeyFileWithoutSendingTheKey(t *testing.T) {
 // A NAS still on the certificate it came with shows one made out to "localhost". Named as an authority it fails on the name, with a word about what
 // to do; handed over as the NAS's own certificate it is taken.
 //
-//nolint:paralleltest // viper is global state; Make mutates it
+//nolint:paralleltest // the environment and the home folder are the process's, and run sets both
 func TestInfoTakesTheCertificateANASComesWithWhenHandedItByFile(t *testing.T) {
 	nas := truenastest.New(t, truenastest.WithCertificate(truenastest.SelfSigned(t, nil, "localhost", time.Now().AddDate(1, 0, 0))))
 	nas.Answer("system.info", said)
@@ -226,7 +246,7 @@ func TestInfoTakesTheCertificateANASComesWithWhenHandedItByFile(t *testing.T) {
 
 // Run on the NAS itself, info needs no key: the address is the NAS's own socket, and the NAS can see who is asking.
 //
-//nolint:paralleltest // viper is global state; Make mutates it
+//nolint:paralleltest // the environment and the home folder are the process's, and run sets both
 func TestInfoOverTheNASsOwnSocketNeedsNoKey(t *testing.T) {
 	nas := truenastest.New(t, truenastest.OnSocket())
 	nas.Answer("system.info", said)
@@ -237,5 +257,43 @@ func TestInfoOverTheNASsOwnSocketNeedsNoKey(t *testing.T) {
 	}
 	if len(nas.Calls("auth.login_ex", "auth.login_with_api_key")) != 0 {
 		t.Errorf("info over the socket logged in with %+v, want nothing sent", nas.Calls())
+	}
+}
+
+// Every command that reads a setting reads the settings file in the home folder, and stops on one that is wrong, saying so alone. One that reads
+// none still runs beside it, and a file in the folder the tool is started in is not read.
+//
+//nolint:paralleltest // the environment and the home folder are the process's, and run sets both
+func TestCommandsReadTheSettingsFile(t *testing.T) {
+	home := t.TempDir()
+	write(t, home, ".truenas-mcp", "TOOLSETS=shares\n")
+	out, err := runAt(t, home, cmdTools, "-q")
+	if listed := strings.Fields(out); err != nil || !slices.Contains(listed, "sharing_smb_list") {
+		t.Errorf("tools beside a file naming the shares set listed %v, %v", listed, err)
+	}
+
+	isolate(t, t.TempDir())
+	write(t, ".", ".truenas-mcp", "TOOLSETS=shares\n")
+	root := Make()
+	var here bytes.Buffer
+	root.SetOut(&here)
+	root.SetArgs([]string{cmdTools, "-q"})
+	if err := root.Execute(); err != nil || slices.Contains(strings.Fields(here.String()), "sharing_smb_list") {
+		t.Errorf("a settings file in the folder started in was read: %v\n%s", err, here.String())
+	}
+
+	wrong := t.TempDir()
+	path := write(t, wrong, ".truenas-mcp", "SERVER="+testServer+"\nENABLE_WRITES=true\n")
+	for _, args := range [][]string{{cmdTools}, {"info"}, {"serve"}} {
+		out, err := runAt(t, wrong, args...)
+		if err == nil || !strings.Contains(err.Error(), "ENABLE_WRITES in "+path+" names no setting") {
+			t.Errorf("%v beside a file with a name that is no setting = %v, want the start stopped", args, err)
+		}
+		if strings.Contains(out, flagDelete) {
+			t.Errorf("%v beside a wrong settings file listed every flag:\n%s", args, out)
+		}
+	}
+	if out, err := runAt(t, wrong, "version"); err != nil || !strings.HasPrefix(out, toolName+" ") {
+		t.Errorf("version beside a wrong settings file = %q, %v", out, err)
 	}
 }

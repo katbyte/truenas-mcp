@@ -277,11 +277,11 @@ func TestTheBinaryRegistersWhatTheFlagsAsk(t *testing.T) {
 	}
 }
 
-// A .truenas-mcp in the working directory is how a project configures the binary without putting a key in .mcp.json. A setting of two words is
-// spelled there as the environment spells it: the certificate is one, and without it the NAS's own certificate would not be trusted.
+// A .truenas-mcp in the home folder configures the binary without putting a key in .mcp.json. A setting of two words is spelled there as the
+// environment spells it: the certificate is one, and without it the NAS's own certificate would not be trusted.
 //
 //nolint:paralleltest // the tests share one NAS, which takes only twenty logins a minute from one address
-func TestTheBinaryReadsTheConfigFileInTheWorkingDirectory(t *testing.T) {
+func TestTheBinaryReadsTheSettingsFileInTheHomeFolder(t *testing.T) {
 	dir := t.TempDir()
 	config := "SERVER=" + nas.server + "\nUSERNAME=" + nas.username + "\nTOKEN=" + nas.made.Key + "\nCERTIFICATE_FILE=" + nas.certificate + "\nTRUENAS_TOOLSETS=disks\n"
 	if err := os.WriteFile(filepath.Join(dir, ".truenas-mcp"), []byte(config), 0o600); err != nil {
@@ -289,12 +289,12 @@ func TestTheBinaryReadsTheConfigFileInTheWorkingDirectory(t *testing.T) {
 	}
 
 	// nothing in the environment: the file is all it has
-	session, _, _ := stdio(t, dir, bareEnv(t))
+	session, _, _ := stdio(t, t.TempDir(), []string{"PATH=" + os.Getenv("PATH"), "HOME=" + dir})
 	if listed := toolNamesOf(t, session); !slices.Contains(listed, "disk_list") || len(listed) != len(core)+1 {
-		t.Errorf("the toolset in the config file was not used: %v", listed)
+		t.Errorf("the toolset in the settings file was not used: %v", listed)
 	}
 	if !reachedThrough(t, session) {
-		t.Error("the address, the certificate and the key in the config file did not reach the connection")
+		t.Error("the address, the certificate and the key in the settings file did not reach the connection")
 	}
 }
 
@@ -471,7 +471,7 @@ func TestTheBinaryRefusesAStartItCannotMake(t *testing.T) {
 		{name: "a toolset that does not exist", args: []string{"--toolsets", "zzyzx"}, says: "zzyzx"},
 		{name: "an allow pattern matching nothing", args: []string{"--allow-tools", "zzyzx_*"}, says: "zzyzx_*"},
 		{name: "deleting with no leave to change", args: []string{"--enable-delete"}, says: "--enable-delete needs --enable-write"},
-		{name: "reading only and changing at once", args: []string{"--read-only", "--enable-write"}, says: "contradict each other"},
+		{name: "a setting long gone", args: []string{"--read-only"}, says: "unknown flag: --read-only"},
 		{name: "a flag there is none of", args: []string{"--zzyzx"}, says: "zzyzx"},
 	} {
 		t.Run(c.name, func(t *testing.T) { //nolint:paralleltest // as the test

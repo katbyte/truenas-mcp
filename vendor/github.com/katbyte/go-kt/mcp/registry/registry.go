@@ -149,20 +149,20 @@ type Config struct {
 
 // Selection is what one session asks for.
 type Selection struct {
-	// ReadOnly keeps the read tools alone.
-	ReadOnly bool
-	// EnableDelete lets the delete tools in.
+	// EnableWrite lets in the tools that change something. Without it a session only reads.
+	EnableWrite bool
+	// EnableDelete lets the delete tools in as well. A delete is a change, so it is refused without EnableWrite.
 	EnableDelete bool
 	// Toolsets are the sets asked for, each entry a name or several joined by commas: a curated set, All, or a resource family ("library" for
 	// library_*). None is every tool.
 	Toolsets []string
 	// Allow asks for tools by name: exact, a pattern with one "*" at either end, or Essential. With Toolsets it adds to them; alone it is only these,
-	// with no Core. It lets nothing past ReadOnly or EnableDelete.
+	// with no Core. It lets nothing past EnableWrite or EnableDelete.
 	Allow []string
 	// Deny takes tools out, named the same way, from whatever was asked for.
 	Deny []string
-	// Ask has each call of a write or delete tool wait for the person at the client to say yes to it first. It lets in no tool: ReadOnly and
-	// EnableDelete still say which are there, and Ask beside ReadOnly is refused, as there would be nothing to ask about. A client that cannot ask
+	// Ask has each call of a write or delete tool wait for the person at the client to say yes to it first. It lets in no tool: EnableWrite and
+	// EnableDelete still say which are there, and Ask without EnableWrite is refused, as there would be nothing to ask about. A client that cannot ask
 	// its user is refused the call, and so over HTTP is one on a protocol older than 2026-07-28: the server keeps no session there to ask it
 	// through. A read tool is never asked about.
 	Ask bool
@@ -1451,8 +1451,11 @@ func (r *Registry) FamilyNames() []string { return families(r.Names()) }
 // selected applies the kind gates, then the toolsets and allow list together, then the deny list; with no toolsets and no allow list a session gets
 // every tool. Under Selection.Ask, ask are the write and delete tools of keep, to be asked about call by call.
 func (r *Registry) selected(sel Selection) (keep, ask map[string]bool, err error) {
-	if sel.Ask && sel.ReadOnly {
+	if sel.Ask && !sel.EnableWrite {
 		return nil, nil, errors.New("asking before a write or delete was chosen for a server that only reads: there is nothing to ask about until writes are turned on")
+	}
+	if sel.EnableDelete && !sel.EnableWrite {
+		return nil, nil, errors.New("deletes were chosen for a server that only reads: a delete is a change, and none is made until writes are turned on")
 	}
 
 	names := r.Names()
@@ -1476,7 +1479,7 @@ func (r *Registry) selected(sel Selection) (keep, ask map[string]bool, err error
 	for _, p := range r.pending {
 		switch {
 		case p.kind == Delete && !sel.EnableDelete:
-		case p.kind != Read && sel.ReadOnly:
+		case p.kind != Read && !sel.EnableWrite:
 		case !everything && !sets[p.name] && !matchesAny(allow, p.name):
 		case matchesAny(deny, p.name):
 		default:

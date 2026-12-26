@@ -32,7 +32,7 @@ func TestTheVersionNamesItsCommitOnce(t *testing.T) {
 // serve says the version it starts as before anything else, as an info line however little the log is set to show, so that a start that is then
 // refused still says what refused it.
 //
-//nolint:paralleltest // the log and viper are the process's own; Make mutates them
+//nolint:paralleltest // the log, the environment and the home folder are the process's own
 func TestServeSaysItsVersionFirstWhateverTheLogShows(t *testing.T) {
 	var logged bytes.Buffer
 	was, level := clog.Log.Out, clog.Log.GetLevel()

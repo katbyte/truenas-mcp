@@ -233,7 +233,7 @@ func (o *Options) check() error {
 // selection is the options in go-kt's registry's terms.
 func (o *Options) selection() mcpregistry.Selection {
 	return mcpregistry.Selection{
-		ReadOnly:     !o.EnableWrite,
+		EnableWrite:  o.EnableWrite,
 		EnableDelete: o.EnableDelete,
 		Ask:          o.Ask,
 		Toolsets:     o.Toolsets,
