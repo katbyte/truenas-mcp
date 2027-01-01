@@ -283,6 +283,10 @@ func (im *importer) operation(method, path string, op *openapi.Operation) defini
 			Required:    prm.Required,
 			Type:        im.optionType(prm.Schema),
 		}
+		if in == definitions.InQuery && opt.Type.Type == definitions.Integer64 && im.pagesBy(prm.Name) && prm.Schema.Format == "" {
+			// the pagers count with these
+			opt.Type.Type = definitions.Integer
+		}
 		opt.SendEmpty = prm.SendEmpty && im.sendsEmpty(method, path, prm.Name, opt.Type)
 		if opt.Type.Type == definitions.List {
 			opt.CommaSeparated = !prm.Exploded()
@@ -368,7 +372,7 @@ func (im *importer) pathParamType(s *openapi.Schema) definitions.TypeRef {
 	}
 	switch s.Type {
 	case openapi.TypeInteger:
-		return integerType(s)
+		return im.integerType(s)
 	case openapi.TypeNumber:
 		return definitions.TypeRef{Type: definitions.Double}
 	}
@@ -403,10 +407,10 @@ func (im *importer) optionType(s *openapi.Schema) definitions.TypeRef {
 	case openapi.TypeInteger:
 		// an option is sent and never read, so one marked as written as text is a plain number
 		if s.Format == openapi.FormatAsText {
-			return definitions.TypeRef{Type: definitions.Integer}
+			return definitions.TypeRef{Type: im.plainInteger()}
 		}
 
-		return integerType(s)
+		return im.integerType(s)
 	case openapi.TypeNumber:
 		return definitions.TypeRef{Type: definitions.Double}
 	case openapi.TypeArray:
@@ -416,8 +420,11 @@ func (im *importer) optionType(s *openapi.Schema) definitions.TypeRef {
 				item = reference(typeName(ref))
 			} else if s.Items.Type == openapi.TypeInteger {
 				item = definitions.TypeRef{Type: definitions.Integer}
-				if s.Items.Format == "int64" {
+				switch s.Items.Format {
+				case "int64":
 					item = definitions.TypeRef{Type: definitions.Integer64}
+				case "":
+					item = definitions.TypeRef{Type: im.plainInteger()}
 				}
 			}
 		}
@@ -715,6 +722,17 @@ func (im *importer) markPageable(o *definitions.Operation) {
 	if len(reasons) > 0 {
 		im.warn(fmt.Sprintf("%s %s takes a paging parameter and gets no Complete method: %s", o.Method, o.Path, strings.Join(reasons, "; ")))
 	}
+}
+
+// pagesBy reports whether a query option's name is one a list of the service pages by: the Start or Limit of one of its paging shapes.
+func (im *importer) pagesBy(name string) bool {
+	if im.cfg.Paging == nil {
+		return false
+	}
+
+	return slices.ContainsFunc(append([]config.Paging{*im.cfg.Paging}, im.cfg.Pagings...), func(p config.Paging) bool {
+		return strings.EqualFold(name, p.Start) || (p.Limit != "" && strings.EqualFold(name, p.Limit))
+	})
 }
 
 // pageable is how o pages by one shape, or why it does not: empty when it

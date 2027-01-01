@@ -96,6 +96,10 @@ func answered(seen *shapes.Shape, title string) *described {
 	case shapes.Date:
 		out.Type, out.Format = typeString, "date-time"
 
+	case shapes.Zero:
+		// 0 was all that was seen, which a fraction's place answers as well as a whole number's
+		out.Type = shapes.Number
+
 	default:
 		out.Type = seen.Kind()
 	}

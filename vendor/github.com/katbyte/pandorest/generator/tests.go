@@ -329,14 +329,14 @@ func pagedHeaderServer(t *testing.T, startIndex, items, header, item string, cou
 const newTest = `func TestNew(t *testing.T) {
 	t.Parallel()
 
-	if _, err := New("http://server", ""); err == nil {
+	if _, err := New("https://server", ""); err == nil {
 		t.Error("New without a token succeeded")
 	}
 	if _, err := New("server", "test-token"); err == nil {
 		t.Error("New without a scheme succeeded")
 	}
-	c, err := New("http://server/", "test-token")
-	if err != nil || c.Client.BaseURL != "http://server" {
+	c, err := New("https://server/", "test-token")
+	if err != nil || c.Client.BaseURL != "https://server" {
 		t.Errorf("New = %+v, %v", c, err)
 	}
 

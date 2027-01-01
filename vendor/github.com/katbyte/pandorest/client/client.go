@@ -14,7 +14,7 @@
 //	var service = client.Service{
 //		Name:      "Radarr",
 //		UserAgent: "radarr-mcp/" + version.Version,
-//		Example:   "http://nas:7878",
+//		Example:   "https://nas:7878",
 //		Messages:  arrMessages,
 //		Note:      note,
 //	}
@@ -50,6 +50,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"net"
 	"net/http"
 	"net/url"
 	"slices"
@@ -141,8 +142,7 @@ type Service struct {
 	UserAgent string
 	// Example is an address of the kind the server answers on, for New to
 	// show beside a server url it refuses. A host alone, "nas:7878", is
-	// shown as http://nas:7878, which is how a server on a home network is
-	// reached; a hosted API gives its whole address.
+	// shown as https://nas:7878; a hosted API gives its whole address.
 	Example string
 
 	// SendDateAs picks the layout a date goes out in for one query or path parameter, where the server
@@ -244,7 +244,7 @@ func (s Service) example() string {
 	case strings.Contains(s.Example, "://"):
 		return ", e.g. " + s.Example
 	default:
-		return ", e.g. http://" + s.Example
+		return ", e.g. https://" + s.Example
 	}
 }
 
@@ -266,11 +266,49 @@ type Retry = httpc.Retry
 type Option func(c *settings)
 
 type settings struct {
-	http    httpc.Options
-	cookies http.CookieJar
-	calls   *Calls
-	secrets []string
-	misfits func(where string, places []string)
+	http      httpc.Options
+	cookies   http.CookieJar
+	calls     *Calls
+	secrets   []string
+	misfits   func(where string, places []string)
+	plainHTTP bool
+}
+
+// ErrPlainHTTP is why New refuses a server url that is plain http, and why a redirect down to one is not followed: errors.Is finds it, so an
+// application can add the name of its own switch to the refusal. WithPlainHTTP allows such a server.
+var ErrPlainHTTP = errors.New("plain http would send the key or token across the network, where anything on the way can read it: use https")
+
+// WithPlainHTTP lets the client talk to a server over plain http, for one that offers nothing else on a network its user trusts. Without it only
+// a server on this machine may be plain http, since nothing on the way can read that.
+func WithPlainHTTP() Option {
+	return func(c *settings) { c.plainHTTP = true }
+}
+
+// thisMachine reports whether a host is this machine: localhost, or an address that never leaves it (127.0.0.1, ::1).
+func thisMachine(host string) bool {
+	if host == "localhost" || strings.HasSuffix(host, ".localhost") {
+		return true
+	}
+
+	ip := net.ParseIP(host)
+
+	return ip != nil && ip.IsLoopback()
+}
+
+// overNetwork reports whether an address is plain http on another machine, which only WithPlainHTTP allows.
+func overNetwork(u *url.URL) bool {
+	return u.Scheme == "http" && !thisMachine(u.Hostname())
+}
+
+// httpsOnly is a redirect rule that refuses a redirect to plain http on another machine and otherwise asks the rule it is given.
+func httpsOnly(next func(req *http.Request, via []*http.Request) error) func(req *http.Request, via []*http.Request) error {
+	return func(req *http.Request, via []*http.Request) error {
+		if overNetwork(req.URL) {
+			return fmt.Errorf("redirected to %s: %w", httpc.RedactURL(req.URL.String()), ErrPlainHTTP)
+		}
+
+		return next(req, via)
+	}
 }
 
 // WithLog has the client say what it sends and is sent to a logger, each
@@ -344,7 +382,9 @@ func New(baseURL string, authorizer Authorizer, opts ...Option) (*Client, error)
 }
 
 // New returns a client for the service at baseURL: scheme and host, and a
-// path when the server is set up under one, such as http://nas:7878/radarr.
+// path when the server is set up under one, such as https://nas:7878/radarr.
+// A plain http address is refused with ErrPlainHTTP unless it is this
+// machine's or WithPlainHTTP is given.
 func (s Service) New(baseURL string, authorizer Authorizer, opts ...Option) (*Client, error) {
 	if baseURL == "" {
 		return nil, errors.New("a server url is required")
@@ -373,10 +413,18 @@ func (s Service) New(baseURL string, authorizer Authorizer, opts ...Option) (*Cl
 		opt(&cfg)
 	}
 
+	if overNetwork(u) && !cfg.plainHTTP {
+		return nil, fmt.Errorf("server url %q: %w", httpc.RedactURL(baseURL), ErrPlainHTTP)
+	}
+
 	retries := httpc.New(cfg.http)
 	retries.Timeout = s.timeout()
 	retries.Jar = cfg.cookies
 	follow := httpc.KeepCredentialsOnHost(s.secretHeaders()...)
+	if !cfg.plainHTTP {
+		follow = httpsOnly(follow)
+	}
+
 	retries.CheckRedirect = httpc.RefuseRedirects(cmp.Or(s.RedirectAdvice, defaultAdvice))
 	if s.FollowRedirects {
 		retries.CheckRedirect = follow

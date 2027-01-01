@@ -1,4 +1,4 @@
-# github.com/coder/websocket v1.8.16
+# github.com/coder/websocket v1.8.17
 ## explicit; go 1.26
 github.com/coder/websocket
 github.com/coder/websocket/internal/bpool
@@ -29,7 +29,7 @@ github.com/katbyte/go-kt/pointer
 github.com/katbyte/go-kt/settings
 github.com/katbyte/go-kt/text
 github.com/katbyte/go-kt/version
-# github.com/katbyte/pandorest v0.19.0
+# github.com/katbyte/pandorest v0.20.2
 ## explicit; go 1.27.0
 github.com/katbyte/pandorest
 github.com/katbyte/pandorest/client

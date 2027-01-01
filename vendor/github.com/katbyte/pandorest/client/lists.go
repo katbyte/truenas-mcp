@@ -143,20 +143,31 @@ func (r *Request) fetchList(req *http.Request, whole *httpc.Client, lists *listR
 		}
 
 		var rest bytes.Buffer
+		text := &kept{in: buffered}
 		decode := func(dec *json.Decoder) error {
-			var raw json.RawMessage
-			if err := dec.Decode(&raw); err != nil {
-				return err
-			}
+			start := dec.InputOffset()
+			text.from(start)
 
 			return lists.item(func(into any) error {
+				// read once, straight from the answer; only an item that does not decode is read again, from its text
+				first := dec.Decode(into)
+				if first == nil {
+					return nil
+				}
+				raw := bytes.TrimLeft(text.since(start, dec.InputOffset()), ", \t\r\n")
+				if !json.Valid(raw) {
+					// cut off, or not JSON
+					return first
+				}
+
+				reflect.ValueOf(into).Elem().SetZero()
 				fits, err := r.client.decodeItem(raw, into)
 				misfits = append(misfits, fits...)
 
 				return err
 			})
 		}
-		if err := walkTo(json.NewDecoder(buffered), place, &rest, decode); err != nil {
+		if err := walkTo(json.NewDecoder(text), place, &rest, decode); err != nil {
 			return err
 		}
 		body = rest.Bytes()
@@ -169,6 +180,32 @@ func (r *Request) fetchList(req *http.Request, whole *httpc.Client, lists *listR
 
 	return resp, body, err
 }
+
+// kept is an answer as it is read, holding on to its text from a place on, so that an item that does not decode can be read again and shown.
+type kept struct {
+	in io.Reader
+	// text is the answer from at on, as far as it has been read, and wanted where in the answer the text still wanted starts
+	text       []byte
+	at, wanted int64
+}
+
+func (k *kept) Read(p []byte) (int, error) {
+	if k.wanted > k.at {
+		k.text = k.text[:copy(k.text, k.text[k.wanted-k.at:])]
+		k.at = k.wanted
+	}
+
+	n, err := k.in.Read(p)
+	k.text = append(k.text, p[:n]...)
+
+	return n, err
+}
+
+// from lets go of the text before a place in the answer, which is no longer wanted.
+func (k *kept) from(place int64) { k.wanted = place }
+
+// since is the answer's text between two places, the first no earlier than the last from.
+func (k *kept) since(start, end int64) []byte { return k.text[start-k.at : end-k.at] }
 
 // startsJSON says whether what is to come starts as a record or a list, past any space, leaving it to be read.
 func startsJSON(in *bufio.Reader) bool {

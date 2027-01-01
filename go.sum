@@ -1,5 +1,5 @@
-github.com/coder/websocket v1.8.16 h1:3u7G2/C4IF5ncN2CgWFzJDxi6r2YcAkrH4iuhW9Ufwo=
-github.com/coder/websocket v1.8.16/go.mod h1:slZlZ2RCpBuY7SoXP2ua+STdhFHqyi8S9HbNrP06H18=
+github.com/coder/websocket v1.8.17 h1:nA5x7JVYEZI8GU0EG97skw9fhLA7pmsODOSM8En1JdU=
+github.com/coder/websocket v1.8.17/go.mod h1:slZlZ2RCpBuY7SoXP2ua+STdhFHqyi8S9HbNrP06H18=
 github.com/cpuguy83/go-md2man/v2 v2.0.6/go.mod h1:oOW0eioCTA6cOiMLiUPZOpcVxMig6NIQQ7OS05n1F4g=
 github.com/golang-jwt/jwt/v5 v5.3.1 h1:kYf81DTWFe7t+1VvL7eS+jKFVWaUnK9cB1qbwn63YCY=
 github.com/golang-jwt/jwt/v5 v5.3.1/go.mod h1:fxCRLWMO43lRc8nhHWY6LGqRcf+1gQWArsqaEUEa5bE=
@@ -15,8 +15,8 @@ github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2
 github.com/inconshreveable/mousetrap v1.1.0/go.mod h1:vpF70FUmC8bwa3OWnCshd2FqLfsEA9PFc4w1p2J65bw=
 github.com/katbyte/go-kt v0.12.1 h1:fvTEhK12Lora/HjxafAxEWQW2CG5n/mLsa7wceWv1Lk=
 github.com/katbyte/go-kt v0.12.1/go.mod h1:CF4TWajcQRpl0yjwzO8/h491DEGcYhE3yGIfHWvRr94=
-github.com/katbyte/pandorest v0.19.0 h1:KVsOeRxnzBmamM1hJ8aEMr0SbYdoAULomzhlPDOvPA8=
-github.com/katbyte/pandorest v0.19.0/go.mod h1:f6LKG++3/9KBSXnKlz9EYR7SuACIprm21ustfGZYN7I=
+github.com/katbyte/pandorest v0.20.2 h1:pOavRlGXX+IUmDX5AGRReYuxMddoZHEZ+7uZUYRKj3w=
+github.com/katbyte/pandorest v0.20.2/go.mod h1:f6LKG++3/9KBSXnKlz9EYR7SuACIprm21ustfGZYN7I=
 github.com/modelcontextprotocol/go-sdk v1.9.1 h1:rNIV7/c0NLIZpknHmxmdQsl8APoJOUpH/L+vf0NChvI=
 github.com/modelcontextprotocol/go-sdk v1.9.1/go.mod h1:dL7u98E/zjJTGzEq+j30jQ8K2k1mb6LeAH4inEcSGts=
 github.com/russross/blackfriday/v2 v2.1.0/go.mod h1:+Rmxgy9KzJVeS9/2gXHxylqXiyQDYRxCVz55jmeOWTM=

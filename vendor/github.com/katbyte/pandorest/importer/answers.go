@@ -142,10 +142,25 @@ func addSeenFields(spec *openapi.Spec, s *openapi.Schema, seen *shapes.Shape, wa
 				if added.Ref == "" {
 					added.Description = leftOut
 				}
+				if slices.ContainsFunc(s.AsTextFrom, func(start string) bool { return strings.HasPrefix(name, start) }) {
+					numberAsText(added)
+				}
 				s.Properties[name] = added
 			}
 		}
 	default:
+	}
+}
+
+// numberAsText makes a learned field one of the numbers its record's NumbersAsText workaround names with a *: seen as text, it is a number
+// that may have a fraction, since text does not say, and seen as a number it is that number, read from text as well.
+func numberAsText(p *openapi.Schema) {
+	switch {
+	case p.Format != "":
+	case p.Type == openapi.TypeString:
+		p.Type, p.Format = openapi.TypeNumber, openapi.FormatAsText
+	case p.Type == openapi.TypeInteger || p.Type == openapi.TypeNumber:
+		p.Format = openapi.FormatAsText
 	}
 }
 
@@ -202,6 +217,10 @@ func answerSchema(seen *shapes.Shape, components map[string]*openapi.Schema) *op
 
 	case shapes.Date:
 		out.Type, out.Format = "string", "date-time"
+
+	case shapes.Zero:
+		// 0 was all that was seen, which a fraction's place answers as well as a whole number's
+		out.Type = openapi.TypeNumber
 
 	default:
 		out.Type = seen.Kind()
