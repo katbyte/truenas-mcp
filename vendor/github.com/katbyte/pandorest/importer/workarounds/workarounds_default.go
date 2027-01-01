@@ -612,8 +612,8 @@ func AddSentNulls(spec *openapi.Spec, fields ...string) error {
 // NumbersAsText is for numbers a server writes as text in places, "3" for 3, where the document says a number: each is held as the base
 // client's Integer or Decimal, which read both, since one read as a plain number fails the whole answer. A field is named as for
 // DeclaredShapes, <schema>.<property> or by where it sits in an answer; a name ending * is every number of the record whose name
-// starts so ("GET /cluster/backup [].prune-backups.keep-*"). It fails for a field that is not there or is no number, for one read from
-// text now, and for a * that picks none.
+// starts so ("GET /cluster/backup [].prune-backups.keep-*"), and with LearnFields every field learned there that starts so and was seen
+// as text or a number. It fails for a field that is not there or is no number, for one read from text now, and for a * that picks none.
 func NumbersAsText(about About, fields ...string) Workaround {
 	return defaultWorkaround{about, func(spec *openapi.Spec, _ func(string)) error {
 		if len(fields) == 0 {
@@ -658,6 +658,7 @@ func AddNumbersAsText(spec *openapi.Spec, fields ...string) error {
 		if marked == 0 {
 			return fmt.Errorf("%s picks no number that is not read from text now", field)
 		}
+		record.AsTextFrom = append(record.AsTextFrom, prefix)
 	}
 
 	return nil

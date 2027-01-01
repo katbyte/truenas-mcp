@@ -285,6 +285,8 @@ var helpers = []helper{
 	{"WithTransport", "// WithTransport has the client send through a transport of the caller's own.\nfunc WithTransport(base http.RoundTripper) Option { return client.WithTransport(base) }\n"},
 	{"WithRetry", "// WithRetry sets how a read is asked again.\nfunc WithRetry(retry client.Retry) Option { return client.WithRetry(retry) }\n"},
 	{"WithCookies", "// WithCookies has the client keep the cookies a server gives it.\nfunc WithCookies(jar http.CookieJar) Option { return client.WithCookies(jar) }\n"},
+	{"WithPlainHTTP", "// WithPlainHTTP lets the client talk to a server over plain http, which New otherwise refuses unless the server is on this machine.\nfunc WithPlainHTTP() Option { return client.WithPlainHTTP() }\n"},
+	{"ErrPlainHTTP", "// ErrPlainHTTP is why New refuses a server url that is plain http, for errors.Is.\nvar ErrPlainHTTP = client.ErrPlainHTTP\n"},
 	{"StatusCode", "// StatusCode is the status of an error for a status the operation does not document, and 0 for any other error.\nfunc StatusCode(err error) int { return client.StatusCode(err) }\n"},
 	{"Messages", "// Messages is what the server said went wrong, one message to an entry.\nfunc Messages(err error) []string { return client.Messages(err) }\n"},
 	{"IsNotFound", "// IsNotFound reports whether an error is a 404.\nfunc IsNotFound(err error) bool { return client.IsNotFound(err) }\n"},
@@ -417,13 +419,13 @@ func (g *gen) aggregateTestFile() string {
 	return g.fileHeader(fmt.Sprintf(`func TestNew(t *testing.T) {
 	t.Parallel()
 
-	if _, err := New("http://server", ""); err == nil {
+	if _, err := New("https://server", ""); err == nil {
 		t.Error("New without a credential succeeded")
 	}
 	if _, err := New("server", "test-token"); err == nil {
 		t.Error("New with a server url that has no scheme succeeded")
 	}
-	c, err := New("http://server", "test-token")
+	c, err := New("https://server", "test-token")
 	if err != nil {
 		t.Fatal(err)
 	}

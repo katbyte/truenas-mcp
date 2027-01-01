@@ -26,9 +26,12 @@ const (
 	Boolean = "boolean"
 	Integer = "integer"
 	Number  = "number"
-	String  = "string"
-	Array   = "array"
-	Object  = "object"
+	// Zero is a number only ever seen as 0, which does not say whether it is whole: the import types it as one that may have a fraction. Seen
+	// once as any other number, the place is that kind.
+	Zero   = "zero"
+	String = "string"
+	Array  = "array"
+	Object = "object"
 	// Date is a text that was a date and a time with its zone every time it was seen, which the client then holds as a time. Seen once as
 	// any other text, the place is text.
 	Date = "date"
@@ -43,6 +46,9 @@ const DefaultKeyedAfter = 40
 // starts with a digit, or a 32-character id. A record with such a name is kept by key. A server whose keys have capitals and whose fields do
 // not (Home Assistant's) adds A-Z; one whose fields have capitals (Emby's) must not.
 var DefaultNotField = regexp.MustCompile(`[. :/-]|^\d|^[0-9a-f]{32}$`)
+
+// DashedNotField is DefaultNotField for a server whose fields have dashes in their names, as Proxmox's do (prune-backups): a dash marks no key.
+var DashedNotField = regexp.MustCompile(`[. :/]|^\d|^[0-9a-f]{32}$`)
 
 // Rules say what a server's answers are made of where their shape alone cannot: which records are kept by key, which hold whatever they are
 // given, and which records several places answer. A place in them is written as the package says. Ends are by the start of the place (a group
@@ -87,7 +93,7 @@ func endsIn(ends map[string][]string, place string) bool {
 // Shape is what was seen at one place in an answer.
 type Shape struct {
 	// Kinds is every kind of value seen there, sorted. None is a place only ever null or empty; more than one is a place that holds whatever
-	// it is given, except integer beside number, which is number.
+	// it is given, except integer beside number, which is number, and zero beside either, which is that one.
 	Kinds []string `json:"kinds,omitempty"`
 	// Null is whether it was ever null.
 	Null bool `json:"null,omitempty"`
@@ -138,11 +144,14 @@ func (r Rules) shapeAt(place string, v any) *Shape {
 	case bool:
 		return &Shape{Kinds: []string{Boolean}}
 	case json.Number:
-		if strings.ContainsAny(v.String(), ".eE") {
+		switch text := v.String(); {
+		case strings.ContainsAny(text, ".eE"):
 			return &Shape{Kinds: []string{Number}}
+		case text == "0" || text == "-0":
+			return &Shape{Kinds: []string{Zero}}
+		default:
+			return &Shape{Kinds: []string{Integer}}
 		}
-
-		return &Shape{Kinds: []string{Integer}}
 	case string:
 		if r.isDate(v) {
 			return &Shape{Kinds: []string{Date}}
@@ -273,11 +282,14 @@ func folded(s *Shape) *Shape {
 	return out
 }
 
-// kinds is two sets of kinds as one, sorted, with integer dropped beside number and date beside any other text.
+// kinds is two sets of kinds as one, sorted, with zero dropped beside any other number, integer beside number and date beside any other text.
 func kinds(a, b []string) []string {
 	set := map[string]bool{}
 	for _, kind := range append(slices.Clone(a), b...) {
 		set[kind] = true
+	}
+	if set[Integer] || set[Number] {
+		delete(set, Zero)
 	}
 	if set[Number] {
 		delete(set, Integer)

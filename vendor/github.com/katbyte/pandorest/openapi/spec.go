@@ -227,6 +227,9 @@ type Schema struct {
 	// Numbered marks a property that stands for a run of keys, its name with a number where it has [n]: Proxmox VE describes a guest's
 	// network cards as net[n] and sends net0, net1 and so on.
 	Numbered bool `json:"x-numbered,omitempty"`
+	// AsTextFrom are the starts of the names of a record's numbers the server may write as text, as a NumbersAsText workaround ending * names
+	// them, kept so that a field learned afterwards is read the same way.
+	AsTextFrom []string `json:"x-numbers-as-text,omitempty"`
 	// SendEmpty marks a text field of a form body whose empty value means something to the server, as a parameter's does.
 	SendEmpty bool `json:"x-send-empty,omitempty"`
 	// Discriminator says, for a choice of records (oneOf, anyOf), which field the records name themselves by and which value

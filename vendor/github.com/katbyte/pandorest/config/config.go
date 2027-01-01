@@ -416,6 +416,10 @@ type Service struct {
 	// an answer is a client.Flag, which reads 1 and 0 as well as true and false: a bool underneath, written as true or false. An
 	// option stays a plain bool and is sent as 1 or 0.
 	Flags bool
+	// Int64 holds every whole number the document gives no size as an int64, where it would be an int: for a server whose sizes and
+	// counts pass two billion, which an int cannot hold on a 32-bit machine. A Proxmox document's are so without it. The options a list
+	// pages by stay an int.
+	Int64 bool
 	// OptionsByName gives each options struct Names and With, which set an option by the name it is sent as, from text: for a caller
 	// that holds names and text, as a record's fields or a server's settings come (Technitium), and would otherwise find the Go field
 	// for each by hand.
@@ -618,6 +622,17 @@ func (s Service) documentWord() string {
 // AnswersPath is where what a real server of one version was seen to answer is kept, for LearnAnswers.
 func (s Service) AnswersPath(version string) string {
 	return filepath.Join(cmp.Or(s.Dir, DefaultDir), s.Name+"-answers-"+version+".json")
+}
+
+// AnswerNotes are what a sweep or a live suite notes the answers it hears in, by the service's AnswerRules. A Proxmox document's fields have dashes
+// in their names (prune-backups), so for one a dash marks no key unless the rules' NotField says it does.
+func (s Service) AnswerNotes() *shapes.Notes {
+	rules := s.AnswerRules
+	if rules.NotField == nil && s.Document == ProxmoxDocument {
+		rules.NotField = shapes.DashedNotField
+	}
+
+	return &shapes.Notes{Rules: rules}
 }
 
 // DefinitionsPath is where one version's definitions are checked in.

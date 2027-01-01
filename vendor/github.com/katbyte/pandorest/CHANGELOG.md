@@ -1,3 +1,18 @@
+## v0.20.2 (2026-12-25)
+
+- **Breaking: a Proxmox document's whole numbers are `int64`,** so sizes over 2 GB read on 32-bit machines. `Int64` does the same for any service.
+
+## v0.20.1 (2026-12-24)
+
+- **A long list read item by item is about a third faster,** and makes less work for memory: each item is read once.
+- **Fixed: a `NumbersAsText` name ending `*` missed a field that was only learned.** One that starts so is now read from text too.
+
+## v0.20.0 (2026-12-24)
+
+- **Breaking: a plain `http` server is refused,** unless it is on this machine. `client.WithPlainHTTP()` allows one; `errors.Is(err, client.ErrPlainHTTP)` finds the refusal.
+- **Fixed: a number seen only as 0 was learned as whole,** so a later fraction failed the read. It is now a decimal.
+- **Fixed: a Proxmox field with a dash in its name was learned as a key.** Make the notes with `cfg.AnswerNotes()`.
+
 ## v0.19.0 (2026-12-23)
 
 - **A list's total may be a 64-bit count in the answer,** as UniFi sends, and the list still gets its pagers.

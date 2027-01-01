@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/katbyte/pandorest/config"
 	"github.com/katbyte/pandorest/definitions"
 	"github.com/katbyte/pandorest/openapi"
 )
@@ -127,7 +128,7 @@ func (im *importer) typeRef(s *openapi.Schema, owner, field string) definitions.
 	case openapi.TypeString:
 		return im.stringType(s)
 	case openapi.TypeInteger:
-		return integerType(s)
+		return im.integerType(s)
 	case openapi.TypeNumber:
 		switch s.Format {
 		case openapi.FormatAsText:
@@ -562,10 +563,9 @@ func (im *importer) memberRefs(s *openapi.Schema) bool {
 	return true
 }
 
-// integerType is an integer schema as the SDK holds it: a date a workaround
-// declared in seconds or milliseconds since 1970 as Unix or UnixMilli, an
-// int64 or an int otherwise.
-func integerType(s *openapi.Schema) definitions.TypeRef {
+// integerType is an integer schema as the SDK holds it: a date a workaround declared in seconds or milliseconds since 1970 as Unix or
+// UnixMilli, an int64 where the document says so, and otherwise an int, or an int64 for one given no size when the service holds those wide.
+func (im *importer) integerType(s *openapi.Schema) definitions.TypeRef {
 	switch s.Format {
 	case openapi.FormatAsText:
 		return definitions.TypeRef{Type: definitions.TextInteger}
@@ -575,9 +575,21 @@ func integerType(s *openapi.Schema) definitions.TypeRef {
 		return definitions.TypeRef{Type: definitions.UnixMillis}
 	case "int64":
 		return definitions.TypeRef{Type: definitions.Integer64}
+	case "":
+		return definitions.TypeRef{Type: im.plainInteger()}
 	}
 
 	return definitions.TypeRef{Type: definitions.Integer}
+}
+
+// plainInteger is what holds a whole number the document gives no size: an int, or an int64 for a service that sets Int64 and for a Proxmox
+// document, whose sizes and counts are 64-bit on the server.
+func (im *importer) plainInteger() definitions.ObjectType {
+	if im.cfg.Int64 || im.cfg.Document == config.ProxmoxDocument {
+		return definitions.Integer64
+	}
+
+	return definitions.Integer
 }
 
 // stringType is a string schema as the SDK holds it: a date-time or a date
