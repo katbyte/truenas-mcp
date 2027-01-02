@@ -24,6 +24,13 @@ brew install katbyte/tap/truenas-mcp
 
 Or take a binary from [the releases](https://github.com/katbyte/truenas-mcp/releases), run the image `ghcr.io/katbyte/truenas-mcp`, or build it with `make install`. It needs a TrueNAS 25.04 or later.
 
+Every release is signed with cosign and carries a record of how it was built. To check a download, or the image:
+
+```bash
+gh attestation verify truenas-mcp_*_linux_amd64.tar.gz --repo katbyte/truenas-mcp
+gh attestation verify oci://ghcr.io/katbyte/truenas-mcp:latest --repo katbyte/truenas-mcp
+```
+
 ## Quick start
 
 Make an API key in the TrueNAS interface (Credentials, then API Keys), and note the user it is made for.

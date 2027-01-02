@@ -16,4 +16,5 @@ A change to how the SDK talks to a NAS needs a test. Something a real NAS does t
 
 - Changes collect under "Unreleased" in the [changelog](CHANGELOG.md), one short plain line each.
 - A version is tagged when a batch is worth upgrading for, not for every change.
+- The tag must be signed (`git tag -s`); the release refuses one that is not.
 - Breaking changes are grouped into one release, not shipped one per release. Each is listed under "Breaking" with the before and after.
